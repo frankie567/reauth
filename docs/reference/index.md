@@ -8,5 +8,6 @@ Reference documentation generated from Reauth's Python signatures and docstrings
 - [Factors](factors/base.md): implement and compose authentication factors, including
   [OAuth 2.0 / OpenID Connect](factors/oauth2/base.md) for external identity providers.
 - Utilities: [exceptions](exceptions.md) and [logging](logging.md).
+- [SQLAlchemy](integrations/sqlalchemy/index.md).
 
 Choose a module from the navigation to browse its classes, methods, and functions.

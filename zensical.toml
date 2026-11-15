@@ -12,6 +12,7 @@ nav = [
     { "Roadmap" = "roadmap.md" },
     { "Guide" = [
         { "Core concepts" = "guide/index.md" },
+        { "Plan your integration" = "guide/plan-your-integration.md" },
         { "Installation" = "guide/installation.md" },
     ] },
     { "API Reference" = [
@@ -36,6 +37,19 @@ nav = [
                 { "PKCE" = "reference/factors/oauth2/pkce.md" },
                 { "State" = "reference/factors/oauth2/state.md" },
             ] },
+        ] },
+        { "SQLAlchemy" = [
+            { "Overview" = "reference/integrations/sqlalchemy/index.md" },
+            { "Authentication sessions" = "reference/integrations/sqlalchemy/authentication_session.md" },
+            { "Identity sessions" = "reference/integrations/sqlalchemy/identity_session.md" },
+            { "Password" = "reference/integrations/sqlalchemy/password.md" },
+            { "Email OTP" = "reference/integrations/sqlalchemy/email_otp.md" },
+            { "HOTP" = "reference/integrations/sqlalchemy/hotp.md" },
+            { "TOTP" = "reference/integrations/sqlalchemy/totp.md" },
+            { "Backup codes" = "reference/integrations/sqlalchemy/backup_codes.md" },
+            { "OAuth 2.0 / OpenID Connect" = "reference/integrations/sqlalchemy/oauth2.md" },
+            { "OAuth 2.0 state" = "reference/integrations/sqlalchemy/oauth2_state.md" },
+            { "Exceptions" = "reference/integrations/sqlalchemy/exceptions.md" },
         ] },
         { "Utilities" = [
             { "Exceptions" = "reference/exceptions.md" },

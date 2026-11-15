@@ -124,5 +124,4 @@ token.
 The built-in tokens also contain a checksum to reject malformed tokens early.
 The checksum is not proof of authenticity; secret verification provides that proof.
 
-With these concepts in place, continue to [installation](installation.md) or
-explore the [API reference](../reference/index.md).
+With these concepts in place, [plan your integration](plan-your-integration.md).
