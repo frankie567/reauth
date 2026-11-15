@@ -3,11 +3,9 @@ hide:
     - navigation
 ---
 
-# Getting started
+# Installation
 
 Reauth is an authentication toolkit for Python 3.14 and later.
-
-## Installation
 
 Add Reauth to your project with [uv](https://docs.astral.sh/uv/) or pip:
 
@@ -35,7 +33,7 @@ application and data storage:
 - **Authentication sessions**: coordinate multi-factor authentication workflows.
 - **Identity sessions**: manage sessions after authentication.
 
-Browse the [API reference](reference/index.md) for module documentation. Integration
+Browse the [API reference](../reference/index.md) for module documentation. Integration
 guides are still to come; explore the
 [source code](https://github.com/frankie567/reauth/tree/main/reauth) and
 [tests](https://github.com/frankie567/reauth/tree/main/tests) for usage examples.

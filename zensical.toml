@@ -10,7 +10,10 @@ watch = ["reauth", "SECURITY.md"]
 nav = [
     { "Home" = "index.md" },
     { "Roadmap" = "roadmap.md" },
-    { "Get started" = "getting-started.md" },
+    { "Guide" = [
+        { "Core concepts" = "guide/index.md" },
+        { "Installation" = "guide/installation.md" },
+    ] },
     { "API Reference" = [
         { "Overview" = "reference/index.md" },
         { "Authentication sessions" = "reference/authentication_session.md" },
@@ -45,7 +48,7 @@ nav = [
 [project.markdown_extensions]
 admonition = {}
 pymdownx.highlight = {}
-pymdownx.superfences = {}
+pymdownx.superfences.custom_fences = [{ name = "mermaid", class = "mermaid" }]
 pymdownx.tabbed.alternate_style = true
 pymdownx.tasklist.custom_checkbox = true
 
