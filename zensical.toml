@@ -14,6 +14,7 @@ nav = [
         { "Core concepts" = "guide/index.md" },
         { "Plan your integration" = "guide/plan-your-integration.md" },
         { "Installation" = "guide/installation.md" },
+        { "Build your first sign-in flow" = "guide/first-sign-in.md" },
     ] },
     { "API Reference" = [
         { "Overview" = "reference/index.md" },
@@ -49,6 +50,7 @@ nav = [
             { "Backup codes" = "reference/integrations/sqlalchemy/backup_codes.md" },
             { "OAuth 2.0 / OpenID Connect" = "reference/integrations/sqlalchemy/oauth2.md" },
             { "OAuth 2.0 state" = "reference/integrations/sqlalchemy/oauth2_state.md" },
+            { "WebAuthn" = "reference/integrations/sqlalchemy/webauthn.md" },
             { "Exceptions" = "reference/integrations/sqlalchemy/exceptions.md" },
         ] },
         { "Utilities" = [

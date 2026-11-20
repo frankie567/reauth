@@ -163,12 +163,15 @@ code, kbd, pre {
   margin-inline: auto;
 }
 
+.md-typeset .highlight > .filename,
 .md-typeset .tabbed-labels {
   background: var(--reauth-panel);
   border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0;
   box-shadow: none;
 }
 
+.md-typeset .highlight > .filename,
 .md-typeset .tabbed-labels > label {
   padding: .35rem .9rem;
   font-size: var(--reauth-label-size);
@@ -177,6 +180,7 @@ code, kbd, pre {
 
 .md-typeset .tabbed-labels::before { background: var(--reauth-orange); }
 
+.md-typeset .highlight > .filename + pre > code,
 .md-typeset .tabbed-block > .highlight:first-child > pre > code,
 .md-typeset .tabbed-block > pre:first-child > code {
   border-top: 0;

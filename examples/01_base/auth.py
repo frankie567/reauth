@@ -1,0 +1,111 @@
+# --8<-- [start:services]
+import datetime
+import os
+import typing
+
+import sqlalchemy
+from fastapi import Depends, HTTPException, Request, Response
+from reauth.identity_session import (
+    ExpiredSessionException,
+    IdentitySession,
+    InvalidSessionTokenException,
+)
+from reauth.integrations.sqlalchemy.identity_session import (
+    SQLAlchemyIdentitySessionService,
+)
+from reauth.integrations.sqlalchemy.password import SQLAlchemyPasswordFactor
+from reauth.timestamp import get_current_timestamp
+from reauth.tokens import ChecksummedTokenProvider, HMACTokenVerifier
+
+from database import Connection, User, sessions, users
+from exceptions import SignInRequired
+
+ACCESS_COOKIE = "access_token"
+
+
+def token_provider(prefix: str) -> ChecksummedTokenProvider:
+    verifier = HMACTokenVerifier(
+        current_key_id="1",
+        keys={"1": bytes.fromhex(os.environ["TOKEN_KEY"])},
+    )
+    return ChecksummedTokenProvider(prefix=prefix, verifier=verifier)
+
+
+def get_password_factor(connection: Connection) -> SQLAlchemyPasswordFactor:
+    return SQLAlchemyPasswordFactor(
+        connection, users, token_provider=token_provider("reset_")
+    )
+
+
+def get_sessions(connection: Connection) -> SQLAlchemyIdentitySessionService:
+    return SQLAlchemyIdentitySessionService(
+        connection,
+        sessions,
+        token_provider=token_provider("access_"),
+        refresh_token_provider=token_provider("refresh_"),
+        default_lifetime=datetime.timedelta(hours=12),
+    )
+
+
+PasswordFactor = typing.Annotated[
+    SQLAlchemyPasswordFactor, Depends(get_password_factor)
+]
+Sessions = typing.Annotated[SQLAlchemyIdentitySessionService, Depends(get_sessions)]
+
+
+def set_session_cookie(
+    response: Response,
+    access_token: str,
+    session: IdentitySession,
+) -> None:
+    secure = os.environ.get("COOKIE_SECURE", "true") == "true"
+    response.set_cookie(
+        ACCESS_COOKIE,
+        access_token,
+        max_age=max(0, session.expires_at - get_current_timestamp()),
+        httponly=True,
+        secure=secure,
+        samesite="lax",
+    )
+
+
+def require_same_origin(request: Request) -> None:
+    if request.headers.get("origin") != os.environ.get(
+        "APP_ORIGIN", "http://localhost:8000"
+    ):
+        raise HTTPException(status_code=403, detail="Invalid form origin")
+
+
+# --8<-- [end:services]
+
+
+# --8<-- [start:current-user]
+async def get_current_user(
+    request: Request,
+    connection: Connection,
+    sessions: Sessions,
+) -> User:
+    token = request.cookies.get(ACCESS_COOKIE, "")
+    try:
+        session = await sessions.validate(token)
+    except InvalidSessionTokenException, ExpiredSessionException:
+        raise SignInRequired() from None
+    row = (
+        (
+            await connection.execute(
+                sqlalchemy.select(users.c.id, users.c.email).where(
+                    users.c.id == session.identity_id
+                )
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if row is None:
+        await sessions.revoke(token)
+        raise SignInRequired()
+    return User(**row)
+
+
+CurrentUser = typing.Annotated[User, Depends(get_current_user)]
+# --8<-- [end:current-user]

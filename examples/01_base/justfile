@@ -1,0 +1,13 @@
+install:
+    uv sync --locked
+
+run:
+    uv run --locked uvicorn main:app --reload
+
+lint:
+    uv run --locked ruff format .
+    uv run --locked ruff check --fix .
+    uv run --locked ty check .
+
+test:
+    uv run --locked pytest

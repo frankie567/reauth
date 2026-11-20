@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block label %}Start here{% endblock %}
+{% block content %}
+  <h1 id="page-title">Make yourself<br>at home.</h1>
+  <p class="intro">Create an account to get started.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/sign-up">
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" autocomplete="username" placeholder="you@example.com" required maxlength="320">
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" autocomplete="new-password" required maxlength="1024">
+    <button type="submit">Create account <span aria-hidden="true">→</span></button>
+  </form>
+{% endblock %}
+{% block footer %}Already have an account? <a href="/sign-in">Sign in</a>{% endblock %}
