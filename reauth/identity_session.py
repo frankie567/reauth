@@ -112,8 +112,8 @@ class IdentitySessionService(abc.ABC):
         Args:
             token_provider: Access token generation and verification.
             refresh_token_provider: Independent refresh token generation and verification.
-            default_lifetime: The default access token lifetime, also used on
-                refresh. Defaults to 24 hours.
+            default_lifetime: The access token lifetime used by default when
+                issuing or refreshing a session. Defaults to 24 hours.
             default_refresh_token_lifetime: The default absolute lifetime of a
                 refreshable family, measured from initial issuance. Defaults to 30 days.
         """
@@ -228,15 +228,18 @@ class IdentitySessionService(abc.ABC):
         return identity_session
 
     async def refresh(
-        self, token: str, *, refresh_token: bool = True
+        self,
+        token: str,
+        *,
+        refresh_token: bool = True,
+        lifetime: datetime.timedelta | None = None,
     ) -> tuple[str, str | None, IdentitySession]:
         """
         Consume a refresh token and atomically replace its session.
 
         Both previous tokens become invalid. The replacement retains the identity,
         AMR, context, family, and absolute deadline, even if access has expired.
-        The replacement uses the service's default access token lifetime, capped
-        by the original deadline.
+        The replacement's access token expiry is capped by the original deadline.
         Reuse of a consumed refresh token revokes its whole family.
 
         Commit the caller's transaction before exposing the replacement tokens.
@@ -248,6 +251,7 @@ class IdentitySessionService(abc.ABC):
             refresh_token: Whether to issue another refresh token. Defaults to True.
                 False issues a final session whose expiry is still capped by the
                 family's deadline, with no further renewal capability.
+            lifetime: The replacement access token lifetime. None uses the service default.
 
         Returns:
             A tuple of (token, refresh_token, IdentitySession instance). The
@@ -270,6 +274,7 @@ class IdentitySessionService(abc.ABC):
                 amr=previous_session.amr,
                 context=previous_session.context,
                 refresh_token=refresh_token,
+                lifetime=lifetime,
                 refresh_token_expires_at=previous_session.refresh_token_expires_at,
                 family_id=previous_session.family_id,
             )

@@ -284,10 +284,20 @@ class TestIdentitySessionIssue:
         assert default_session.expires_at == now + 86400
         assert default_session.refresh_token_expires_at == now + 2592000
 
+    @pytest.mark.parametrize(
+        ("lifetime", "access_seconds"),
+        [
+            (None, 3600),
+            (datetime.timedelta(minutes=30), 1800),
+            (datetime.timedelta(hours=2), 3600),
+        ],
+    )
     async def test_issued_deadline_caps_refresh(
         self,
         identity_session_service: SQLAlchemyIdentitySessionService,
         monkeypatch: pytest.MonkeyPatch,
+        lifetime: datetime.timedelta | None,
+        access_seconds: int,
     ) -> None:
         now = get_current_timestamp()
         monkeypatch.setattr(
@@ -306,10 +316,12 @@ class TestIdentitySessionIssue:
         assert session.refresh_token_expires_at == deadline
 
         now += 3600
-        _, _, replacement = await identity_session_service.refresh(refresh_token)
+        _, _, replacement = await identity_session_service.refresh(
+            refresh_token, lifetime=lifetime
+        )
 
         assert replacement.refresh_token_expires_at == deadline
-        assert replacement.expires_at == deadline
+        assert replacement.expires_at == now + access_seconds
 
 
 @pytest.mark.anyio

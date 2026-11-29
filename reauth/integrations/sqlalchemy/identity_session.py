@@ -99,8 +99,8 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
                 must acquire family protection before locking child sessions.
             token_provider: Access token generation and verification.
             refresh_token_provider: Refresh token generation and verification.
-            default_lifetime: The default access token lifetime, also used on
-                refresh. Defaults to 24 hours.
+            default_lifetime: The access token lifetime used by default when
+                issuing or refreshing a session. Defaults to 24 hours.
             default_refresh_token_lifetime: The default absolute lifetime of a
                 refreshable family, measured from initial issuance. Defaults to 30 days.
 

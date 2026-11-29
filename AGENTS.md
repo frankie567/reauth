@@ -11,6 +11,10 @@ This document provides essential guidance for AI agents contributing to Reauth. 
 - Do not modify unrelated code to the task or issue you are working on.
 - The library is not yet stable and not widely used in production, so breaking changes are encouraged if they are justified by a significant improvement in design, security, or maintainability. Always favor the best design and security practices, even if it means introducing breaking changes.
 
+### Changelog
+
+Add a short entry under `Unreleased` in `CHANGELOG.md` for meaningful user-facing changes or additions. Include any steps callers need to take for breaking changes.
+
 ### Linting and testing
 
 The project needs to be linted and type-checked. To do so, run:
