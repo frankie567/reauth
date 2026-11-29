@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{% endblock %} · Example 01: Base sign-in · Reauth</title>
+  <link rel="icon" href="/static/logomark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" aria-label="Reauth home">
+      <picture>
+        <source srcset="/static/logo-dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="/static/logo.svg" alt="Reauth" width="142" height="36">
+      </picture>
+    </a>
+    <a class="label" href="https://frankie567.github.io/reauth/">Documentation <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="panel" aria-labelledby="page-title">
+      <div class="panel-heading label">{% block label %}Your account{% endblock %}</div>
+      <div class="panel-body">
+        {% block content %}{% endblock %}
+      </div>
+      <div class="panel-footer">{% block footer %}{% endblock %}</div>
+    </section>
+  </main>
+  <footer class="site-footer label">
+    Example kit / 01 — Base sign-in ·
+    <a href="https://github.com/frankie567/reauth/tree/main/examples/01_base">View source <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

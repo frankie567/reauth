@@ -1,0 +1,206 @@
+# Build your first sign-in flow
+
+This example connects FastAPI, SQLAlchemy, and Reauth into a small application:
+
+- A sign-up form creates a user with an email address and a password.
+- A sign-in form issues an identity session in an HTTP-only cookie.
+- The home page validates that session and greets the user.
+- **Remember me** sets the session lifetime to 30 days.
+- Signing out revokes the session and clears the cookie.
+
+The runnable application lives in
+[`examples/01_base/`](https://github.com/frankie567/reauth/tree/main/examples/01_base).
+The Python snippets below come directly from the example.
+
+[Try the live example](https://reauth-example-01.fastapicloud.com).
+
+For this single-step flow, successful password verification is enough to issue an
+identity session. We do not need a separate authentication session to track
+progress between requests. Add one when introducing a multi-step sign-in flow.
+
+## Installation
+
+Use Python 3.14 or later. Install Reauth with the `password` extra for password
+hashing and the `sqlalchemy` extra for the storage adapters. The example uses
+FastAPI with its standard dependencies and the async SQLite driver.
+
+=== "uv"
+
+    ```bash
+    uv add 'reauth[password,sqlalchemy]' 'fastapi[standard]>=0.121.0' aiosqlite
+    ```
+
+=== "pip"
+
+    ```bash
+    pip install 'reauth[password,sqlalchemy]' 'fastapi[standard]>=0.121.0' aiosqlite
+    ```
+
+For PostgreSQL, also install `psycopg[binary]`.
+
+## Define the user and database lifecycle
+
+The application owns its `users` table. Alongside the email, it includes the
+password and reset fields expected by the SQLAlchemy password adapter. The `User`
+dataclass contains only the identity fields needed by the page; password hashes
+are never passed to the template. Reauth's table helper defines session storage.
+
+The lifespan context opens the database for setup and keeps the **engine** alive
+until shutdown. Each request gets its own connection and transaction from that
+engine, rather than sharing one connection across concurrent requests.
+
+<!-- fmt: off -->
+
+```python title="database.py"
+--8<-- "examples/01_base/database.py"
+```
+
+<!-- fmt: on -->
+
+`engine.begin()` commits when the operation succeeds and rolls back on an
+unexpected exception. `SignInRequired` is handled specially: any pending session
+revocation is committed before the exception reaches the redirect handler. FastAPI's
+[`scope="function"`](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#early-exit-and-scope)
+closes this dependency **before sending the response**. This ensures session writes
+are committed before the browser receives the session cookie.
+
+The SQLite connection uses `autocommit=False` so reads and writes participate in
+the transaction. Creating tables at startup keeps this example easy to run; use
+your application's migration system for a deployed schema.
+
+## Connect factors, sessions, and the session cookie
+
+Both services receive the same request-scoped connection. The password adapter
+uses the application's user table; the identity-session adapter uses the session
+table.
+
+<!-- fmt: off -->
+
+```python title="auth.py"
+--8<-- "examples/01_base/auth.py:services"
+```
+
+<!-- fmt: on -->
+
+The cookie is HTTP-only, uses `SameSite=Lax`, and is secure by default. Its
+maximum age matches the time remaining on the server-side session.
+
+The exact-origin check protects the POST forms against cross-origin submissions,
+including login CSRF. Requests with a missing or different `Origin` are rejected;
+`APP_ORIGIN` must match the origin the browser visits.
+
+## Define the forms
+
+Both forms use [Pydantic form models](https://fastapi.tiangolo.com/tutorial/request-form-models/).
+The credentials model validates email addresses and password length, and normalizes
+emails to lowercase. The sign-in model adds the optional **Remember me** checkbox.
+
+<!-- fmt: off -->
+
+```python title="forms.py"
+--8<-- "examples/01_base/forms.py"
+```
+
+<!-- fmt: on -->
+
+## Sign up
+
+Registration is an application concern. The sign-up route creates the identity
+and enrolls its password in the same transaction, then redirects to sign-in.
+The unique email constraint prevents duplicate accounts, including simultaneous
+sign-ups. A savepoint lets the route render a duplicate-email error without
+leaving the transaction unusable.
+
+<!-- fmt: off -->
+
+```python title="main.py — sign up"
+--8<-- "examples/01_base/main.py:sign-up"
+```
+
+<!-- fmt: on -->
+
+The password factor hashes the password before storing it. The form never fills
+in the password again after an error.
+
+## Sign in
+
+The GET route renders the form. The POST route looks up the identity by email,
+verifies its password, then issues an identity session. Unknown emails and wrong
+passwords produce the same message.
+
+<!-- fmt: off -->
+
+```python title="main.py — sign in"
+--8<-- "examples/01_base/main.py:sign-in"
+```
+
+<!-- fmt: on -->
+
+The default session lifetime is 12 hours. Checking **Remember me** sets it to 30
+days for this sign-in. Both deadlines are measured from sign-in. The redirect
+uses status 303 so the browser follows it with a GET request.
+
+## Render the authenticated page
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant App as FastAPI application
+    participant Reauth
+    Browser->>App: GET / with session cookie
+    App->>Reauth: Validate session token
+    alt Session is valid
+        Reauth-->>App: Identity session
+        App->>App: Load user
+        App-->>Browser: Hello page
+    else Token is missing, invalid, or expired
+        Reauth-->>App: Authentication error
+        App-->>Browser: Redirect to sign-in
+    end
+```
+
+The `get_current_user` dependency validates the token and looks up the user by
+the identity ID stored in the session.
+
+<!-- fmt: off -->
+
+```python title="auth.py — current user"
+--8<-- "examples/01_base/auth.py:current-user"
+```
+
+<!-- fmt: on -->
+
+The dependency returns a `User` or raises `SignInRequired`. Its exception handler
+clears the cookie and redirects to sign-in. Form validation errors render the
+form again with a message, without including submitted credentials in the response.
+
+<!-- fmt: off -->
+
+```python title="main.py — exception handlers"
+--8<-- "examples/01_base/main.py:handlers"
+```
+
+<!-- fmt: on -->
+
+The hello route uses the user returned by the dependency to render the template.
+
+<!-- fmt: off -->
+
+```python title="main.py — authenticated page"
+--8<-- "examples/01_base/main.py:hello"
+```
+
+<!-- fmt: on -->
+
+## Sign out
+
+Signing out is a same-origin POST. It revokes the session on the server and
+clears the cookie in the browser.
+
+<!-- fmt: off -->
+
+```python title="main.py — sign out"
+--8<-- "examples/01_base/main.py:sign-out"
+```
+
+<!-- fmt: on -->
