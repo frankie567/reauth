@@ -1,0 +1,21 @@
+tests/factors/oauth2/test_github.py
+  s_f0206581651fbb::t_4b638c8431d020 116,118-130,133,139,144
+reauth/factors/oauth2/github.py
+  s_f0206581651fbb::t_4b638c8431d020 210-216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "16088d2eb9412071b2ed7532fc3eda1d7e3ed53f",
+  "prompts": {},
+  "sessions": {
+    "s_f0206581651fbb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a227b2-e363-7fa2-bd47-ddc939e372df",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
