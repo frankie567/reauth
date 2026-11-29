@@ -32,6 +32,9 @@ build-backend = "hatchling.build"
 [tool.hatch.version]
 path = "reauth/__init__.py"
 
+[tool.hatch.build]
+exclude = ["/examples"]
+
 [dependency-groups]
 dev = [
     "ty",
