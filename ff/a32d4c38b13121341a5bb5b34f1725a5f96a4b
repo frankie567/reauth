@@ -1,0 +1,19 @@
+docs/guide/first-sign-in.md
+  s_47cc22a9df7905::t_effc800979f8aa 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ffa32d4c38b13121341a5bb5b34f1725a5f96a4b",
+  "prompts": {},
+  "sessions": {
+    "s_47cc22a9df7905": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1df6c-c580-7680-917f-9d14e37a767a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
