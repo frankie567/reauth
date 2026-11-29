@@ -1,0 +1,22 @@
+examples/01_base/justfile
+  s_47cc22a9df7905::t_f490a3094c943c 12-16
+.github/workflows/documentation.yml
+  s_47cc22a9df7905::t_2c4fd92ab3ab71 45,51
+  s_47cc22a9df7905::t_f490a3094c943c 7,13,39-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11b8980f18ee3e1c851cfd298024ff8a8ecd57b0",
+  "prompts": {},
+  "sessions": {
+    "s_47cc22a9df7905": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1df6c-c580-7680-917f-9d14e37a767a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
