@@ -457,7 +457,7 @@ class TestAdvance:
         assert updated_session.used_factors == ["dummy_password", "dummy_mfa"]
 
     @pytest.mark.parametrize("identity_id", [2, None])
-    async def test_rejects_identity_mismatch_without_updating_session(
+    async def test_rejects_identity_mismatch_without_advancing_session(
         self,
         identity_id: int | None,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
@@ -472,12 +472,6 @@ class TestAdvance:
         session.used_factors = ["dummy_password"]
         await sqlalchemy_connection.execute(
             insert(authentication_session_table).values(**dataclasses.asdict(session))
-        )
-        authentication_session_service.token_provider = ChecksummedTokenProvider(
-            prefix="reauth_as_",
-            verifier=HMACTokenVerifier(
-                current_key_id="rotated", keys={"test": b"t" * 32, "rotated": b"r" * 32}
-            ),
         )
 
         with pytest.raises(IdentityMismatchException):
