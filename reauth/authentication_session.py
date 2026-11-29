@@ -16,6 +16,7 @@ from reauth.tokens import (
 )
 
 logger = get_logger(__name__)
+_UNSET_IDENTITY = object()
 
 
 @dataclasses.dataclass
@@ -54,6 +55,10 @@ class ExpiredSessionException(AuthenticationSessionException):
 
 class UnavailableFactorException(AuthenticationSessionException):
     """Raised when trying to advance a session with a factor that is not available for the session."""
+
+
+class IdentityMismatchException(AuthenticationSessionException):
+    """Raised when trying to advance a session for a different identity."""
 
 
 class IdentityNotAttachedException(AuthenticationSessionException):
@@ -142,12 +147,16 @@ class AuthenticationSessionService(abc.ABC):
         )
         return generated.token, authentication_session
 
-    async def validate(self, token: str) -> AuthenticationSession:
+    async def validate(
+        self, token: str, *, expected_identity_id: typing.Any = _UNSET_IDENTITY
+    ) -> AuthenticationSession:
         """
         Validate a token and return the corresponding authentication session.
 
         Args:
             token: The token to validate.
+            expected_identity_id: If supplied, require the session to be unbound or
+                already attached to this identity.
 
         Returns:
             The corresponding AuthenticationSession instance.
@@ -155,6 +164,7 @@ class AuthenticationSessionService(abc.ABC):
         Raises:
             InvalidSessionTokenException: If the token is invalid or does not correspond to any session.
             ExpiredSessionException: If the session corresponding to the token has expired.
+            IdentityMismatchException: If the session is attached to a different identity.
         """
         logger.debug("Token validation attempted")
         try:
@@ -177,6 +187,16 @@ class AuthenticationSessionService(abc.ABC):
                 "Session expired", extra={"session_id": authentication_session.id}
             )
             raise ExpiredSessionException()
+        if (
+            expected_identity_id is not _UNSET_IDENTITY
+            and authentication_session.identity_id is not None
+            and authentication_session.identity_id != expected_identity_id
+        ):
+            logger.warning(
+                "Session validation failed: identity mismatch",
+                extra={"session_id": authentication_session.id},
+            )
+            raise IdentityMismatchException()
         if replacement is not None:
             authentication_session.token_verifier = replacement
             await self.update(authentication_session)
@@ -221,7 +241,8 @@ class AuthenticationSessionService(abc.ABC):
         """
         Advance an authentication session by marking a factor as completed.
 
-        Load and validate the session before checking factor availability.
+        The first completed factor attaches the identity to the session.
+        Subsequent factors must belong to the same identity.
 
         Args:
             token: The authentication session token.
@@ -234,9 +255,12 @@ class AuthenticationSessionService(abc.ABC):
         Raises:
             InvalidSessionTokenException: If the token does not correspond to a session.
             ExpiredSessionException: If the session has expired.
+            IdentityMismatchException: If the session is attached to a different identity.
             UnavailableFactorException: If the factor is not available for the session.
         """  # noqa: DOC502
-        authentication_session = await self.validate(token)
+        authentication_session = await self.validate(
+            token, expected_identity_id=identity_id
+        )
         available_factors = await self.get_available_factors(authentication_session)
         if factor not in available_factors:
             raise UnavailableFactorException()
