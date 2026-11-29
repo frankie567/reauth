@@ -1,0 +1,22 @@
+docs/guide/plan-your-integration.md
+  s_47cc22a9df7905::t_017ba1bc5797e2 137-142
+docs/guide/first-sign-in.md
+  s_47cc22a9df7905::t_017ba1bc5797e2 13,21-39
+  s_47cc22a9df7905::t_d0cad133ffee02 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0d93acea725d601954906d48e7cf0e6eef1f7c59",
+  "prompts": {},
+  "sessions": {
+    "s_47cc22a9df7905": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1df6c-c580-7680-917f-9d14e37a767a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
