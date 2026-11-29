@@ -13,7 +13,6 @@ nav = [
     { "Guide" = [
         { "Core concepts" = "guide/index.md" },
         { "Plan your integration" = "guide/plan-your-integration.md" },
-        { "Installation" = "guide/installation.md" },
         { "Build your first sign-in flow" = "guide/first-sign-in.md" },
     ] },
     { "API Reference" = [

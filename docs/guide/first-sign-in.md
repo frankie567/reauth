@@ -10,13 +10,33 @@ This example connects FastAPI, SQLAlchemy, and Reauth into a small application:
 
 The runnable application lives in
 [`examples/01_base/`](https://github.com/frankie567/reauth/tree/main/examples/01_base).
-Every code sample below is included directly from its source.
+The Python snippets below come directly from the example.
 
 [Try the live example](https://reauth-example-01.fastapicloud.com).
 
 For this single-step flow, successful password verification is enough to issue an
 identity session. We do not need a separate authentication session to track
 progress between requests. Add one when introducing a multi-step sign-in flow.
+
+## Installation
+
+Use Python 3.14 or later. Install Reauth with the `password` extra for password
+hashing and the `sqlalchemy` extra for the storage adapters. The example uses
+FastAPI with its standard dependencies and the async SQLite driver.
+
+=== "uv"
+
+    ```bash
+    uv add 'reauth[password,sqlalchemy]' 'fastapi[standard]>=0.121.0' aiosqlite
+    ```
+
+=== "pip"
+
+    ```bash
+    pip install 'reauth[password,sqlalchemy]' 'fastapi[standard]>=0.121.0' aiosqlite
+    ```
+
+For PostgreSQL, also install `psycopg[binary]`.
 
 ## Define the user and database lifecycle
 

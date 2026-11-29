@@ -134,4 +134,9 @@ Start with one complete path: enroll an identity, sign in, access a protected
 resource, and sign out. Include checks that invalid credentials, incomplete
 sign-ins, and expired or revoked sessions are rejected.
 
-Next: [install Reauth](installation.md).
+## Explore the examples
+
+Start with [Build your first sign-in flow](first-sign-in.md) to see how a
+FastAPI application connects password sign-in, SQLAlchemy storage, and a session
+cookie. Use the [example source](https://github.com/frankie567/reauth/tree/main/examples)
+alongside your plan to see where each piece fits in your application.
