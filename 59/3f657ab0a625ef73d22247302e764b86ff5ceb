@@ -1,0 +1,23 @@
+reauth/identity_session.py
+  s_29b79d1575a60c::t_88bfe12f043f18 104-107,115-118,122-123,131-132,145-148,165-166,238-239,347-348,360-362,375-376,378,380-382
+tests/test_identity_session.py
+  s_29b79d1575a60c::t_7da95c8e394661 228-229,247-263,265-275,277-306,308-309,311-312,421
+reauth/integrations/sqlalchemy/identity_session.py
+  s_29b79d1575a60c::t_88bfe12f043f18 84-87,102-105,116-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "593f657ab0a625ef73d22247302e764b86ff5ceb",
+  "prompts": {},
+  "sessions": {
+    "s_29b79d1575a60c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2277a-1b9c-77e1-b110-a1810f2aa6e3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
