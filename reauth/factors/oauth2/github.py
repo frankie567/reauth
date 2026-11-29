@@ -205,9 +205,15 @@ class GitHubOAuth2Factor(OAuth2Factor[GitHubOAuth2Extra], abc.ABC):
         if not isinstance(access_token, str) or not access_token:
             raise OAuth2TokenExchangeException(state=state)
 
-        now = get_current_timestamp()
         expires_in = payload.get("expires_in")
         refresh_token_expires_in = payload.get("refresh_token_expires_in")
+        if any(
+            value is not None and type(value) is not int
+            for value in (expires_in, refresh_token_expires_in)
+        ):
+            raise OAuth2TokenExchangeException(state=state)
+
+        now = get_current_timestamp()
         try:
             profile = await self.get_profile(access_token)
         except OAuth2GetProfileException as e:

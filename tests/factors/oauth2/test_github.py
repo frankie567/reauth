@@ -113,25 +113,35 @@ class TestGitHubFactorExchangeCode:
         assert result.refresh_token_expires_at == refresh_token_expires_at
 
     @pytest.mark.parametrize(
-        ("status", "error", "exception"),
+        ("status", "payload", "exception"),
         [
-            (200, "bad_verification_code", OAuth2TokenExchangeException),
-            (200, "invalid_grant", OAuth2InvalidGrantException),
-            (400, "invalid_grant", OAuth2InvalidGrantException),
+            (200, {"error": "bad_verification_code"}, OAuth2TokenExchangeException),
+            (200, {"error": "invalid_grant"}, OAuth2InvalidGrantException),
+            (400, {"error": "invalid_grant"}, OAuth2InvalidGrantException),
+            (
+                200,
+                {"access_token": "access-token", "expires_in": "3600"},
+                OAuth2TokenExchangeException,
+            ),
+            (
+                200,
+                {"access_token": "access-token", "refresh_token_expires_in": "7200"},
+                OAuth2TokenExchangeException,
+            ),
         ],
     )
-    async def test_rejects_token_error(
+    async def test_rejects_token_response(
         self,
         github_factor: _GitHubFactor,
         state_data: tuple[str, OAuth2State],
         monkeypatch: pytest.MonkeyPatch,
         status: int,
-        error: str,
+        payload: dict[str, str],
         exception: type[OAuth2TokenException],
     ) -> None:
         def handle_request(request: httpx.Request) -> httpx.Response:
             assert request.url == github_factor.TOKEN_ENDPOINT
-            return httpx.Response(status, json={"error": error})
+            return httpx.Response(status, json=payload)
 
         _, state = state_data
         async with httpx.AsyncClient(
