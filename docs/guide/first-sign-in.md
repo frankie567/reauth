@@ -12,7 +12,7 @@ The runnable application lives in
 [`examples/01_base/`](https://github.com/frankie567/reauth/tree/main/examples/01_base).
 The Python snippets below come directly from the example.
 
-[Try the live example](https://reauth-example-01.fastapicloud.com).
+[Try the live example](https://reauth-example-01.fastapicloud.dev).
 
 For this single-step flow, successful password verification is enough to issue an
 identity session. We do not need a separate authentication session to track
