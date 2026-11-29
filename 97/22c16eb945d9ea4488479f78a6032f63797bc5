@@ -1,0 +1,19 @@
+pyproject.toml
+  s_47cc22a9df7905::t_b3302f1a7988f6 35-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9722c16eb945d9ea4488479f78a6032f63797bc5",
+  "prompts": {},
+  "sessions": {
+    "s_47cc22a9df7905": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1df6c-c580-7680-917f-9d14e37a767a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
