@@ -30,6 +30,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 - Raise `InvalidIDTokenException` for malformed OpenID Connect ID tokens.
 - Raise `IdentityMismatchException` when a factor is completed for a different identity than the one attached to the authentication session.
+- GitHub OAuth2 accepts access tokens without an expiry and raises an OAuth2 exception for token errors even on HTTP 200. Callers using `TokenResponse.expires_at` directly must handle `None`.
 
 ## [0.5.0] - 2026-10-27
 

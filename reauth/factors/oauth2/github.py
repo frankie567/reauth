@@ -174,51 +174,56 @@ class GitHubOAuth2Factor(OAuth2Factor[GitHubOAuth2Extra], abc.ABC):
         except httpx.RequestError as e:
             raise OAuth2TokenExchangeException(state=state) from e
 
-        if response.is_server_error:
+        try:
+            payload = response.json()
+        except ValueError as e:
+            raise OAuth2TokenExchangeException(state=state) from e
+
+        if not isinstance(payload, dict):
             raise OAuth2TokenExchangeException(state=state)
 
-        if response.is_client_error:
-            json = response.json()
-            try:
-                error = json.get("error")
-                error_type = RFC_6749_TOKEN_ERROR_MAP[error]
-                raise error_type(
-                    error_description=json.get("error_description"),
-                    error_uri=json.get("error_uri"),
-                    state=state,
-                )
-            except KeyError as e:
-                raise OAuth2TokenExchangeException(state=state) from e
-
-        if response.is_success:
-            json = response.json()
-            access_token = json["access_token"]
-            expires_at = get_current_timestamp() + json["expires_in"]
-
-            refresh_token: str | None = None
-            refresh_token_expires_at: int | None = None
-            if "refresh_token" in json:
-                refresh_token = json["refresh_token"]
-            if "refresh_token_expires_in" in json:
-                refresh_token_expires_at = (
-                    get_current_timestamp() + json["refresh_token_expires_in"]
-                )
-
-            try:
-                profile = await self.get_profile(access_token)
-            except OAuth2GetProfileException as e:
-                raise OAuth2TokenExchangeException(state=state) from e
-            account_id = profile["id"]
-
-            return TokenResponse(
-                account_id=account_id,
-                access_token=access_token,
-                expires_at=expires_at,
-                refresh_token=refresh_token,
-                refresh_token_expires_at=refresh_token_expires_at,
+        if "error" in payload:
+            logger.warning(
+                "GitHub token exchange rejected", extra={"provider": self.identifier}
+            )
+            error = payload["error"]
+            error_type = (
+                RFC_6749_TOKEN_ERROR_MAP.get(error) if isinstance(error, str) else None
+            )
+            if error_type is None:
+                raise OAuth2TokenExchangeException(state=state)
+            raise error_type(
+                error_description=payload.get("error_description"),
+                error_uri=payload.get("error_uri"),
+                state=state,
             )
 
-        raise OAuth2TokenExchangeException(state=state)
+        if not response.is_success:
+            raise OAuth2TokenExchangeException(state=state)
+
+        access_token = payload.get("access_token")
+        if not isinstance(access_token, str) or not access_token:
+            raise OAuth2TokenExchangeException(state=state)
+
+        now = get_current_timestamp()
+        expires_in = payload.get("expires_in")
+        refresh_token_expires_in = payload.get("refresh_token_expires_in")
+        try:
+            profile = await self.get_profile(access_token)
+        except OAuth2GetProfileException as e:
+            raise OAuth2TokenExchangeException(state=state) from e
+
+        return TokenResponse(
+            account_id=profile["id"],
+            access_token=access_token,
+            expires_at=now + expires_in if expires_in is not None else None,
+            refresh_token=payload.get("refresh_token"),
+            refresh_token_expires_at=(
+                now + refresh_token_expires_in
+                if refresh_token_expires_in is not None
+                else None
+            ),
+        )
 
     async def get_profile(self, access_token: str) -> dict[str, typing.Any]:
         client = self._get_client()
