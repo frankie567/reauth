@@ -23,7 +23,8 @@ a trailing slash.
 SQLite stores data in `example.db` by default. Set `DATABASE_URL` to use a
 PostgreSQL database instead, including a Neon connection string. PostgreSQL uses
 the async Psycopg driver and retains the URL's TLS options.
-Reauth is installed from the repository using an editable uv path dependency.
+The example uses Reauth from this checkout and shares the repository's root
+`uv.lock` through a uv workspace.
 
 ```bash
 just lint

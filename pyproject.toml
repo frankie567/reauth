@@ -68,3 +68,6 @@ addopts = "--cov=reauth/ --cov-report=term-missing"
 default-groups = ["dev"]
 exclude-newer = "7 days"
 exclude-newer-package = { pwdlib = "0 days" }
+
+[tool.uv.workspace]
+members = ["examples/*"]
