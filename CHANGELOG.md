@@ -29,6 +29,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 ### Fixed
 
 - Raise `InvalidIDTokenException` for malformed OpenID Connect ID tokens.
+- Raise `IdentityMismatchException` when a factor is completed for a different identity than the one attached to the authentication session.
 
 ## [0.5.0] - 2026-10-27
 

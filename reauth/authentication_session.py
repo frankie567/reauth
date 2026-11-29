@@ -56,6 +56,10 @@ class UnavailableFactorException(AuthenticationSessionException):
     """Raised when trying to advance a session with a factor that is not available for the session."""
 
 
+class IdentityMismatchException(AuthenticationSessionException):
+    """Raised when trying to advance a session for a different identity."""
+
+
 class IdentityNotAttachedException(AuthenticationSessionException):
     """Raised when trying to complete a session without an identity_id."""
 
@@ -221,7 +225,8 @@ class AuthenticationSessionService(abc.ABC):
         """
         Advance an authentication session by marking a factor as completed.
 
-        Load and validate the session before checking factor availability.
+        The first completed factor attaches the identity to the session.
+        Subsequent factors must belong to the same identity.
 
         Args:
             token: The authentication session token.
@@ -234,9 +239,20 @@ class AuthenticationSessionService(abc.ABC):
         Raises:
             InvalidSessionTokenException: If the token does not correspond to a session.
             ExpiredSessionException: If the session has expired.
+            IdentityMismatchException: If the session is attached to a different identity.
             UnavailableFactorException: If the factor is not available for the session.
         """  # noqa: DOC502
         authentication_session = await self.validate(token)
+        if (
+            authentication_session.identity_id is not None
+            and authentication_session.identity_id != identity_id
+        ):
+            logger.warning(
+                "Session advance failed: identity mismatch",
+                extra={"session_id": authentication_session.id},
+            )
+            raise IdentityMismatchException()
+
         available_factors = await self.get_available_factors(authentication_session)
         if factor not in available_factors:
             raise UnavailableFactorException()

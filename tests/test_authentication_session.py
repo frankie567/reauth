@@ -15,6 +15,7 @@ from reauth.authentication_session import (
     AuthenticationSession,
     ExpiredSessionException,
     FactorsRemainingException,
+    IdentityMismatchException,
     IdentityNotAttachedException,
     InvalidSessionTokenException,
     UnavailableFactorException,
@@ -455,6 +456,32 @@ class TestAdvance:
         ]
         assert updated_session.used_factors == ["dummy_password", "dummy_mfa"]
 
+    @pytest.mark.parametrize("identity_id", [2, None])
+    async def test_rejects_identity_mismatch_without_advancing_session(
+        self,
+        identity_id: int | None,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        mfa_factor: DummyMFAFactor,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
+    ) -> None:
+        token, session = authentication_session_data
+        session.identity_id = 1
+        session.step = 1
+        session.amr = [AuthenticationMethodReference.PWD]
+        session.used_factors = ["dummy_password"]
+        await sqlalchemy_connection.execute(
+            insert(authentication_session_table).values(**dataclasses.asdict(session))
+        )
+
+        with pytest.raises(IdentityMismatchException):
+            await authentication_session_service.advance(token, identity_id, mfa_factor)
+
+        result = await sqlalchemy_connection.execute(
+            select(authentication_session_table)
+        )
+        assert result.mappings().one() == dataclasses.asdict(session)
+
     async def test_identity_one_factor_not_enrolled(
         self,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
@@ -476,7 +503,7 @@ class TestAdvance:
         session.id = await authentication_session_service.insert(session)
 
         with pytest.raises(UnavailableFactorException):
-            await authentication_session_service.advance(token, 1, mfa_factor)
+            await authentication_session_service.advance(token, 2, mfa_factor)
 
 
 @pytest.mark.anyio
