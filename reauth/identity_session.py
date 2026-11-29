@@ -101,8 +101,10 @@ class IdentitySessionService(abc.ABC):
         *,
         token_provider: TokenProvider,
         refresh_token_provider: TokenProvider,
-        lifetime: datetime.timedelta = datetime.timedelta(hours=24),
-        refresh_token_lifetime: datetime.timedelta = datetime.timedelta(days=30),
+        default_lifetime: datetime.timedelta = datetime.timedelta(hours=24),
+        default_refresh_token_lifetime: datetime.timedelta = datetime.timedelta(
+            days=30
+        ),
     ) -> None:
         """
         Initialize the identity session service.
@@ -110,14 +112,15 @@ class IdentitySessionService(abc.ABC):
         Args:
             token_provider: Access token generation and verification.
             refresh_token_provider: Independent refresh token generation and verification.
-            lifetime: The access token lifetime. Defaults to 24 hours.
-            refresh_token_lifetime: The absolute lifetime of a refreshable family,
-                measured from initial issuance. Defaults to 30 days.
+            default_lifetime: The default access token lifetime, also used on
+                refresh. Defaults to 24 hours.
+            default_refresh_token_lifetime: The default absolute lifetime of a
+                refreshable family, measured from initial issuance. Defaults to 30 days.
         """
         self.token_provider = token_provider
         self.refresh_token_provider = refresh_token_provider
-        self.lifetime = lifetime
-        self.refresh_token_lifetime = refresh_token_lifetime
+        self.default_lifetime = default_lifetime
+        self.default_refresh_token_lifetime = default_refresh_token_lifetime
 
     async def issue(
         self,
@@ -125,6 +128,8 @@ class IdentitySessionService(abc.ABC):
         *,
         amr: list[AuthenticationMethodReference],
         refresh_token: bool = False,
+        lifetime: datetime.timedelta | None = None,
+        refresh_token_lifetime: datetime.timedelta | None = None,
         **context: typing.Any,
     ) -> tuple[str, str | None, IdentitySession]:
         """
@@ -137,6 +142,10 @@ class IdentitySessionService(abc.ABC):
             identity_id: The ID of the authenticated identity.
             amr: The authentication methods used to authenticate the identity.
             refresh_token: Whether to issue a refresh token. Defaults to False.
+            lifetime: The access token lifetime for this issuance. None uses
+                the service default. Expiry is capped by the family's deadline.
+            refresh_token_lifetime: The absolute lifetime of this refreshable
+                family. None uses the service default. Ignored without a refresh token.
             **context: Optional additional data to store with the session.
 
         Returns:
@@ -153,6 +162,8 @@ class IdentitySessionService(abc.ABC):
                 amr=amr,
                 context=context or None,
                 refresh_token=refresh_token,
+                lifetime=lifetime,
+                refresh_token_lifetime=refresh_token_lifetime,
             )
             try:
                 identity_session.id = await self.insert(identity_session)
@@ -224,6 +235,8 @@ class IdentitySessionService(abc.ABC):
 
         Both previous tokens become invalid. The replacement retains the identity,
         AMR, context, family, and absolute deadline, even if access has expired.
+        The replacement uses the service's default access token lifetime, capped
+        by the original deadline.
         Reuse of a consumed refresh token revokes its whole family.
 
         Commit the caller's transaction before exposing the replacement tokens.
@@ -331,6 +344,8 @@ class IdentitySessionService(abc.ABC):
         amr: list[AuthenticationMethodReference],
         context: dict[str, typing.Any] | None,
         refresh_token: bool,
+        lifetime: datetime.timedelta | None = None,
+        refresh_token_lifetime: datetime.timedelta | None = None,
         refresh_token_expires_at: int | None = None,
         family_id: typing.Any | None = None,
     ) -> tuple[str, str | None, IdentitySession]:
@@ -342,6 +357,9 @@ class IdentitySessionService(abc.ABC):
             amr: The authentication methods to retain.
             context: Additional data to retain.
             refresh_token: Whether to generate a refresh token.
+            lifetime: Access token lifetime, or None to use the service default.
+            refresh_token_lifetime: Family lifetime at issuance, or None to use
+                the service default.
             refresh_token_expires_at: The inherited deadline, or None for issuance.
             family_id: The existing family ID, or None for issuance.
 
@@ -354,10 +372,14 @@ class IdentitySessionService(abc.ABC):
         if refresh_token:
             refresh_generated = await self.refresh_token_provider.generate()
             if refresh_token_expires_at is None:
+                if refresh_token_lifetime is None:
+                    refresh_token_lifetime = self.default_refresh_token_lifetime
                 refresh_token_expires_at = now + int(
-                    self.refresh_token_lifetime.total_seconds()
+                    refresh_token_lifetime.total_seconds()
                 )
-        expires_at = now + int(self.lifetime.total_seconds())
+        if lifetime is None:
+            lifetime = self.default_lifetime
+        expires_at = now + int(lifetime.total_seconds())
         if refresh_token_expires_at is not None:
             expires_at = min(expires_at, refresh_token_expires_at)
         return (

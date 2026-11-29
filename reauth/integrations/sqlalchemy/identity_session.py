@@ -81,8 +81,10 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
         *,
         token_provider: TokenProvider,
         refresh_token_provider: TokenProvider,
-        lifetime: datetime.timedelta = datetime.timedelta(hours=24),
-        refresh_token_lifetime: datetime.timedelta = datetime.timedelta(days=30),
+        default_lifetime: datetime.timedelta = datetime.timedelta(hours=24),
+        default_refresh_token_lifetime: datetime.timedelta = datetime.timedelta(
+            days=30
+        ),
     ) -> None:
         """
         Initialize identity session storage.
@@ -97,8 +99,10 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
                 must acquire family protection before locking child sessions.
             token_provider: Access token generation and verification.
             refresh_token_provider: Refresh token generation and verification.
-            lifetime: The access token lifetime.
-            refresh_token_lifetime: The absolute lifetime of a refreshable family.
+            default_lifetime: The default access token lifetime, also used on
+                refresh. Defaults to 24 hours.
+            default_refresh_token_lifetime: The default absolute lifetime of a
+                refreshable family, measured from initial issuance. Defaults to 30 days.
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
@@ -109,8 +113,8 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
         super().__init__(
             token_provider=token_provider,
             refresh_token_provider=refresh_token_provider,
-            lifetime=lifetime,
-            refresh_token_lifetime=refresh_token_lifetime,
+            default_lifetime=default_lifetime,
+            default_refresh_token_lifetime=default_refresh_token_lifetime,
         )
 
     async def insert(self, identity_session: IdentitySession) -> typing.Any:
