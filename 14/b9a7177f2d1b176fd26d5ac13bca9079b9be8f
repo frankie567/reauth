@@ -1,0 +1,25 @@
+CHANGELOG.md
+  s_594541ee910c1f::t_d12c8b25d05577 32
+reauth/authentication_session.py
+  s_594541ee910c1f::t_a56e4f58c5ba70 60-63,244-245,258
+  s_594541ee910c1f::t_d12c8b25d05577 19,150-152,158-159,167,190-199,261-263
+tests/test_authentication_session.py
+  s_594541ee910c1f::t_a56e4f58c5ba70 18,460-461,463-483,485-490,512
+  s_594541ee910c1f::t_cf03de08bbd938 459,462,484
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "14b9a7177f2d1b176fd26d5ac13bca9079b9be8f",
+  "prompts": {},
+  "sessions": {
+    "s_594541ee910c1f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a227a0-1469-7b93-9392-b7fb8db357ee",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
