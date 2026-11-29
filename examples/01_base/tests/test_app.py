@@ -16,7 +16,7 @@ from auth import ACCESS_COOKIE
 from database import Connection, users
 from main import app
 
-ORIGIN = "https://testserver"
+ORIGIN = "https://testserver.local"
 
 
 @pytest.fixture
