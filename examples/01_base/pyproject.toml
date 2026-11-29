@@ -17,7 +17,7 @@ dependencies = [
 dev = ["ruff", "ty", "pytest", "httpx2"]
 
 [tool.uv.sources]
-reauth = { path = "../..", editable = true }
+reauth = { workspace = true }
 
 [tool.ruff]
 target-version = "py314"

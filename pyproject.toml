@@ -32,6 +32,9 @@ build-backend = "hatchling.build"
 [tool.hatch.version]
 path = "reauth/__init__.py"
 
+[tool.hatch.build]
+exclude = ["/examples"]
+
 [dependency-groups]
 dev = [
     "ty",
@@ -68,3 +71,6 @@ addopts = "--cov=reauth/ --cov-report=term-missing"
 default-groups = ["dev"]
 exclude-newer = "7 days"
 exclude-newer-package = { pwdlib = "0 days" }
+
+[tool.uv.workspace]
+members = ["examples/*"]
