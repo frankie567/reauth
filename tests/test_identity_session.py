@@ -225,8 +225,8 @@ class TestIdentitySessionIssue:
             table=identity_session_table,
             token_provider=make_provider("custom_"),
             refresh_token_provider=make_provider("custom_refresh_"),
-            lifetime=datetime.timedelta(hours=1),
-            refresh_token_lifetime=datetime.timedelta(days=1),
+            default_lifetime=datetime.timedelta(hours=1),
+            default_refresh_token_lifetime=datetime.timedelta(days=1),
         )
         started_at = get_current_timestamp()
 
@@ -244,20 +244,84 @@ class TestIdentitySessionIssue:
             <= get_current_timestamp() + 86400
         )
 
-    async def test_caps_access_at_refresh_deadline(
-        self, sqlalchemy_connection: AsyncConnection
+    @pytest.mark.parametrize(
+        ("lifetime", "refresh_token_lifetime", "access_seconds", "refresh_seconds"),
+        [
+            (datetime.timedelta(minutes=15), None, 900, 2592000),
+            (None, datetime.timedelta(hours=2), 7200, 7200),
+            (datetime.timedelta(0), None, 0, 2592000),
+            (None, datetime.timedelta(0), 0, 0),
+        ],
+    )
+    async def test_lifetime_overrides(
+        self,
+        identity_session_service: SQLAlchemyIdentitySessionService,
+        monkeypatch: pytest.MonkeyPatch,
+        lifetime: datetime.timedelta | None,
+        refresh_token_lifetime: datetime.timedelta | None,
+        access_seconds: int,
+        refresh_seconds: int,
     ) -> None:
-        service = SQLAlchemyIdentitySessionService(
-            connection=sqlalchemy_connection,
-            table=identity_session_table,
-            token_provider=make_provider(),
-            refresh_token_provider=make_provider("reauth_isr_"),
-            refresh_token_lifetime=datetime.timedelta(hours=1),
+        now = get_current_timestamp()
+        monkeypatch.setattr(
+            "reauth.identity_session.get_current_timestamp", lambda: now
         )
 
-        _, _, session = await service.issue(1, amr=[], refresh_token=True)
+        _, _, session = await identity_session_service.issue(
+            1,
+            amr=[],
+            refresh_token=True,
+            lifetime=lifetime,
+            refresh_token_lifetime=refresh_token_lifetime,
+        )
+        _, _, default_session = await identity_session_service.issue(
+            1, amr=[], refresh_token=True
+        )
 
-        assert session.expires_at == session.refresh_token_expires_at
+        assert session.expires_at == now + access_seconds
+        assert session.refresh_token_expires_at == now + refresh_seconds
+        assert session.context is None
+        assert default_session.expires_at == now + 86400
+        assert default_session.refresh_token_expires_at == now + 2592000
+
+    @pytest.mark.parametrize(
+        ("lifetime", "access_seconds"),
+        [
+            (None, 3600),
+            (datetime.timedelta(minutes=30), 1800),
+            (datetime.timedelta(hours=2), 3600),
+        ],
+    )
+    async def test_issued_deadline_caps_refresh(
+        self,
+        identity_session_service: SQLAlchemyIdentitySessionService,
+        monkeypatch: pytest.MonkeyPatch,
+        lifetime: datetime.timedelta | None,
+        access_seconds: int,
+    ) -> None:
+        now = get_current_timestamp()
+        monkeypatch.setattr(
+            "reauth.identity_session.get_current_timestamp", lambda: now
+        )
+        _, refresh_token, session = await identity_session_service.issue(
+            1,
+            amr=[],
+            refresh_token=True,
+            lifetime=datetime.timedelta(minutes=15),
+            refresh_token_lifetime=datetime.timedelta(hours=2),
+        )
+        assert refresh_token is not None
+        assert session.expires_at == now + 900
+        deadline = now + 7200
+        assert session.refresh_token_expires_at == deadline
+
+        now += 3600
+        _, _, replacement = await identity_session_service.refresh(
+            refresh_token, lifetime=lifetime
+        )
+
+        assert replacement.refresh_token_expires_at == deadline
+        assert replacement.expires_at == now + access_seconds
 
 
 @pytest.mark.anyio
@@ -366,7 +430,7 @@ class TestIdentitySessionRefresh:
         identity_session_service: SQLAlchemyIdentitySessionService,
         session_family: list[IdentitySession],
     ) -> None:
-        identity_session_service.lifetime = datetime.timedelta(minutes=15)
+        identity_session_service.default_lifetime = datetime.timedelta(minutes=15)
         started_at = get_current_timestamp()
 
         _, _, refreshed = await identity_session_service.refresh(
