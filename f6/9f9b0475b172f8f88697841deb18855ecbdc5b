@@ -1,0 +1,25 @@
+pyproject.toml
+  s_47cc22a9df7905::t_b3302f1a7988f6 71-73
+examples/01_base/pyproject.toml
+  s_47cc22a9df7905::t_b3302f1a7988f6 20
+examples/01_base/README.md
+  s_47cc22a9df7905::t_b3302f1a7988f6 26-27
+uv.lock
+  s_47cc22a9df7905::t_1275b2407d9e6e 12-26,36-53,323-416,575-583,593-761,783-794,889-961,977-1001,1059-1070,1149-1157,1259-1370,1423-1483,1528-1647,1745-1762,1872-2028,2054-2075,2133-2144,2208-2216,2242-2257,2267-2278,2288-2351,2406-2444,2461-2549
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f69f9b0475b172f8f88697841deb18855ecbdc5b",
+  "prompts": {},
+  "sessions": {
+    "s_47cc22a9df7905": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1df6c-c580-7680-917f-9d14e37a767a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
