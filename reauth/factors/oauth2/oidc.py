@@ -1,11 +1,14 @@
 import abc
 import base64
+import functools
 import hmac
 import json
 import secrets
+import time
 import typing
 import urllib.parse
 
+import anyio
 import httpx
 import jwt
 
@@ -25,6 +28,7 @@ from reauth.timestamp import get_current_timestamp
 logger = get_logger(__name__)
 
 CLIENT_ASSERTION_TYPE = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+JWKS_REFRESH_INTERVAL = 30
 
 
 def _b64url(value: bytes) -> bytes:
@@ -124,6 +128,10 @@ class JWKSFetchException(OIDCException):
 
 class InvalidIDTokenException(OIDCException):
     """Raised when an ID Token fails validation."""
+
+
+class UnknownKeyIDException(InvalidIDTokenException):
+    """The ID Token names a signing key absent from the JWKS."""
 
 
 class SigningKeyNotFoundException(OIDCException):
@@ -271,6 +279,7 @@ def validate_id_token(
         The decoded payload as a dictionary.
 
     Raises:
+        UnknownKeyIDException: If the signing key ID is absent from the JWKS.
         InvalidIDTokenException: If the token is invalid.
     """
     # First, decode without verification to get the header and kid
@@ -280,11 +289,13 @@ def validate_id_token(
         raise InvalidIDTokenException() from e
     header = unverified["header"]
 
-    # Get the JWK for this kid
+    kid = header.get("kid")
+    if not isinstance(kid, str) or not kid:
+        raise InvalidIDTokenException()
     try:
-        jwk = jwks[header["kid"]]
+        jwk = jwks[kid]
     except KeyError as e:
-        raise InvalidIDTokenException() from e
+        raise UnknownKeyIDException() from e
 
     # Validate signature and standard claims
     payload = _validate_id_token_signature(
@@ -362,6 +373,8 @@ class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
         self.discovery_endpoint = discovery_endpoint
         self._discovery_document: dict[str, typing.Any] | None = None
         self._jwks: jwt.PyJWKSet | None = None
+        self._jwks_lock = anyio.Lock()
+        self._next_jwks_refresh = 0.0
         self._client = httpx.AsyncClient()
 
     async def get_authorization_url(
@@ -575,6 +588,7 @@ class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
             The decoded payload as a dictionary.
 
         Raises:
+            UnknownKeyIDException: If the signing key ID is still unknown after refresh.
             InvalidIDTokenException: If the token is invalid.
         """  # noqa: DOC502
         discovery_document = await self._get_discovery_document()
@@ -582,16 +596,37 @@ class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
         id_token_signing_alg_values_supported = discovery_document[
             "id_token_signing_alg_values_supported"
         ]
-        jwks = await self._get_jwks()
-        return validate_id_token(
+        validate = functools.partial(
+            validate_id_token,
             id_token,
-            jwks,
             issuer=issuer,
             client_id=self.client_id,
             id_token_signing_alg_values_supported=id_token_signing_alg_values_supported,
             nonce=nonce,
             access_token=access_token,
         )
+        if self._jwks is None:
+            async with self._jwks_lock:
+                if self._jwks is None:
+                    self._jwks = await self._fetch_jwks()
+                return validate(self._jwks)
+
+        jwks = self._jwks
+        try:
+            return validate(jwks)
+        except UnknownKeyIDException:
+            async with self._jwks_lock:
+                if self._jwks is jwks:
+                    now = time.monotonic()
+                    if now < self._next_jwks_refresh:
+                        raise
+                    self._next_jwks_refresh = now + JWKS_REFRESH_INTERVAL
+                    logger.debug(
+                        "Refreshing OIDC signing keys",
+                        extra={"provider": self.identifier},
+                    )
+                    self._jwks = await self._fetch_jwks()
+                return validate(self._jwks)
 
     async def _get_discovery_document(self) -> dict[str, typing.Any]:
         if self._discovery_document is not None:  # pragma: no cover
@@ -608,10 +643,7 @@ class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
             self._discovery_document = discovery_document
             return discovery_document
 
-    async def _get_jwks(self) -> jwt.PyJWKSet:
-        if self._jwks is not None:  # pragma: no cover
-            return self._jwks
-
+    async def _fetch_jwks(self) -> jwt.PyJWKSet:
         discovery_document = await self._get_discovery_document()
         client = self._get_client()
         try:
@@ -620,10 +652,7 @@ class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
         except httpx.HTTPError as e:
             raise JWKSFetchException() from e
         else:
-            jwks_data = response.json()
-            jwks = jwt.PyJWKSet.from_dict(jwks_data)
-            self._jwks = jwks
-            return jwks
+            return jwt.PyJWKSet.from_dict(response.json())
 
     def _get_client(self) -> httpx.AsyncClient:  # pragma: no cover
         return self._client
