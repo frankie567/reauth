@@ -383,6 +383,12 @@ class OAuth2Factor[EXTRA](SingleEnrollmentFactorBase[OAuth2Enrollment], abc.ABC)
 
         # Step 1: Consume the state first (validates and deletes atomically)
         oauth2_state = await self.state_service.consume(state)
+        if oauth2_state.provider != self.identifier:
+            logger.warning(
+                "OAuth2 callback provider mismatch",
+                extra={"provider": self.identifier},
+            )
+            raise InvalidStateException()
 
         # Step 2: Handle OAuth2 error response (RFC 6749 Section 4.1.2.1)
         if error is not None:

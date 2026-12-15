@@ -32,6 +32,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 - Preserve the stored OAuth2 refresh token and its expiry when a later login omits the refresh token.
 - OpenID Connect factors refresh cached signing keys when an ID token has an unknown `kid`, allowing logins to continue after key rotation.
 - OpenID Connect token exchanges now return `expires_at=None` when the provider omits `expires_in`.
+- Validate that OAuth2 callback state belongs to the configured provider.
 - Raise `InvalidIDTokenException` for malformed OpenID Connect ID tokens.
 - Raise `IdentityMismatchException` when a factor is completed for a different identity than the one attached to the authentication session.
 - GitHub OAuth2 accepts omitted expiry fields and raises an OAuth2 exception for non-integer expiry values or token errors, even on HTTP 200. Callers using `TokenResponse.expires_at` directly must handle `None`.
