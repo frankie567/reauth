@@ -151,7 +151,10 @@ class TestSQLAlchemyIdentitySession:
             for operation in (
                 lambda: service.insert(session),
                 lambda: service.get_by_token_identifier("root-access"),
-                lambda: service.get_by_refresh_token_identifier("root-refresh"),
+                lambda: service.get_by_token_identifier_for_update("root-access"),
+                lambda: service.get_by_refresh_token_identifier_for_update(
+                    "root-refresh"
+                ),
                 lambda: service.update_verifier(session),
                 lambda: service.replace(session, replacement(session)),
                 lambda: service.revoke_family(session),
@@ -412,12 +415,20 @@ class TestSQLAlchemyIdentitySession:
             )
         async with sqlalchemy_integration_engine.begin() as connection:
             service = make_service(connection, table)
-            assert await service.get_by_token_identifier("root-access") == stored
             assert (
-                await service.get_by_refresh_token_identifier("root-refresh") == stored
+                await service.get_by_token_identifier_for_update("root-access")
+                == stored
+            )
+            assert (
+                await service.get_by_refresh_token_identifier_for_update("root-refresh")
+                == stored
             )
             assert await service.get_by_token_identifier("unknown") is None
-            assert await service.get_by_refresh_token_identifier("unknown") is None
+            assert await service.get_by_token_identifier_for_update("unknown") is None
+            assert (
+                await service.get_by_refresh_token_identifier_for_update("unknown")
+                is None
+            )
 
     async def test_lookups_fail_closed_for_missing_root(
         self,
@@ -436,7 +447,13 @@ class TestSQLAlchemyIdentitySession:
         async with sqlalchemy_integration_engine.begin() as connection:
             service = make_service(connection, table)
             assert await service.get_by_token_identifier("root-access") is None
-            assert await service.get_by_refresh_token_identifier("root-refresh") is None
+            assert (
+                await service.get_by_token_identifier_for_update("root-access") is None
+            )
+            assert (
+                await service.get_by_refresh_token_identifier_for_update("root-refresh")
+                is None
+            )
 
     async def test_update_verifier_changes_no_other_fields(
         self,
@@ -447,7 +464,9 @@ class TestSQLAlchemyIdentitySession:
         original = family[1]
         async with sqlalchemy_integration_engine.begin() as connection:
             service = make_service(connection, table)
-            protected = await service.get_by_token_identifier(original.token_identifier)
+            protected = await service.get_by_token_identifier_for_update(
+                original.token_identifier
+            )
             assert protected is not None
             stale = dataclasses.replace(
                 protected,
@@ -714,7 +733,9 @@ class TestSQLAlchemyIdentitySession:
                     else member
                 )
                 assert (
-                    await service.get_by_token_identifier(member.token_identifier)
+                    await service.get_by_token_identifier_for_update(
+                        member.token_identifier
+                    )
                     == expected
                 )
             assert (
@@ -725,7 +746,7 @@ class TestSQLAlchemyIdentitySession:
                 await service.revoke_family(
                     dataclasses.replace(family[1], revoked_at=300)
                 )
-                assert await service.get_by_token_identifier(
+                assert await service.get_by_token_identifier_for_update(
                     family[0].token_identifier
                 ) == dataclasses.replace(family[0], revoked_at=200)
 
@@ -763,11 +784,14 @@ class TestSQLAlchemyIdentitySession:
             service = make_service(first, table)
             if lookup == "access":
                 assert (
-                    await service.get_by_token_identifier("child-access") == family[1]
+                    await service.get_by_token_identifier_for_update("child-access")
+                    == family[1]
                 )
             else:
                 assert (
-                    await service.get_by_refresh_token_identifier("child-refresh")
+                    await service.get_by_refresh_token_identifier_for_update(
+                        "child-refresh"
+                    )
                     == family[1]
                 )
             if second.dialect.name == "postgresql":
