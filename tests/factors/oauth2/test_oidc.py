@@ -1,6 +1,7 @@
 import base64
 import secrets
 import typing
+import unittest.mock
 import urllib.parse
 
 import httpx
@@ -152,6 +153,7 @@ class SQLAlchemyOIDCFactor(OIDCFactor):
         )
 
         self.connection = connection
+        self.jwks_requests = 0
         algorithm = jwt.get_algorithm_by_name("RS256")
         jwk = {
             **algorithm.to_jwk(key.public_key(), as_dict=True),
@@ -195,6 +197,8 @@ class SQLAlchemyOIDCFactor(OIDCFactor):
 
         def handle_request(request: httpx.Request) -> httpx.Response:
             url = str(request.url)
+            if url == JWKS_URI:
+                self.jwks_requests += 1
             return self.response_map.get(
                 url, httpx.Response(404, json={"error": "Not found"})
             )
@@ -214,11 +218,6 @@ class SQLAlchemyOIDCFactor(OIDCFactor):
         self, provider: str, account_id: str
     ) -> OAuth2Enrollment | None:
         raise NotImplementedError()
-
-    async def get_id_token_claims(self, id_token: str) -> dict[str, typing.Any]:
-        """Mock get_id_token_claims for testing - decodes without verification."""
-        unverified = jwt.decode_complete(id_token, options={"verify_signature": False})
-        return unverified["payload"]
 
 
 @pytest.fixture(scope="module")
@@ -570,6 +569,62 @@ class TestOIDCFactorGetRequestAuthentication:
         expected = base64.b64encode(b"test-client-id:test-client-secret").decode()
         assert headers == {"Authorization": f"Basic {expected}"}
         assert body == {}
+
+
+@pytest.mark.anyio
+class TestOIDCFactorGetIDTokenClaims:
+    async def test_refreshes_rotated_keys(
+        self, oidc_factor: SQLAlchemyOIDCFactor, rsa_key: RSAPrivateKey
+    ) -> None:
+        oidc_factor._jwks = get_jwks_from_rsa_key(generate_rsa_key(), "old-key")
+        token = create_id_token(rsa_key, issuer=ISSUER)
+
+        for _ in range(2):
+            claims = await oidc_factor.get_id_token_claims(token)
+            assert claims["sub"] == "test-user-id"
+        assert oidc_factor.jwks_requests == 1
+
+    async def test_rate_limits_unknown_keys(
+        self,
+        oidc_factor: SQLAlchemyOIDCFactor,
+        rsa_key: RSAPrivateKey,
+        jwks: jwt.PyJWKSet,
+    ) -> None:
+        oidc_factor._jwks = jwks
+        with unittest.mock.patch("reauth.factors.oauth2.oidc.time") as clock:
+            for now, expected_requests in [(100, 1), (101, 1), (130, 2)]:
+                clock.monotonic.return_value = now
+                token = create_id_token(rsa_key, issuer=ISSUER, key_id=f"unknown-{now}")
+                with pytest.raises(InvalidIDTokenException):
+                    await oidc_factor.get_id_token_claims(token)
+                assert oidc_factor.jwks_requests == expected_requests
+
+    async def test_failed_refresh_preserves_cached_keys(
+        self,
+        oidc_factor: SQLAlchemyOIDCFactor,
+        rsa_key: RSAPrivateKey,
+        jwks: jwt.PyJWKSet,
+    ) -> None:
+        oidc_factor._jwks = jwks
+        oidc_factor.response_map[JWKS_URI] = httpx.Response(503)
+        token = create_id_token(rsa_key, issuer=ISSUER, key_id="unknown")
+
+        with pytest.raises(JWKSFetchException):
+            await oidc_factor.get_id_token_claims(token)
+        with pytest.raises(InvalidIDTokenException):
+            await oidc_factor.get_id_token_claims(token)
+        await oidc_factor.get_id_token_claims(create_id_token(rsa_key, issuer=ISSUER))
+        assert oidc_factor.jwks_requests == 1
+
+    async def test_invalid_signature_does_not_refresh_keys(
+        self, oidc_factor: SQLAlchemyOIDCFactor, jwks: jwt.PyJWKSet
+    ) -> None:
+        oidc_factor._jwks = jwks
+        token = create_id_token(generate_rsa_key(), issuer=ISSUER)
+
+        with pytest.raises(InvalidIDTokenException):
+            await oidc_factor.get_id_token_claims(token)
+        assert oidc_factor.jwks_requests == 0
 
 
 @pytest.mark.anyio
