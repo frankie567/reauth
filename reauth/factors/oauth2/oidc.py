@@ -463,7 +463,9 @@ class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
         if response.is_success:
             json = response.json()
             access_token = json["access_token"]
-            expires_at = get_current_timestamp() + json["expires_in"]
+            expires_at: int | None = None
+            if "expires_in" in json:
+                expires_at = get_current_timestamp() + json["expires_in"]
 
             refresh_token: str | None = None
             refresh_token_expires_at: int | None = None
