@@ -1,0 +1,34 @@
+tests/test_identity_session.py
+  s_8f1a8277c70091::t_e7248a3a1dea39 5,7,44-52,78,80,83-87,91-98,100,107-113,135,155-163,241,407-529,679,705,725,753
+reauth/factors/oauth2/oidc.py
+  s_8f1a8277c70091::t_e7248a3a1dea39 466-468
+AGENTS.md
+  s_8f1a8277c70091::t_e7248a3a1dea39 123
+reauth/identity_session.py
+  s_8f1a8277c70091::t_e7248a3a1dea39 188-195,206,214-240,248-250,252,257-259,355,357,471-473,545-567,589
+tests/integrations/sqlalchemy/test_identity_session.py
+  s_8f1a8277c70091::t_e7248a3a1dea39 154-157,419-424,427-431,450-456,467-469,736-738,749,787-788,792-794
+CHANGELOG.md
+  s_8f1a8277c70091::t_e7248a3a1dea39 27,33
+reauth/integrations/sqlalchemy/identity_session.py
+  s_8f1a8277c70091::t_e7248a3a1dea39 151-171,181-183,185,196,229,289,302-304,310,316,318-323
+  s_8f1a8277c70091::t_692aa85f4f3856 150
+tests/factors/oauth2/test_oidc.py
+  s_8f1a8277c70091::t_e7248a3a1dea39 598-613
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1f165d4dd976d7013ee6b521b2b055dba55e2280",
+  "prompts": {},
+  "sessions": {
+    "s_8f1a8277c70091": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2796e-befe-7fb0-b230-de9ee15b0b28",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
