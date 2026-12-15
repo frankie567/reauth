@@ -12,7 +12,7 @@ hide:
 <h1 id="hero-title">Small pieces.<br>Infinite<br><span>possibilities.</span></h1>
 <p class="hero-description">Your application. Your identities. Your rules.<br>Composable authentication, from the first factor to the final session.</p>
 <div class="hero-actions">
-<a class="md-button md-button--primary" href="getting-started/">Start building <span aria-hidden="true">→</span></a>
+<a class="md-button md-button--primary" href="guide/">Start building <span aria-hidden="true">→</span></a>
 <a class="md-button" href="https://github.com/frankie567/reauth">Explore the code <span aria-hidden="true">↗</span></a>
 </div>
 <button class="install-command" type="button" data-clipboard-text="uv add reauth" aria-label="Copy install command" title="Copy install command"><span aria-hidden="true">$</span> <code>uv add reauth</code><svg class="install-copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
@@ -46,5 +46,5 @@ hide:
 <section><span class="feature-number">03 / Sessions</span><h3>Keep the connection.</h3><p>Manage authenticated identity sessions with persistence that fits your application and your data storage.</p></section>
 </div>
 </section>
-<section class="landing-closing"><div><p class="eyebrow">Building in the open</p><h2>A foundation. Not a black box.</h2><p>Reauth is early-stage and evolving. Expect API changes, explore the source, and help shape what comes next.</p></div><a class="md-button" href="getting-started/">Read the docs <span aria-hidden="true">→</span></a></section>
+<section class="landing-closing"><div><p class="eyebrow">Building in the open</p><h2>A foundation. Not a black box.</h2><p>Reauth is early-stage and evolving. Expect API changes, explore the source, and help shape what comes next.</p></div><a class="md-button" href="guide/">Read the docs <span aria-hidden="true">→</span></a></section>
 </div>

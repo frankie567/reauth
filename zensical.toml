@@ -10,7 +10,11 @@ watch = ["reauth", "SECURITY.md"]
 nav = [
     { "Home" = "index.md" },
     { "Roadmap" = "roadmap.md" },
-    { "Get started" = "getting-started.md" },
+    { "Guide" = [
+        { "Core concepts" = "guide/index.md" },
+        { "Plan your integration" = "guide/plan-your-integration.md" },
+        { "Build your first sign-in flow" = "guide/first-sign-in.md" },
+    ] },
     { "API Reference" = [
         { "Overview" = "reference/index.md" },
         { "Authentication sessions" = "reference/authentication_session.md" },
@@ -34,6 +38,20 @@ nav = [
                 { "State" = "reference/factors/oauth2/state.md" },
             ] },
         ] },
+        { "SQLAlchemy" = [
+            { "Overview" = "reference/integrations/sqlalchemy/index.md" },
+            { "Authentication sessions" = "reference/integrations/sqlalchemy/authentication_session.md" },
+            { "Identity sessions" = "reference/integrations/sqlalchemy/identity_session.md" },
+            { "Password" = "reference/integrations/sqlalchemy/password.md" },
+            { "Email OTP" = "reference/integrations/sqlalchemy/email_otp.md" },
+            { "HOTP" = "reference/integrations/sqlalchemy/hotp.md" },
+            { "TOTP" = "reference/integrations/sqlalchemy/totp.md" },
+            { "Backup codes" = "reference/integrations/sqlalchemy/backup_codes.md" },
+            { "OAuth 2.0 / OpenID Connect" = "reference/integrations/sqlalchemy/oauth2.md" },
+            { "OAuth 2.0 state" = "reference/integrations/sqlalchemy/oauth2_state.md" },
+            { "WebAuthn" = "reference/integrations/sqlalchemy/webauthn.md" },
+            { "Exceptions" = "reference/integrations/sqlalchemy/exceptions.md" },
+        ] },
         { "Utilities" = [
             { "Exceptions" = "reference/exceptions.md" },
             { "Logging" = "reference/logging.md" },
@@ -45,7 +63,7 @@ nav = [
 [project.markdown_extensions]
 admonition = {}
 pymdownx.highlight = {}
-pymdownx.superfences = {}
+pymdownx.superfences.custom_fences = [{ name = "mermaid", class = "mermaid" }]
 pymdownx.tabbed.alternate_style = true
 pymdownx.tasklist.custom_checkbox = true
 

@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong><a href="https://frankie567.github.io/reauth/">Documentation</a></strong> ·
-  <strong><a href="https://frankie567.github.io/reauth/getting-started/">Getting started</a></strong> ·
+  <strong><a href="https://frankie567.github.io/reauth/guide/">Guide</a></strong> ·
   <strong><a href="https://github.com/frankie567/reauth">Source code</a></strong>
 </p>
 

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Hello{% endblock %}
+{% block label %}You're signed in{% endblock %}
+{% block content %}
+  <h1 id="page-title">Hello, {{ user.email }}!</h1>
+  <p class="intro">Good to have you here.</p>
+  <form method="post" action="/sign-out">
+    <button class="secondary" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+  </form>
+{% endblock %}
+{% block footer %}Your account. Your space.{% endblock %}

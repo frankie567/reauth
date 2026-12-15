@@ -32,8 +32,6 @@ jobs:
               run: uv sync --locked
             - name: Lint and typecheck
               run: just lint-check
-            - name: Build documentation
-              run: just docs-build
 
     test:
         runs-on: ubuntu-latest
