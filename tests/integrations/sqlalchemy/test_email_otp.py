@@ -288,6 +288,7 @@ class TestSQLAlchemyEmailOTP:
             id_type=sqlalchemy.Uuid(),
             identity_id_type=sqlalchemy.Uuid(),
         )
+        custom.c.email.name = "email_address"
         custom.append_column(
             sqlalchemy.Column(
                 "id", sqlalchemy.Uuid(), primary_key=True, default=uuid.uuid4

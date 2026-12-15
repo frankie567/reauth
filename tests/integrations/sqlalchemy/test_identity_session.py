@@ -213,6 +213,7 @@ class TestSQLAlchemyIdentitySession:
         table = create_identity_session_table(
             metadata, id_type=sqlalchemy.Uuid(), identity_id_type=sqlalchemy.Uuid()
         )
+        table.c.amr.name = "authentication_method_references"
         table.append_column(
             sqlalchemy.Column(
                 "id", sqlalchemy.Uuid(), primary_key=True, default=uuid.uuid4

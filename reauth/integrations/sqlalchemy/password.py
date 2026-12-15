@@ -94,12 +94,12 @@ class SQLAlchemyPasswordFactor(TransactionMixin, PasswordFactor):
         self._require_transaction()
         result = await self.connection.execute(
             sqlalchemy.select(
-                self.table.c.id,
+                self.table.c.id.label("id"),
                 self.table.c.id.label("identity_id"),
-                self.table.c.password_hash,
-                self.table.c.reset_token_identifier,
-                self.table.c.reset_token_verifier,
-                self.table.c.reset_token_expires_at,
+                self.table.c.password_hash.label("password_hash"),
+                self.table.c.reset_token_identifier.label("reset_token_identifier"),
+                self.table.c.reset_token_verifier.label("reset_token_verifier"),
+                self.table.c.reset_token_expires_at.label("reset_token_expires_at"),
             )
             .where(condition)
             .with_for_update()

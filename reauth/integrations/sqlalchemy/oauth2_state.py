@@ -95,7 +95,10 @@ class SQLAlchemyOAuth2StateService(TransactionMixin, OAuth2StateService):
         self._require_transaction()
         result = await self.connection.execute(
             sqlalchemy.select(
-                *(self.table.c[field.name] for field in dataclasses.fields(OAuth2State))
+                *(
+                    self.table.c[field.name].label(field.name)
+                    for field in dataclasses.fields(OAuth2State)
+                )
             )
             .where(self.table.c.token_identifier == token_identifier)
             .with_for_update()

@@ -375,6 +375,7 @@ class TestSQLAlchemyOAuth2:
         table = create_oauth2_enrollment_table(
             metadata, identity_id_type=sqlalchemy.Uuid()
         )
+        table.c.access_token.name = "provider_access_token"
         create_oauth2_state_table(metadata)
         table.append_column(
             sqlalchemy.Column(
@@ -398,13 +399,19 @@ class TestSQLAlchemyOAuth2:
                 assert await factor.get_enrollment(enrollment.identity_id) == enrollment
                 enrollment.access_token = "updated"
                 await factor.update(enrollment)
+                assert (
+                    await factor.get_enrollment_by_provider_and_account(
+                        enrollment.provider, enrollment.account_id
+                    )
+                    == enrollment
+                )
                 row = (
                     (await connection.execute(sqlalchemy.select(table)))
                     .mappings()
                     .one()
                 )
                 assert row["application_state"] == "pending"
-                assert row["access_token"] == "updated"
+                assert row["provider_access_token"] == "updated"
         finally:
             async with sqlalchemy_integration_engine.begin() as connection:
                 await connection.run_sync(metadata.drop_all)

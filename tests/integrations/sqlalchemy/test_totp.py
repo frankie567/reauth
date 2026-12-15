@@ -124,6 +124,7 @@ class TestSQLAlchemyTOTP:
         table = create_totp_enrollment_table(
             sqlalchemy.MetaData(), identity_id_type=sqlalchemy.Uuid()
         )
+        table.c.enabled.name = "is_enabled"
         table.append_column(
             sqlalchemy.Column(
                 "id", sqlalchemy.Uuid(), primary_key=True, default=uuid.uuid4
@@ -154,7 +155,7 @@ class TestSQLAlchemyTOTP:
                     .mappings()
                     .one()
                 )
-                assert row["enabled"]
+                assert row["is_enabled"]
                 assert row["application_state"] == "pending"
         finally:
             async with sqlalchemy_integration_engine.begin() as connection:

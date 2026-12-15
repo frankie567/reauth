@@ -316,7 +316,10 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
         self, *conditions: sqlalchemy.ColumnElement[bool], for_update: bool
     ) -> IdentitySession | None:
         statement = sqlalchemy.select(
-            *(self.table.c[field.name] for field in dataclasses.fields(IdentitySession))
+            *(
+                self.table.c[field.name].label(field.name)
+                for field in dataclasses.fields(IdentitySession)
+            )
         ).where(*conditions)
         if for_update:
             statement = statement.with_for_update()
