@@ -185,6 +185,14 @@ class IdentitySessionService(abc.ABC):
         """
         Validate an access token and return its identity session.
 
+        Validation uses the caller's snapshot. A concurrent refresh or revocation
+        can complete while the request is in progress. Use a fresh snapshot
+        (for example, READ COMMITTED or the first read in a new transaction)
+        to observe previously committed changes. For verifier upgrades, recheck
+        session state under family protection held until the transaction ends.
+        Verify the secret again only if the stored verifier matches neither the
+        original nor its replacement.
+
         Args:
             token: The access token to validate.
 
@@ -195,7 +203,7 @@ class IdentitySessionService(abc.ABC):
             InvalidSessionTokenException: If the token is malformed, unknown,
                 revoked, or belongs to a replaced session.
             ExpiredSessionException: If the access token has expired.
-        """
+        """  # noqa: DOC502
         logger.debug("Identity session validation attempted")
         try:
             parts = self.token_provider.parse(token)
@@ -203,7 +211,33 @@ class IdentitySessionService(abc.ABC):
             logger.warning("Invalid identity session token provided")
             raise InvalidSessionTokenException() from None
 
-        identity_session = await self.get_by_token_identifier(parts.identifier)
+        session = self._require_active_session(
+            await self.get_by_token_identifier(parts.identifier)
+        )
+        original = session.token_verifier
+        replacement = await self._verify_access_token(parts.secret, original)
+        self._check_expiration(session)
+        if replacement is None:
+            return session
+
+        current = self._require_active_session(
+            await self.get_by_token_identifier_for_update(parts.identifier)
+        )
+        if current.token_verifier == replacement:
+            replacement = None
+        elif current.token_verifier != original:
+            replacement = await self._verify_access_token(
+                parts.secret, current.token_verifier
+            )
+        self._check_expiration(current)
+        if replacement is not None:
+            current.token_verifier = replacement
+            await self.update_verifier(current)
+        return current
+
+    def _require_active_session(
+        self, identity_session: IdentitySession | None
+    ) -> IdentitySession:
         if (
             identity_session is None
             or identity_session.revoked_at is not None
@@ -211,21 +245,23 @@ class IdentitySessionService(abc.ABC):
         ):
             logger.warning("Invalid identity session token provided")
             raise InvalidSessionTokenException()
+        return identity_session
+
+    async def _verify_access_token(self, secret: str, verifier: str) -> str | None:
         valid, replacement = await self.token_provider.verify_and_update(
-            parts.secret, identity_session.token_verifier
+            secret, verifier
         )
         if not valid:
             logger.warning("Invalid identity session secret provided")
             raise InvalidSessionTokenException()
+        return replacement
+
+    def _check_expiration(self, identity_session: IdentitySession) -> None:
         if identity_session.is_expired():
             logger.warning(
                 "Identity session expired", extra={"session_id": identity_session.id}
             )
             raise ExpiredSessionException()
-        if replacement is not None:
-            identity_session.token_verifier = replacement
-            await self.update_verifier(identity_session)
-        return identity_session
 
     async def refresh(
         self,
@@ -316,9 +352,9 @@ class IdentitySessionService(abc.ABC):
             except InvalidTokenException:
                 continue
             candidate = (
-                await self.get_by_refresh_token_identifier(parts.identifier)
+                await self.get_by_refresh_token_identifier_for_update(parts.identifier)
                 if refresh
-                else await self.get_by_token_identifier(parts.identifier)
+                else await self.get_by_token_identifier_for_update(parts.identifier)
             )
             if candidate is None:
                 continue
@@ -432,7 +468,9 @@ class IdentitySessionService(abc.ABC):
         except InvalidTokenException:
             logger.warning("Malformed refresh token provided")
             raise InvalidRefreshTokenException() from None
-        identity_session = await self.get_by_refresh_token_identifier(parts.identifier)
+        identity_session = await self.get_by_refresh_token_identifier_for_update(
+            parts.identifier
+        )
         if identity_session is None or identity_session.refresh_token_verifier is None:
             logger.warning("Unknown refresh token provided")
             raise InvalidRefreshTokenException()
@@ -506,6 +544,29 @@ class IdentitySessionService(abc.ABC):
         self, token_identifier: str
     ) -> IdentitySession | None:
         """
+        Read a session snapshot by access token identifier.
+
+        Args:
+            token_identifier: The access token identifier to look up.
+
+        Returns:
+            The session or None if the session or its family root is missing
+            or the family is revoked.
+
+        Abstract: Implementation contract
+            Match the access token identifier and verify that the family root
+            exists, belongs to its own family, and is not revoked. Read both
+            from the same snapshot without acquiring row locks. The result
+            provides no protection against concurrent changes.
+            Leave commit and rollback to the caller.
+        """
+        ...
+
+    @abc.abstractmethod
+    async def get_by_token_identifier_for_update(
+        self, token_identifier: str
+    ) -> IdentitySession | None:
+        """
         Retrieve a session by its access token identifier, regardless of its validity.
 
         Args:
@@ -525,7 +586,7 @@ class IdentitySessionService(abc.ABC):
         ...
 
     @abc.abstractmethod
-    async def get_by_refresh_token_identifier(
+    async def get_by_refresh_token_identifier_for_update(
         self, refresh_token_identifier: str
     ) -> IdentitySession | None:
         """

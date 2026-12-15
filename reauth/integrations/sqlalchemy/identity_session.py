@@ -149,6 +149,28 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
         self, token_identifier: str
     ) -> IdentitySession | None:
         """
+        Read the session and check its family root in one non-locking query.
+
+        Returns:
+            The session snapshot, or None if the session is missing or its
+            family root is missing, invalid, or revoked.
+        """
+        self._require_transaction()
+        root = self.table.alias("root")
+        return await self._read(
+            self.table.c.token_identifier == token_identifier,
+            sqlalchemy.exists().where(
+                root.c.id == self.table.c.family_id,
+                root.c.family_id == root.c.id,
+                root.c.revoked_at.is_(None),
+            ),
+            for_update=False,
+        )
+
+    async def get_by_token_identifier_for_update(
+        self, token_identifier: str
+    ) -> IdentitySession | None:
+        """
         Read a session by access identifier with family protection acquired first.
 
         Returns:
@@ -156,9 +178,11 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
             its family root is missing.
         """
         self._require_transaction()
-        return await self._get_by_identifier("token_identifier", token_identifier)
+        return await self._get_by_identifier_for_update(
+            "token_identifier", token_identifier
+        )
 
-    async def get_by_refresh_token_identifier(
+    async def get_by_refresh_token_identifier_for_update(
         self, refresh_token_identifier: str
     ) -> IdentitySession | None:
         """
@@ -169,7 +193,7 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
             its family root is missing.
         """
         self._require_transaction()
-        return await self._get_by_identifier(
+        return await self._get_by_identifier_for_update(
             "refresh_token_identifier", refresh_token_identifier
         )
 
@@ -202,6 +226,7 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
         current = await self._read(
             self.table.c.id == previous_session.id,
             self.table.c.family_id == root.id,
+            for_update=True,
         )
         if (
             current is None
@@ -261,7 +286,7 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
             )
         return session_id
 
-    async def _get_by_identifier(
+    async def _get_by_identifier_for_update(
         self, column: str, identifier: str
     ) -> IdentitySession | None:
         # Discover the immutable family ID without taking a child lock first.
@@ -274,33 +299,28 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
         if root is None:
             return None
         return await self._read(
-            self.table.c[column] == identifier, self.table.c.family_id == root.id
+            self.table.c[column] == identifier,
+            self.table.c.family_id == root.id,
+            for_update=True,
         )
 
     async def _lock_family(self, family_id: typing.Any) -> IdentitySession | None:
         if family_id is None:
             return None
-        root = await self._get_by_id(family_id)
+        root = await self._read(self.table.c.id == family_id, for_update=True)
         if root is None or root.family_id != root.id:
             return None
         return root
 
-    async def _get_by_id(self, session_id: typing.Any) -> IdentitySession | None:
-        return await self._read(self.table.c.id == session_id)
-
     async def _read(
-        self, *conditions: sqlalchemy.ColumnElement[bool]
+        self, *conditions: sqlalchemy.ColumnElement[bool], for_update: bool
     ) -> IdentitySession | None:
-        result = await self.connection.execute(
-            sqlalchemy.select(
-                *(
-                    self.table.c[field.name]
-                    for field in dataclasses.fields(IdentitySession)
-                )
-            )
-            .where(*conditions)
-            .with_for_update()
-        )
+        statement = sqlalchemy.select(
+            *(self.table.c[field.name] for field in dataclasses.fields(IdentitySession))
+        ).where(*conditions)
+        if for_update:
+            statement = statement.with_for_update()
+        result = await self.connection.execute(statement)
         row = result.mappings().one_or_none()
         if row is None:
             return None

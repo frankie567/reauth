@@ -2,7 +2,9 @@ import dataclasses
 import datetime
 import hashlib
 from collections.abc import AsyncGenerator
+from unittest.mock import patch
 
+import anyio
 import pytest
 from sqlalchemy import (
     MetaData,
@@ -39,6 +41,15 @@ def make_provider(prefix: str = "reauth_is_") -> ChecksummedTokenProvider:
     )
 
 
+def make_rotated_provider() -> ChecksummedTokenProvider:
+    return ChecksummedTokenProvider(
+        prefix="reauth_is_",
+        verifier=HMACTokenVerifier(
+            current_key_id="new", keys={"test": b"t" * 32, "new": b"n" * 32}
+        ),
+    )
+
+
 def fixed_token(label: str) -> str:
     prefix = "reauth_isr_" if label.startswith("refresh") else "reauth_is_"
     digest = hashlib.sha256(label.encode()).hexdigest()
@@ -64,25 +75,40 @@ async def store_session(connection: AsyncConnection, session: IdentitySession) -
 
 
 @pytest.fixture
-async def sqlalchemy_connection(
+async def session_engine(
     sqlalchemy_integration_engine: AsyncEngine,
-) -> AsyncGenerator[AsyncConnection]:
+) -> AsyncGenerator[AsyncEngine]:
     async with sqlalchemy_integration_engine.begin() as connection:
         await connection.run_sync(sqlalchemy_meta.create_all)
+    try:
+        yield sqlalchemy_integration_engine
+    finally:
+        async with sqlalchemy_integration_engine.begin() as connection:
+            await connection.run_sync(sqlalchemy_meta.drop_all)
+
+
+@pytest.fixture
+async def sqlalchemy_connection(
+    session_engine: AsyncEngine,
+) -> AsyncGenerator[AsyncConnection]:
+    async with session_engine.begin() as connection:
         yield connection
-        await connection.run_sync(sqlalchemy_meta.drop_all)
+
+
+def make_service(connection: AsyncConnection) -> SQLAlchemyIdentitySessionService:
+    return SQLAlchemyIdentitySessionService(
+        connection=connection,
+        table=identity_session_table,
+        token_provider=make_provider(),
+        refresh_token_provider=make_provider("reauth_isr_"),
+    )
 
 
 @pytest.fixture
 def identity_session_service(
     sqlalchemy_connection: AsyncConnection,
 ) -> SQLAlchemyIdentitySessionService:
-    return SQLAlchemyIdentitySessionService(
-        connection=sqlalchemy_connection,
-        table=identity_session_table,
-        token_provider=make_provider(),
-        refresh_token_provider=make_provider("reauth_isr_"),
-    )
+    return make_service(sqlalchemy_connection)
 
 
 @pytest.fixture
@@ -106,7 +132,7 @@ async def session() -> IdentitySession:
 
 @pytest.fixture
 async def session_family(
-    identity_session_service: SQLAlchemyIdentitySessionService,
+    session_engine: AsyncEngine,
     session: IdentitySession,
 ) -> list[IdentitySession]:
     family = [
@@ -126,14 +152,15 @@ async def session_family(
         )
         for session_id in range(1, 4)
     ]
-    for member in family:
-        values = dataclasses.asdict(member)
-        del values["id"]
-        result = await identity_session_service.connection.execute(
-            insert(identity_session_table).values(**values)
-        )
-        assert result.inserted_primary_key is not None
-        assert result.inserted_primary_key[0] == member.id
+    async with session_engine.begin() as connection:
+        for member in family:
+            values = dataclasses.asdict(member)
+            del values["id"]
+            result = await connection.execute(
+                insert(identity_session_table).values(**values)
+            )
+            assert result.inserted_primary_key is not None
+            assert result.inserted_primary_key[0] == member.id
     return family
 
 
@@ -211,7 +238,7 @@ class TestIdentitySessionIssue:
         )
         assert session.expires_at < session.refresh_token_expires_at
         assert (
-            await identity_session_service.get_by_refresh_token_identifier(
+            await identity_session_service.get_by_refresh_token_identifier_for_update(
                 session.refresh_token_identifier
             )
             == session
@@ -377,6 +404,129 @@ class TestIdentitySessionValidate:
 
         assert validated == session
 
+    @pytest.mark.parametrize("root_state", [{"revoked_at": 123}, {"family_id": 999}])
+    async def test_validation_rejects_unavailable_root(
+        self,
+        identity_session_service: SQLAlchemyIdentitySessionService,
+        session_family: list[IdentitySession],
+        root_state: dict[str, int],
+    ) -> None:
+        await identity_session_service.connection.execute(
+            update(identity_session_table)
+            .where(identity_session_table.c.id == session_family[0].id)
+            .values(**root_state)
+        )
+        with pytest.raises(InvalidSessionTokenException):
+            await identity_session_service.validate(fixed_token("access_3"))
+
+    async def test_validation_allows_concurrent_validation_and_revocation(
+        self,
+        identity_session_service: SQLAlchemyIdentitySessionService,
+        session_engine: AsyncEngine,
+        session_family: list[IdentitySession],
+    ) -> None:
+        if session_engine.dialect.name == "sqlite":
+            pytest.skip("SQLite does not support SELECT FOR UPDATE")
+        token = fixed_token("access_3")
+        assert await identity_session_service.validate(token) == session_family[-1]
+        with anyio.fail_after(5):
+            async with session_engine.begin() as second:
+                service = make_service(second)
+                assert await service.validate(token) == session_family[-1]
+                await service.revoke(token)
+        async with session_engine.begin() as observer:
+            with pytest.raises(InvalidSessionTokenException):
+                await make_service(observer).validate(token)
+
+    async def test_verifier_upgrade_verifies_once(
+        self,
+        identity_session_service: SQLAlchemyIdentitySessionService,
+        session: IdentitySession,
+    ) -> None:
+        await store_session(identity_session_service.connection, session)
+        provider = make_rotated_provider()
+        identity_session_service.token_provider = provider
+        token = fixed_token("access_token")
+        secret = provider.parse(token).secret
+        expected = await provider.verifier.create(secret)
+        with patch.object(
+            provider, "verify_and_update", wraps=provider.verify_and_update
+        ) as verify:
+            validated = await identity_session_service.validate(token)
+        verify.assert_awaited_once_with(secret, session.token_verifier)
+        assert validated.token_verifier == expected
+        assert (
+            await identity_session_service.get_by_token_identifier(
+                session.token_identifier
+            )
+            == validated
+        )
+
+    @pytest.mark.parametrize(
+        "change", ["revoked", "replaced", "expired", "upgraded", "different_secret"]
+    )
+    async def test_verifier_upgrade_rechecks_current_session(
+        self,
+        identity_session_service: SQLAlchemyIdentitySessionService,
+        session_engine: AsyncEngine,
+        session_family: list[IdentitySession],
+        change: str,
+    ) -> None:
+        if session_engine.dialect.name == "sqlite":
+            pytest.skip("SQLite does not support SELECT FOR UPDATE")
+        access_token = fixed_token(f"access_{session_family[-1].id}")
+        provider = make_rotated_provider()
+        service = identity_session_service
+        service.token_provider = provider
+        lock = service.get_by_token_identifier_for_update
+
+        async def change_then_lock(identifier: str) -> IdentitySession | None:
+            async with session_engine.begin() as second:
+                if change == "upgraded":
+                    other = make_service(second)
+                    other.token_provider = make_rotated_provider()
+                    await other.validate(access_token)
+                else:
+                    if change == "different_secret":
+                        verifier = await provider.verifier.create("different")
+                        values = {"token_verifier": verifier}
+                    else:
+                        values = {
+                            "revoked": {"revoked_at": 123},
+                            "replaced": {"replaced_by_id": 44},
+                            "expired": {"expires_at": 0},
+                        }[change]
+                    await second.execute(
+                        update(identity_session_table)
+                        .where(identity_session_table.c.token_identifier == identifier)
+                        .values(**values)
+                    )
+            return await lock(identifier)
+
+        with (
+            anyio.fail_after(5),
+            patch.object(
+                service, "get_by_token_identifier_for_update", change_then_lock
+            ),
+            patch.object(
+                provider, "verify_and_update", wraps=provider.verify_and_update
+            ) as verify,
+            patch.object(service, "update_verifier") as update_verifier,
+        ):
+            if change == "upgraded":
+                validated = await service.validate(access_token)
+                assert validated.token_verifier == await provider.verifier.create(
+                    provider.parse(access_token).secret
+                )
+            elif change == "expired":
+                with pytest.raises(ExpiredSessionException):
+                    await service.validate(access_token)
+            else:
+                with pytest.raises(InvalidSessionTokenException):
+                    await service.validate(access_token)
+            assert verify.await_count == (2 if change == "different_secret" else 1)
+            update_verifier.assert_not_awaited()
+
 
 @pytest.mark.anyio
 class TestIdentitySessionRefresh:
@@ -526,7 +676,7 @@ class TestIdentitySessionRefresh:
             await identity_session_service.refresh(fixed_token("refresh_1"))
 
         for member in session_family:
-            stored = await identity_session_service.get_by_token_identifier(
+            stored = await identity_session_service.get_by_token_identifier_for_update(
                 member.token_identifier
             )
             assert stored is not None and stored.revoked_at is not None
@@ -552,7 +702,7 @@ class TestIdentitySessionRevoke:
         await identity_session_service.revoke(token)
 
         for member in session_family:
-            stored = await identity_session_service.get_by_token_identifier(
+            stored = await identity_session_service.get_by_token_identifier_for_update(
                 member.token_identifier
             )
             assert stored is not None and stored.revoked_at is not None
@@ -572,7 +722,7 @@ class TestIdentitySessionRevoke:
 
         await identity_session_service.revoke(fixed_token("access_token"))
 
-        stored = await identity_session_service.get_by_token_identifier(
+        stored = await identity_session_service.get_by_token_identifier_for_update(
             session.token_identifier
         )
         assert stored is not None and stored.revoked_at is not None
@@ -600,7 +750,7 @@ class TestIdentitySessionRevoke:
 
         await identity_session_service.revoke(fixed_token("access_token"))
 
-        stored = await identity_session_service.get_by_token_identifier(
+        stored = await identity_session_service.get_by_token_identifier_for_update(
             session.token_identifier
         )
         assert stored is not None and stored.revoked_at == 123
