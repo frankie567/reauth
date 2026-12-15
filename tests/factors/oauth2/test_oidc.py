@@ -588,6 +588,7 @@ class TestOIDCFactorExchangeCode:
 
         assert result.account_id == "test-user-id"
         assert result.access_token == "test-access-token"
+        assert result.expires_at is not None
         assert result.expires_at > 0
         assert result.refresh_token == "test-refresh-token"
         assert result.refresh_token_expires_at is not None

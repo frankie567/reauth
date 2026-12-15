@@ -26,12 +26,13 @@ class TokenResponse:
     """Result from exchanging authorization code for tokens (RFC 6749 Section 5.1).
 
     All OAuth2 providers return access_token and related tokens.
+    expires_at is None when the provider does not specify an access token expiry.
     OIDC providers additionally populate id_token.
     """
 
     account_id: str
     access_token: str
-    expires_at: int
+    expires_at: int | None
     refresh_token: str | None
     refresh_token_expires_at: int | None
     id_token: str | None = None
