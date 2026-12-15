@@ -294,8 +294,21 @@ class TestOAuth2FactorCallback:
         assert enrollment.access_token == "test-access-token"
         assert enrollment.scope == ["read", "write"]
 
+    @pytest.mark.parametrize(
+        "refresh_token,expires_at,expected",
+        [
+            (None, None, ("old-refresh-token", 2000)),
+            ("new-refresh-token", 7200, ("new-refresh-token", 7200)),
+            ("new-refresh-token", None, ("new-refresh-token", None)),
+        ],
+    )
     async def test_updates_existing_enrollment(
-        self, oauth2_factor: SQLAlchemyOAuth2Factor
+        self,
+        oauth2_factor: SQLAlchemyOAuth2Factor,
+        monkeypatch: pytest.MonkeyPatch,
+        refresh_token: str | None,
+        expires_at: int | None,
+        expected: tuple[str, int | None],
     ) -> None:
         """Test callback updates existing enrollment for same provider/account."""
         initial = OAuth2Enrollment(
@@ -305,12 +318,22 @@ class TestOAuth2FactorCallback:
             account_id="test-account-id",
             access_token="old-token",
             expires_at=1000,
-            refresh_token=None,
-            refresh_token_expires_at=None,
+            refresh_token="old-refresh-token",
+            refresh_token_expires_at=2000,
             scope=["old_scope"],
         )
         await oauth2_factor.connection.execute(
             insert(oauth2_enrollment_table).values(**dataclasses.asdict(initial))
+        )
+        response = TokenResponse(
+            account_id=initial.account_id,
+            access_token="test-access-token",
+            expires_at=3600,
+            refresh_token=refresh_token,
+            refresh_token_expires_at=expires_at,
+        )
+        monkeypatch.setattr(
+            oauth2_factor, "exchange_code", AsyncMock(return_value=response)
         )
 
         _, state_token, _ = await oauth2_factor.start(
@@ -330,6 +353,10 @@ class TestOAuth2FactorCallback:
         assert enrollment.id == initial.id
         assert enrollment.identity_id == 456
         assert enrollment.access_token == "test-access-token"
+        assert (
+            enrollment.refresh_token,
+            enrollment.refresh_token_expires_at,
+        ) == expected
         assert enrollment.scope == ["new_scope"]
 
     async def test_identity_mismatch_error(
