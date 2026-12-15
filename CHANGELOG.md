@@ -11,6 +11,8 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
 ### Added
 
 - WebAuthn factor with multiple credentials per identity, attestation policy, single-use ceremony state, and SQLAlchemy storage.
@@ -57,6 +59,7 @@ Source: [v0.5.0 release notes](https://github.com/frankie567/reauth/releases/tag
 
 Source: [v0.4.2 release notes](https://github.com/frankie567/reauth/releases/tag/v0.4.2).
 
-[Unreleased]: https://github.com/frankie567/reauth/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/frankie567/reauth/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/frankie567/reauth/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/frankie567/reauth/releases/tag/v0.5.0
 [0.4.2]: https://github.com/frankie567/reauth/releases/tag/v0.4.2
