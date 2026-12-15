@@ -24,6 +24,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 - `AuthenticationSessionService.advance()` and `complete()` now take the session token and validate it before changing the session.
 - `OAuth2Factor.callback()` now requires `expected_state`. Save the state returned by `start()` in the initiating browser's flow and pass the saved value to the callback.
 - Callers own transaction commits and rollbacks for identity session storage. Commit any session-family revocation triggered by `ReusedRefreshTokenException` before handling the failure outside the transaction.
+- `IdentitySessionService.validate()` now reads a snapshot and locks only for verifier upgrades, reusing the verification result when possible. Use a fresh snapshot to observe committed revocations. Custom adapters must rename both locking lookups to `get_by_token_identifier_for_update()` and `get_by_refresh_token_identifier_for_update()` and implement a non-locking `get_by_token_identifier()`.
 - Set custom access and refresh token lifetimes when issuing an identity session, or a custom access token lifetime when refreshing it. Refresh preserves the family's original deadline. Rename the service constructor options and attributes to `default_lifetime` and `default_refresh_token_lifetime`.
 
 ### Fixed
