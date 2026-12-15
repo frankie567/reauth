@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_edb3b3860fba05::t_a3b505c9e23efe 14-15,62-63
+reauth/__init__.py
+  s_edb3b3860fba05::t_71eecf504c215c 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "69f063147b1aa0f29272f408190faf34f21e32d0",
+  "prompts": {},
+  "sessions": {
+    "s_edb3b3860fba05": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a279d4-95e0-7da2-af3c-bac11a8f6128",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
