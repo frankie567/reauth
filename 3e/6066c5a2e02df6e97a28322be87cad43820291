@@ -1,0 +1,24 @@
+reauth/factors/oauth2/base.py
+  s_bb95a19c275ed1::t_32b37c3496faab 466-468
+tests/factors/oauth2/test_base.py
+  s_bb95a19c275ed1::t_65531170f9eb04 310-312,331-334
+  s_bb95a19c275ed1::t_419d514d6c84a9 272-279,281-286,296-297,303-309
+CHANGELOG.md
+  s_bb95a19c275ed1::t_32b37c3496faab 31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3e6066c5a2e02df6e97a28322be87cad43820291",
+  "prompts": {},
+  "sessions": {
+    "s_bb95a19c275ed1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2798b-f41a-72f3-ae99-82b0e629b6aa",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
