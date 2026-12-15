@@ -1,0 +1,23 @@
+CHANGELOG.md
+  s_6458d93f99c799::t_6e644212982986 33
+tests/factors/oauth2/test_base.py
+  s_6458d93f99c799::t_5d2c7d0dac09ca 219-243
+reauth/factors/oauth2/base.py
+  s_6458d93f99c799::t_6e644212982986 386-391
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7bdab231e0c62ce7b4aa2c6ecddf1f20a4d6f0ca",
+  "prompts": {},
+  "sessions": {
+    "s_6458d93f99c799": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2798a-7771-7b41-9374-3441c928b3ad",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
