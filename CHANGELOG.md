@@ -29,6 +29,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ### Fixed
 
+- Preserve the stored OAuth2 refresh token and its expiry when a later login omits the refresh token.
 - OpenID Connect token exchanges now return `expires_at=None` when the provider omits `expires_in`.
 - Raise `InvalidIDTokenException` for malformed OpenID Connect ID tokens.
 - Raise `IdentityMismatchException` when a factor is completed for a different identity than the one attached to the authentication session.
