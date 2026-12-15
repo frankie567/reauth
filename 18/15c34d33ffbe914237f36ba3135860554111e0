@@ -1,0 +1,23 @@
+tests/factors/oauth2/test_oidc.py
+  s_6ae7415e375719::t_8aefd3ddebdc64 598-613
+reauth/factors/oauth2/oidc.py
+  s_6ae7415e375719::t_b0a2c53bcd122e 466-468
+CHANGELOG.md
+  s_6ae7415e375719::t_b0a2c53bcd122e 31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1815c34d33ffbe914237f36ba3135860554111e0",
+  "prompts": {},
+  "sessions": {
+    "s_6ae7415e375719": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27986-9a04-7441-8b87-69ba2d6c9cfa",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
