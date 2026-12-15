@@ -595,6 +595,22 @@ class TestOIDCFactorExchangeCode:
         assert result.refresh_token_expires_at > 0
         assert result.id_token is not None
 
+    async def test_exchange_without_expires_in(
+        self, oidc_factor: SQLAlchemyOIDCFactor, oauth2_state: OAuth2State
+    ) -> None:
+        payload = oidc_factor.response_map[TOKEN_ENDPOINT].json()
+        del payload["expires_in"]
+        oidc_factor.response_map[TOKEN_ENDPOINT] = httpx.Response(200, json=payload)
+
+        result = await oidc_factor.exchange_code(
+            code="test-code",
+            redirect_uri="https://example.com/callback",
+            state=oauth2_state,
+        )
+
+        assert result.expires_at is None
+        assert result.refresh_token_expires_at is not None
+
     async def test_discovery_document_error(
         self, oidc_factor: SQLAlchemyOIDCFactor, oauth2_state: OAuth2State
     ) -> None:
