@@ -216,6 +216,31 @@ class TestOAuth2FactorCallback:
                 expected_state="invalid-state-token",
             )
 
+    async def test_rejects_state_from_another_provider(
+        self,
+        sqlalchemy_connection: AsyncConnection,
+        oauth2_state_service: SQLAlchemyOAuth2StateService,
+        monkeypatch: pytest.MonkeyPatch,
+        state_data: tuple[str, OAuth2State],
+    ) -> None:
+        state_token, _ = state_data
+        other_factor = SQLAlchemyOAuth2Factor(
+            sqlalchemy_connection,
+            oauth2_state_service,
+            identifier="other_provider",
+        )
+        exchange_code = AsyncMock(wraps=other_factor.exchange_code)
+        monkeypatch.setattr(other_factor, "exchange_code", exchange_code)
+
+        with pytest.raises(InvalidStateException):
+            await other_factor.callback(
+                code="test-code",
+                state=state_token,
+                expected_state=state_token,
+            )
+
+        exchange_code.assert_not_awaited()
+
     @pytest.mark.parametrize("expected_state", [None, "", "other-state"])
     async def test_rejects_unbound_callback_without_consuming_state(
         self,
