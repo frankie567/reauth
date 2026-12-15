@@ -1,0 +1,35 @@
+CHANGELOG.md
+  s_8199d1a8f2f82e::t_bd01c2b6020500 33
+tests/factors/oauth2/test_github.py
+  s_8199d1a8f2f82e::t_4191ac50d03eda 116,118-120,122,126,144-146,154,159
+  s_8199d1a8f2f82e::t_75e0b40bec8e2b 139
+  s_8f1a8277c70091::t_6087c1a3433396 129-136,140-142
+  s_8199d1a8f2f82e::t_1b3f91de515671 137-138,172-190
+  s_8199d1a8f2f82e::t_2a58a9e6906ea6 143,191-195
+reauth/factors/oauth2/github.py
+  s_8199d1a8f2f82e::t_bd01c2b6020500 208-211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "194d1f79d81288139ff31e2462fbf4db27731127",
+  "prompts": {},
+  "sessions": {
+    "s_8199d1a8f2f82e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2796e-fe65-71a1-8f50-beb6df5c9a4b",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_8f1a8277c70091": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2796e-befe-7fb0-b230-de9ee15b0b28",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
