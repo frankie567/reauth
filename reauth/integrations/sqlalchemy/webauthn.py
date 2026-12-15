@@ -120,7 +120,10 @@ class SQLAlchemyWebAuthnFactor(TransactionMixin, WebAuthnFactor):
         self._require_transaction()
         return (
             sqlalchemy.select(
-                *(self.table.c[f.name] for f in dataclasses.fields(WebAuthnEnrollment))
+                *(
+                    self.table.c[field.name].label(field.name)
+                    for field in dataclasses.fields(WebAuthnEnrollment)
+                )
             )
             .where(
                 self.table.c.rp_id == self.rp_id,
@@ -268,7 +271,10 @@ class SQLAlchemyWebAuthnStateService(TransactionMixin, WebAuthnStateService):
         self._require_transaction()
         result = await self.connection.execute(
             sqlalchemy.select(
-                *(self.table.c[f.name] for f in dataclasses.fields(WebAuthnState))
+                *(
+                    self.table.c[field.name].label(field.name)
+                    for field in dataclasses.fields(WebAuthnState)
+                )
             )
             .where(self.table.c.token_identifier == token_identifier)
             .with_for_update()

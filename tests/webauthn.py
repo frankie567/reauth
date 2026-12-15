@@ -47,6 +47,8 @@ async def webauthn_tables(
     metadata = sa.MetaData()
     enrollments = create_webauthn_enrollment_table(metadata)
     states = create_webauthn_state_table(metadata)
+    enrollments.c.sign_count.name = "signature_counter"
+    states.c.token_verifier.name = "state_token_verifier"
     async with sqlalchemy_integration_engine.begin() as connection:
         await connection.run_sync(metadata.create_all)
     try:

@@ -46,7 +46,7 @@ class OTPEnrollmentMixin[
         result = await self.connection.execute(
             sqlalchemy.select(
                 *(
-                    self.table.c[field.name]
+                    self.table.c[field.name].label(field.name)
                     for field in dataclasses.fields(self.enrollment_type)
                 )
             )

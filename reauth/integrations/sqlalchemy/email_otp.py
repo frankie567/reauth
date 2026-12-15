@@ -153,7 +153,10 @@ class SQLAlchemyEmailOTPFactor(TransactionMixin, EmailOTPFactor):
             return None
         result = await self.connection.execute(
             sqlalchemy.select(
-                *(self.table.c[field.name] for field in dataclasses.fields(EmailOTP))
+                *(
+                    self.table.c[field.name].label(field.name)
+                    for field in dataclasses.fields(EmailOTP)
+                )
             )
             .where(self.table.c.authentication_session_id == authentication_session_id)
             .with_for_update()

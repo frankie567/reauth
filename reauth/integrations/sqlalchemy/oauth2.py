@@ -107,7 +107,7 @@ class SQLAlchemyOAuth2Mixin(TransactionMixin):
         result = await self.connection.execute(
             sqlalchemy.select(
                 *(
-                    self.table.c[field.name]
+                    self.table.c[field.name].label(field.name)
                     for field in dataclasses.fields(OAuth2Enrollment)
                 )
             )
@@ -133,7 +133,7 @@ class SQLAlchemyOAuth2Mixin(TransactionMixin):
         result = await self.connection.execute(
             sqlalchemy.select(
                 *(
-                    self.table.c[field.name]
+                    self.table.c[field.name].label(field.name)
                     for field in dataclasses.fields(OAuth2Enrollment)
                 )
             )

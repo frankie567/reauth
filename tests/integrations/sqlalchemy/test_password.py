@@ -43,9 +43,11 @@ async def table(
     table = sqlalchemy.Table(
         "password_users",
         sqlalchemy.MetaData(),
-        sqlalchemy.Column("id", sqlalchemy.String(32), primary_key=True),
+        sqlalchemy.Column("user_id", sqlalchemy.String(32), key="id", primary_key=True),
         sqlalchemy.Column("email", sqlalchemy.String(255), nullable=False),
-        sqlalchemy.Column("password_hash", sqlalchemy.Text, nullable=True),
+        sqlalchemy.Column(
+            "hashed_password", sqlalchemy.Text, key="password_hash", nullable=True
+        ),
         sqlalchemy.Column(
             "reset_token_identifier", sqlalchemy.String(255), unique=True, nullable=True
         ),
@@ -158,10 +160,10 @@ class TestSQLAlchemyPassword:
                 .mappings()
                 .one()
             )
-            assert row["password_hash"] == ("new" if commit else "stored")
+            assert row["hashed_password"] == ("new" if commit else "stored")
             assert row["reset_token_identifier"] == (None if commit else "pending")
             assert row["email"] == "reauth@example.com"
-            assert row["id"] == "first"
+            assert row["user_id"] == "first"
 
     async def test_collision_preserves_transaction(
         self, sqlalchemy_integration_engine: AsyncEngine, table: sqlalchemy.Table

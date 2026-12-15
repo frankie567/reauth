@@ -131,6 +131,7 @@ class TestSQLAlchemyOAuth2State:
     ) -> None:
         metadata = sqlalchemy.MetaData()
         table = create_oauth2_state_table(metadata, identity_id_type=sqlalchemy.Uuid())
+        table.c.provider.name = "oauth_provider"
         table.append_column(
             sqlalchemy.Column(
                 "id", sqlalchemy.Uuid(), primary_key=True, default=uuid.uuid4

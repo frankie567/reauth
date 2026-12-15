@@ -11,6 +11,10 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ## [Unreleased]
 
+### Fixed
+
+- SQLAlchemy adapters now read columns whose database names differ from their SQLAlchemy keys.
+
 ## [0.6.0] - 2026-12-15
 
 ### Added

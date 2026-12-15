@@ -72,7 +72,7 @@ def session() -> AuthenticationSession:
 
 @pytest.mark.anyio
 class TestSQLAlchemyAuthenticationSession:
-    async def test_custom_table_with_uuid_ids_and_additional_columns(
+    async def test_custom_table_with_uuid_ids_column_keys_and_additional_columns(
         self, sqlalchemy_integration_engine: AsyncEngine, session: AuthenticationSession
     ) -> None:
         metadata = sqlalchemy.MetaData()
@@ -84,6 +84,15 @@ class TestSQLAlchemyAuthenticationSession:
         table.append_column(
             sqlalchemy.Column(
                 "id", sqlalchemy.Uuid(), primary_key=True, default=uuid.uuid4
+            ),
+            replace_existing=True,
+        )
+        table.append_column(
+            sqlalchemy.Column(
+                "authentication_method_references",
+                sqlalchemy.JSON,
+                key="amr",
+                nullable=False,
             ),
             replace_existing=True,
         )
@@ -101,10 +110,13 @@ class TestSQLAlchemyAuthenticationSession:
             stored = await service.get_by_token_identifier(session.token_identifier)
             assert stored == session
             assert stored is not None
+            assert stored.amr[0] is AuthenticationMethodReference.PWD
+            stored.amr.append(AuthenticationMethodReference.OTP)
             stored.step = 1
             await service.update(stored)
             row = (await connection.execute(sqlalchemy.select(table))).mappings().one()
             assert row["step"] == 1
+            assert row["authentication_method_references"] == ["pwd", "otp"]
             assert row["application_state"] == "pending"
             await connection.run_sync(metadata.drop_all)
 
