@@ -1,0 +1,55 @@
+reauth/integrations/sqlalchemy/oauth2.py
+  s_b356cf0519ac9b::t_17c1b32122136d 110,136
+tests/integrations/sqlalchemy/test_authentication_session.py
+  s_b356cf0519ac9b::t_96ddf92ca32866 92-95
+  s_b356cf0519ac9b::t_0b995d385cdb6b 75,96-98,113-114,119
+  s_b356cf0519ac9b::t_46df2e5a8f78ca 90-91
+reauth/integrations/sqlalchemy/identity_session.py
+  s_b356cf0519ac9b::t_96ddf92ca32866 319-322
+CHANGELOG.md
+  s_b356cf0519ac9b::t_b63e0b2d4ec4a7 14-17
+tests/integrations/sqlalchemy/test_email_otp.py
+  s_b356cf0519ac9b::t_0b995d385cdb6b 291
+tests/integrations/sqlalchemy/test_totp.py
+  s_b356cf0519ac9b::t_0b995d385cdb6b 127,158
+reauth/integrations/sqlalchemy/authentication_session.py
+  s_b356cf0519ac9b::t_17c1b32122136d 152
+reauth/integrations/sqlalchemy/mixins.py
+  s_b356cf0519ac9b::t_17c1b32122136d 49
+tests/integrations/sqlalchemy/test_identity_session.py
+  s_b356cf0519ac9b::t_0b995d385cdb6b 216
+reauth/integrations/sqlalchemy/oauth2_state.py
+  s_b356cf0519ac9b::t_96ddf92ca32866 98-101
+reauth/integrations/sqlalchemy/password.py
+  s_b356cf0519ac9b::t_b63e0b2d4ec4a7 97,99-102
+tests/integrations/sqlalchemy/test_password.py
+  s_b356cf0519ac9b::t_0b995d385cdb6b 46,163,166
+  s_b356cf0519ac9b::t_96ddf92ca32866 48-50
+reauth/integrations/sqlalchemy/email_otp.py
+  s_b356cf0519ac9b::t_96ddf92ca32866 156-159
+tests/integrations/sqlalchemy/test_oauth2.py
+  s_b356cf0519ac9b::t_0b995d385cdb6b 378,414
+  s_b356cf0519ac9b::t_96ddf92ca32866 402-407
+tests/integrations/sqlalchemy/test_oauth2_state.py
+  s_b356cf0519ac9b::t_0b995d385cdb6b 134
+tests/webauthn.py
+  s_b356cf0519ac9b::t_0b995d385cdb6b 50-51
+reauth/integrations/sqlalchemy/webauthn.py
+  s_b356cf0519ac9b::t_96ddf92ca32866 123-126,274-277
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ea3488fb8e47231c3f6d715ca09ae73eb748260b",
+  "prompts": {},
+  "sessions": {
+    "s_b356cf0519ac9b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a279ec-e98c-7dd0-a289-e0311d39efbd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
