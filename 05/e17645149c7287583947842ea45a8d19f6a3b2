@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_b356cf0519ac9b::t_e7e25e17d05146 14-15,68-69
+reauth/__init__.py
+  s_b356cf0519ac9b::t_e6588c404d4e94 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "05e17645149c7287583947842ea45a8d19f6a3b2",
+  "prompts": {},
+  "sessions": {
+    "s_b356cf0519ac9b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a279ec-e98c-7dd0-a289-e0311d39efbd",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
