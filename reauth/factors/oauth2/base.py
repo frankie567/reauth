@@ -463,8 +463,9 @@ class OAuth2Factor[EXTRA](SingleEnrollmentFactorBase[OAuth2Enrollment], abc.ABC)
             assert enrollment is not None
             enrollment.access_token = result.access_token
             enrollment.expires_at = result.expires_at
-            enrollment.refresh_token = result.refresh_token
-            enrollment.refresh_token_expires_at = result.refresh_token_expires_at
+            if result.refresh_token is not None:
+                enrollment.refresh_token = result.refresh_token
+                enrollment.refresh_token_expires_at = result.refresh_token_expires_at
             enrollment.scope = scope
             enrollment.id_token = result.id_token
             await self.update(enrollment)
