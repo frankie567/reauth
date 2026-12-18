@@ -2,12 +2,17 @@ import httpx
 import pytest
 
 from reauth.factors.oauth2.base import (
+    OAuth2Account,
+    OAuth2Email,
     OAuth2Enrollment,
     OAuth2InvalidGrantException,
     OAuth2TokenException,
     OAuth2TokenExchangeException,
 )
-from reauth.factors.oauth2.github import GitHubOAuth2Factor
+from reauth.factors.oauth2.github import (
+    GitHubOAuth2Factor,
+    GitHubOAuth2GetEmailsException,
+)
 from reauth.factors.oauth2.state import OAuth2State
 
 from .conftest import SQLAlchemyOAuth2StateService
@@ -55,6 +60,50 @@ class TestGitHubFactorGetRequestAuthentication:
             "client_id": "github-client-id",
             "client_secret": "github-client-secret",
         }
+
+
+@pytest.mark.anyio
+class TestGitHubFactorGetEmail:
+    @pytest.mark.parametrize("primary", [True, False])
+    async def test_returns_only_primary(
+        self,
+        github_factor: _GitHubFactor,
+        oauth2_account: OAuth2Account,
+        monkeypatch: pytest.MonkeyPatch,
+        primary: bool,
+    ) -> None:
+        def handle_request(request: httpx.Request) -> httpx.Response:
+            assert request.url == github_factor.EMAILS_ENDPOINT
+            assert (
+                request.headers["Authorization"]
+                == f"Bearer {oauth2_account.access_token}"
+            )
+            return httpx.Response(
+                200,
+                json=[
+                    {"email": "reauth@example.com", "primary": False, "verified": True},
+                    {
+                        "email": "reauth@example.com",
+                        "primary": primary,
+                        "verified": False,
+                    },
+                ],
+            )
+
+        oauth2_account.provider = github_factor.identifier
+        enrollment = OAuth2Enrollment.from_account(123, oauth2_account)
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(handle_request)
+        ) as client:
+            monkeypatch.setattr(github_factor, "_get_client", lambda: client)
+            expected = OAuth2Email("reauth@example.com", False) if primary else None
+            assert await github_factor.get_email(enrollment) == expected
+
+    async def test_rejects_another_provider(
+        self, github_factor: _GitHubFactor, oauth2_account: OAuth2Account
+    ) -> None:
+        with pytest.raises(GitHubOAuth2GetEmailsException):
+            await github_factor.get_email(oauth2_account)
 
 
 @pytest.mark.anyio

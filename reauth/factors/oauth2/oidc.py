@@ -14,6 +14,9 @@ import jwt
 
 from reauth.factors.oauth2.base import (
     RFC_6749_TOKEN_ERROR_MAP,
+    OAuth2Account,
+    OAuth2Email,
+    OAuth2Enrollment,
     OAuth2Exception,
     OAuth2Factor,
     OAuth2GetProfileException,
@@ -339,6 +342,17 @@ class OIDCExtraParams(typing.TypedDict, total=False):
     response_mode: typing.Literal["query", "fragment", "form_post"]
 
 
+def _email_claims(claims: dict[str, typing.Any]) -> tuple[str | None, bool | None]:
+    email = claims.get("email")
+    if not isinstance(email, str) or not email.strip():
+        email = None
+
+    verified = claims.get("email_verified")
+    if verified in ("true", "false"):
+        verified = verified == "true"
+    return email, verified if isinstance(verified, bool) else None
+
+
 class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
     """Base OpenID Connect factor implementation.
 
@@ -559,6 +573,54 @@ class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
             return response.json()
         except httpx.HTTPError as e:
             raise OAuth2GetProfileException() from e
+
+    async def get_email(
+        self, account: OAuth2Account | OAuth2Enrollment
+    ) -> OAuth2Email | None:
+        """Prefer the validated ID Token and fill missing email data from UserInfo.
+
+        Returns:
+            The address and verification status, or None if neither source has an address.
+
+        Raises:
+            InvalidIDTokenException: If the token is invalid or belongs to another account.
+            OAuth2GetProfileException: If the provider, subject, or email does not match
+                or the UserInfo request fails.
+        """
+        logger.debug("OIDC get_email called", extra={"provider": self.identifier})
+        if account.provider != self.identifier:
+            logger.warning("OIDC email lookup rejected: provider mismatch")
+            raise OAuth2GetProfileException()
+
+        email = verified = None
+        if account.id_token is not None:
+            claims = await self.get_id_token_claims(account.id_token)
+            if claims.get("sub") != account.account_id:
+                logger.warning("OIDC ID Token subject mismatch")
+                raise InvalidIDTokenException()
+            email, verified = _email_claims(claims)
+
+        token_email = OAuth2Email(email, verified) if email is not None else None
+        if token_email is not None and verified is not None:
+            return token_email
+
+        try:
+            profile = await self.get_profile(account.access_token)
+        except NotImplementedError:
+            return token_email
+
+        if profile.get("sub") != account.account_id:
+            logger.warning("OIDC UserInfo subject mismatch")
+            raise OAuth2GetProfileException()
+        profile_email, profile_verified = _email_claims(profile)
+        if profile_email is None:
+            return token_email
+        if email is not None and profile_email != email:
+            logger.warning("OIDC UserInfo email mismatch")
+            raise OAuth2GetProfileException()
+        return OAuth2Email(
+            profile_email, False if verified is False else profile_verified
+        )
 
     async def _validate_id_token(
         self,
