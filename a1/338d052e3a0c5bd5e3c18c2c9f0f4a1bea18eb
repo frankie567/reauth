@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_51ff58bb7264f0::t_a727bd85a05388 14-15,74-75
+reauth/__init__.py
+  s_51ff58bb7264f0::t_0530257e2ea744 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a1338d052e3a0c5bd5e3c18c2c9f0f4a1bea18eb",
+  "prompts": {},
+  "sessions": {
+    "s_51ff58bb7264f0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2886a-5456-78c0-b436-f4bcf2da8207",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
