@@ -1,0 +1,58 @@
+tests/factors/oauth2/test_base.py
+  s_51ff58bb7264f0::t_d06f481a19fd08 471-472,474-475
+  s_51ff58bb7264f0::t_51bcc3a58c7ea5 476-477,483
+  s_51ff58bb7264f0::t_fab3cce1b25ef0 473
+  s_51ff58bb7264f0::t_6d4299f18a870c 470
+tests/factors/oauth2/test_github.py
+  s_51ff58bb7264f0::t_44bf3ceccee34d 12-15
+  s_51ff58bb7264f0::t_0341b603bab460 5-6,65,92,101
+  s_51ff58bb7264f0::t_d06f481a19fd08 66-77,80-84,90-91,93-100,102,104-106
+  s_51ff58bb7264f0::t_fab3cce1b25ef0 78-79,85-89,103
+  s_51ff58bb7264f0::t_b0174716d03de0 107-108
+CHANGELOG.md
+  s_51ff58bb7264f0::t_6fd8b5ae38c950 14-17
+reauth/factors/oauth2/base.py
+  s_51ff58bb7264f0::t_cf6ca6893d4593 779-791
+  s_51ff58bb7264f0::t_6fd8b5ae38c950 45-52
+reauth/factors/oauth2/oidc.py
+  s_51ff58bb7264f0::t_0e48a325a4a39b 17-19,346-347,349-352,354-355,577-581,585-594,596-600,605,607-614,616-617,619-620
+  s_51ff58bb7264f0::t_cf6ca6893d4593 604
+  s_51ff58bb7264f0::t_08abe0814bc1fd 621-623
+  s_51ff58bb7264f0::t_51bcc3a58c7ea5 582-584
+  s_51ff58bb7264f0::t_7b6ad23248b51b 345,348,353,595,601-603,606,615,618
+  s_51ff58bb7264f0::t_9300f916c1c08a 624
+reauth/factors/oauth2/github.py
+  s_51ff58bb7264f0::t_51bcc3a58c7ea5 251-258
+  s_51ff58bb7264f0::t_6fd8b5ae38c950 9-11,248-250,259-269
+  s_51ff58bb7264f0::t_06717985e1095d 270
+tests/factors/oauth2/conftest.py
+  s_51ff58bb7264f0::t_51bcc3a58c7ea5 9,51-60
+  s_51ff58bb7264f0::t_d071a6719385ac 61-63
+tests/factors/oauth2/test_apple.py
+  s_51ff58bb7264f0::t_0341b603bab460 1-2,9,39,55
+  s_51ff58bb7264f0::t_d06f481a19fd08 40-54,56-81
+  s_51ff58bb7264f0::t_f7cc0f6e2800f4 82-83
+tests/factors/oauth2/test_oidc.py
+  s_51ff58bb7264f0::t_da761e4c48d448 77,88,637,641-642,646-649,663,737,746,751,753,755,760,762
+  s_51ff58bb7264f0::t_89ddf7e9d8ef1d 16-17,19,635-636,650-659,664-675,696-708,713-714,718-723,733-736,738-739,747-748,752,754,756-757,761,764
+  s_51ff58bb7264f0::t_7b6ad23248b51b 691-695
+  s_51ff58bb7264f0::t_89c0d71c9fa593 638-640,643-645,709-712,740-745
+  s_51ff58bb7264f0::t_44bf3ceccee34d 660-662,676-690,715-717,724-732,749-750,758-759,763
+  s_51ff58bb7264f0::t_2cc840fce07112 765-766
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "45ef550a20cb6540cb392ea0c7e477338551d9dd",
+  "prompts": {},
+  "sessions": {
+    "s_51ff58bb7264f0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2886a-5456-78c0-b436-f4bcf2da8207",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
