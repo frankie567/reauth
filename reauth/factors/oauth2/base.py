@@ -42,6 +42,14 @@ class TokenResponse:
             self.account_id = str(self.account_id)
 
 
+@dataclasses.dataclass(frozen=True)
+class OAuth2Email:
+    """An email address and its verification status, or None if unknown."""
+
+    email: str
+    verified: bool | None = None
+
+
 @dataclasses.dataclass
 class OAuth2Account:
     """
@@ -768,3 +776,16 @@ class OAuth2Factor[EXTRA](SingleEnrollmentFactorBase[OAuth2Enrollment], abc.ABC)
             Do not mutate shared provider configuration with per-request credentials.
         """
         ...
+
+    async def get_email(
+        self, account: OAuth2Account | OAuth2Enrollment
+    ) -> OAuth2Email | None:
+        """Get the provider's email address for a callback account or enrollment.
+
+        Applications that require a verified address should check that
+        `verified is True`.
+
+        Returns:
+            The address and verification status, or None if no address is available.
+        """
+        return None

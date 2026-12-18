@@ -11,6 +11,10 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ## [Unreleased]
 
+### Added
+
+- OAuth2 factors now expose `get_email()` to retrieve an account's email and verification status from OpenID Connect providers, Google, Apple, and GitHub.
+
 ## [0.6.1] - 2026-12-15
 
 ### Fixed

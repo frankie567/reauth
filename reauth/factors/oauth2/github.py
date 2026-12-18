@@ -6,6 +6,9 @@ import httpx
 
 from reauth.factors.oauth2.base import (
     RFC_6749_TOKEN_ERROR_MAP,
+    OAuth2Account,
+    OAuth2Email,
+    OAuth2Enrollment,
     OAuth2Exception,
     OAuth2Factor,
     OAuth2GetProfileException,
@@ -241,6 +244,29 @@ class GitHubOAuth2Factor(OAuth2Factor[GitHubOAuth2Extra], abc.ABC):
             raise OAuth2GetProfileException() from e
 
         return response.json()
+
+    async def get_email(
+        self, account: OAuth2Account | OAuth2Enrollment
+    ) -> OAuth2Email | None:
+        """Fetch the primary GitHub email using the `user:email` scope.
+
+        Returns:
+            The primary address and verification status, or None if there is no primary.
+
+        Raises:
+            GitHubOAuth2GetEmailsException: If the provider differs or the request fails.
+        """
+        logger.debug("GitHub get_email called", extra={"provider": self.identifier})
+        if account.provider != self.identifier:
+            logger.warning("GitHub email lookup rejected: provider mismatch")
+            raise GitHubOAuth2GetEmailsException()
+
+        emails = await self.get_emails(account.access_token)
+        try:
+            email, verified = get_primary_email(emails)
+        except ValueError:
+            return None
+        return OAuth2Email(email, verified)
 
     async def get_emails(self, access_token: str) -> list[GitHubEmail]:
         """Fetch the list of email addresses associated with the GitHub account.

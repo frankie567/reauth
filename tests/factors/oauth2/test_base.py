@@ -468,23 +468,21 @@ class TestOAuth2FactorCallback:
 
 
 @pytest.mark.anyio
+class TestOAuth2FactorGetEmail:
+    async def test_defaults_to_none(
+        self, oauth2_factor: SQLAlchemyOAuth2Factor, oauth2_account: OAuth2Account
+    ) -> None:
+        assert await oauth2_factor.get_email(oauth2_account) is None
+
+
+@pytest.mark.anyio
 class TestOAuth2FactorEnroll:
     """Test OAuth2 enroll functionality for signup flows."""
 
     async def test_enroll_creates_enrollment(
-        self, oauth2_factor: SQLAlchemyOAuth2Factor
+        self, oauth2_factor: SQLAlchemyOAuth2Factor, oauth2_account: OAuth2Account
     ) -> None:
         """Test enroll creates a new enrollment from OAuth2Account."""
-        oauth2_account = OAuth2Account(
-            provider="provider",
-            account_id="test-account-id",
-            access_token="test-access-token",
-            expires_at=3600,
-            refresh_token="test-refresh-token",
-            refresh_token_expires_at=7200,
-            scope=["read", "write"],
-        )
-
         enrollment = await oauth2_factor.enroll(
             identity_id=123,
             oauth2_account=oauth2_account,

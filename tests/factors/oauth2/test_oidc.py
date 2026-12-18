@@ -13,7 +13,10 @@ from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from reauth.factors.oauth2.base import (
+    OAuth2Account,
+    OAuth2Email,
     OAuth2Enrollment,
+    OAuth2GetProfileException,
     OAuth2InvalidClientException,
     OAuth2InvalidGrantException,
     OAuth2TokenExchangeException,
@@ -71,6 +74,7 @@ def create_id_token(
     expires_in: int = 3600,
     issued_at: int | None = None,
     key_id: str = "test-key-1",
+    extra_claims: dict[str, object] | None = None,
 ) -> str:
     if issued_at is None:
         issued_at = get_current_timestamp()
@@ -81,6 +85,7 @@ def create_id_token(
         "aud": audience,
         "exp": issued_at + expires_in,
         "iat": issued_at,
+        **(extra_claims or {}),
     }
 
     if nonce is not None:
@@ -625,6 +630,138 @@ class TestOIDCFactorGetIDTokenClaims:
         with pytest.raises(InvalidIDTokenException):
             await oidc_factor.get_id_token_claims(token)
         assert oidc_factor.jwks_requests == 0
+
+
+@pytest.mark.anyio
+class TestOIDCFactorGetEmail:
+    @pytest.fixture
+    def oidc_account(
+        self, oauth2_account: OAuth2Account, rsa_key: RSAPrivateKey
+    ) -> OAuth2Account:
+        oauth2_account.provider = "oidc"
+        oauth2_account.id_token = create_id_token(
+            rsa_key,
+            issuer=ISSUER,
+            subject=oauth2_account.account_id,
+            extra_claims={"email": "reauth@example.com"},
+        )
+        return oauth2_account
+
+    @pytest.mark.parametrize("verified", [True, False])
+    async def test_explicit_verification_skips_userinfo(
+        self,
+        oidc_factor: SQLAlchemyOIDCFactor,
+        oauth2_account: OAuth2Account,
+        rsa_key: RSAPrivateKey,
+        verified: bool,
+    ) -> None:
+        oauth2_account.provider = oidc_factor.identifier
+        oauth2_account.id_token = create_id_token(
+            rsa_key,
+            issuer=ISSUER,
+            subject=oauth2_account.account_id,
+            extra_claims={"email": "reauth@example.com", "email_verified": verified},
+        )
+        with unittest.mock.patch.object(oidc_factor, "get_profile") as profile:
+            assert await oidc_factor.get_email(oauth2_account) == OAuth2Email(
+                "reauth@example.com", verified
+            )
+            profile.assert_not_awaited()
+
+    @pytest.mark.parametrize(
+        ("token_claims", "userinfo", "expected"),
+        [
+            ({}, {}, None),
+            ({}, {"email": "reauth@example.com"}, OAuth2Email("reauth@example.com")),
+            (
+                {"email": "reauth@example.com"},
+                {"email_verified": True},
+                OAuth2Email("reauth@example.com"),
+            ),
+            (
+                {"email": "reauth@example.com"},
+                {"email": "reauth@example.com", "email_verified": True},
+                OAuth2Email("reauth@example.com", True),
+            ),
+            (
+                {},
+                {"email": "reauth@example.com", "email_verified": False},
+                OAuth2Email("reauth@example.com", False),
+            ),
+            (
+                {"email_verified": False},
+                {"email": "reauth@example.com", "email_verified": True},
+                OAuth2Email("reauth@example.com", False),
+            ),
+        ],
+    )
+    async def test_userinfo_fallback(
+        self,
+        oidc_factor: SQLAlchemyOIDCFactor,
+        oauth2_account: OAuth2Account,
+        rsa_key: RSAPrivateKey,
+        token_claims: dict[str, object],
+        userinfo: dict[str, object],
+        expected: OAuth2Email | None,
+    ) -> None:
+        oauth2_account.provider = oidc_factor.identifier
+        oauth2_account.id_token = create_id_token(
+            rsa_key,
+            issuer=ISSUER,
+            subject=oauth2_account.account_id,
+            extra_claims=token_claims,
+        )
+        with unittest.mock.patch.object(
+            oidc_factor,
+            "get_profile",
+            return_value={"sub": oauth2_account.account_id, **userinfo},
+        ) as profile:
+            assert await oidc_factor.get_email(oauth2_account) == expected
+            profile.assert_awaited_once_with(oauth2_account.access_token)
+
+    @pytest.mark.parametrize(
+        "userinfo",
+        [
+            {},
+            {"sub": "other"},
+            {
+                "sub": "test-account-id",
+                "email": "REAUTH@example.com",
+                "email_verified": True,
+            },
+        ],
+    )
+    async def test_rejects_inconsistent_userinfo(
+        self,
+        oidc_factor: SQLAlchemyOIDCFactor,
+        oidc_account: OAuth2Account,
+        userinfo: dict[str, object],
+    ) -> None:
+        with (
+            unittest.mock.patch.object(
+                oidc_factor, "get_profile", return_value=userinfo
+            ),
+            pytest.raises(OAuth2GetProfileException),
+        ):
+            await oidc_factor.get_email(oidc_account)
+
+    async def test_rejects_wrong_token_subject(
+        self,
+        oidc_factor: SQLAlchemyOIDCFactor,
+        oidc_account: OAuth2Account,
+    ) -> None:
+        oidc_account.account_id = "other"
+        with pytest.raises(InvalidIDTokenException):
+            await oidc_factor.get_email(oidc_account)
+
+    async def test_no_userinfo_endpoint(
+        self,
+        oidc_factor: SQLAlchemyOIDCFactor,
+        oidc_account: OAuth2Account,
+    ) -> None:
+        assert await oidc_factor.get_email(oidc_account) == OAuth2Email(
+            "reauth@example.com"
+        )
 
 
 @pytest.mark.anyio

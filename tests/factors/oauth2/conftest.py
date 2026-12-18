@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import MetaData, insert
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
+from reauth.factors.oauth2.base import OAuth2Account
 from reauth.factors.oauth2.state import OAuth2State
 from reauth.integrations.sqlalchemy.oauth2 import create_oauth2_enrollment_table
 from reauth.integrations.sqlalchemy.oauth2_state import (
@@ -44,6 +45,19 @@ def oauth2_state_service(
             verifier=HMACTokenVerifier(current_key_id="test", keys={"test": b"t" * 32}),
         ),
         lifetime=datetime.timedelta(minutes=10),
+    )
+
+
+@pytest.fixture
+def oauth2_account() -> OAuth2Account:
+    return OAuth2Account(
+        provider="provider",
+        account_id="test-account-id",
+        access_token="test-access-token",
+        expires_at=3600,
+        refresh_token="test-refresh-token",
+        refresh_token_expires_at=7200,
+        scope=["read", "write"],
     )
 
 
