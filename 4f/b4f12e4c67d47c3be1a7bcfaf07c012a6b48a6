@@ -1,0 +1,24 @@
+CHANGELOG.md
+  s_9b10fbcf30a608::t_8d2410a0c2c4fd 14-17
+reauth/authentication_session.py
+  s_9b10fbcf30a608::t_6b52a9e163b13d 2,44-49,53-60,67-87
+  s_9b10fbcf30a608::t_81aeb939c4e7fc 50-52
+  s_9b10fbcf30a608::t_04f19635d3db6b 61-66,88
+  s_9b10fbcf30a608::t_8eee177a1fd0bb 89-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4fb4f12e4c67d47c3be1a7bcfaf07c012a6b48a6",
+  "prompts": {},
+  "sessions": {
+    "s_9b10fbcf30a608": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28e28-bec4-7f11-98ec-5f25d95f578a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
