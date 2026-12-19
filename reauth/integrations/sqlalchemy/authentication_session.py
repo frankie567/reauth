@@ -8,12 +8,11 @@ import sqlalchemy
 import sqlalchemy.exc
 import sqlalchemy.ext.asyncio
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.authentication_session import (
     AuthenticationSession,
     AuthenticationSessionService,
+    Policy,
 )
-from reauth.factors import FactorBase
 from reauth.integrations.sqlalchemy.mixins import TransactionMixin
 from reauth.tokens import TokenIdentifierCollision, TokenProvider
 
@@ -49,10 +48,11 @@ def create_authentication_session_table(
         sqlalchemy.Column("token_verifier", sqlalchemy.Text, nullable=False),
         sqlalchemy.Column("expires_at", sqlalchemy.BigInteger, nullable=False),
         sqlalchemy.Column("identity_id", identity_id_type, nullable=True),
-        sqlalchemy.Column("step", sqlalchemy.Integer, nullable=False),
-        sqlalchemy.Column("amr", sqlalchemy.JSON, nullable=False),
-        sqlalchemy.Column("used_factors", sqlalchemy.JSON, nullable=False),
-        sqlalchemy.Column("context", sqlalchemy.JSON, nullable=True),
+        sqlalchemy.Column("verified_factors", sqlalchemy.JSON, nullable=False),
+        sqlalchemy.Column(
+            "pending_factors", sqlalchemy.JSON(none_as_null=True), nullable=True
+        ),
+        sqlalchemy.Column("context", sqlalchemy.JSON, nullable=False),
     )
 
 
@@ -67,7 +67,7 @@ class SQLAlchemyAuthenticationSessionService(
         table: sqlalchemy.Table,
         *,
         token_provider: TokenProvider,
-        factors: set[FactorBase[typing.Any]],
+        policy: Policy,
         lifetime: datetime.timedelta = datetime.timedelta(minutes=15),
     ) -> None:
         """
@@ -79,7 +79,7 @@ class SQLAlchemyAuthenticationSessionService(
             table: A table containing the AuthenticationSession fields, with a primary
                 key on id and a non-deferrable unique constraint on token_identifier.
             token_provider: Access token generation and verification.
-            factors: The available authentication factors.
+            policy: The authentication requirements for these sessions.
             lifetime: The authentication session lifetime.
 
         Raises:
@@ -89,7 +89,7 @@ class SQLAlchemyAuthenticationSessionService(
         self._require_transaction()
         self.table = table
         super().__init__(
-            token_provider=token_provider, factors=factors, lifetime=lifetime
+            token_provider=token_provider, policy=policy, lifetime=lifetime
         )
 
     async def insert(self, authentication_session: AuthenticationSession) -> typing.Any:
@@ -159,9 +159,7 @@ class SQLAlchemyAuthenticationSessionService(
         row = result.mappings().one_or_none()
         if row is None:
             return None
-        session = AuthenticationSession(**row)
-        session.amr = [AuthenticationMethodReference(value) for value in session.amr]
-        return session
+        return AuthenticationSession(**row)
 
     async def update(self, authentication_session: AuthenticationSession) -> None:
         """Update a previously protected session without committing."""

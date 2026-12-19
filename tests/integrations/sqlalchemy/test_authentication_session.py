@@ -7,8 +7,7 @@ import sqlalchemy
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from reauth.amr import AuthenticationMethodReference
-from reauth.authentication_session import AuthenticationSession
+from reauth.authentication_session import AuthenticationSession, Skip
 from reauth.exceptions import ReauthException
 from reauth.integrations.sqlalchemy.authentication_session import (
     SQLAlchemyAuthenticationSessionService,
@@ -35,7 +34,7 @@ def make_service(
             prefix="reauth_as_",
             verifier=HMACTokenVerifier(current_key_id="test", keys={"test": b"t" * 32}),
         ),
-        factors=set(),
+        policy=Skip(),
     )
 
 
@@ -64,8 +63,8 @@ def session() -> AuthenticationSession:
         token_verifier="opaque-verifier",
         expires_at=0,
         identity_id=None,
-        amr=[AuthenticationMethodReference.PWD],
-        used_factors=["password"],
+        verified_factors=["password"],
+        pending_factors=["totp"],
         context={"return_to": "/dashboard"},
     )
 
@@ -89,9 +88,9 @@ class TestSQLAlchemyAuthenticationSession:
         )
         table.append_column(
             sqlalchemy.Column(
-                "authentication_method_references",
+                "verification_history",
                 sqlalchemy.JSON,
-                key="amr",
+                key="verified_factors",
                 nullable=False,
             ),
             replace_existing=True,
@@ -110,13 +109,12 @@ class TestSQLAlchemyAuthenticationSession:
             stored = await service.get_by_token_identifier(session.token_identifier)
             assert stored == session
             assert stored is not None
-            assert stored.amr[0] is AuthenticationMethodReference.PWD
-            stored.amr.append(AuthenticationMethodReference.OTP)
-            stored.step = 1
+            stored.verified_factors.append("totp")
+            stored.pending_factors = None
             await service.update(stored)
             row = (await connection.execute(sqlalchemy.select(table))).mappings().one()
-            assert row["step"] == 1
-            assert row["authentication_method_references"] == ["pwd", "otp"]
+            assert row["pending_factors"] is None
+            assert row["verification_history"] == ["password", "totp"]
             assert row["application_state"] == "pending"
             await connection.run_sync(metadata.drop_all)
 
@@ -221,7 +219,7 @@ class TestSQLAlchemyAuthenticationSession:
                 == 1
             )
 
-    async def test_lookup_returns_expired_session_and_enum_values(
+    async def test_lookup_returns_expired_session(
         self,
         sqlalchemy_integration_engine: AsyncEngine,
         table: sqlalchemy.Table,
@@ -236,7 +234,6 @@ class TestSQLAlchemyAuthenticationSession:
             stored = await service.get_by_token_identifier(session.token_identifier)
             assert stored == session
             assert stored is not None
-            assert stored.amr[0] is AuthenticationMethodReference.PWD
             assert await service.get_by_token_identifier("missing") is None
 
     @pytest.mark.parametrize("operation", ["update", "delete"])
@@ -261,7 +258,7 @@ class TestSQLAlchemyAuthenticationSession:
             assert protected is not None
             if operation == "update":
                 protected.identity_id = 42
-                protected.step = 2
+                protected.pending_factors = []
                 await service.update(protected)
             else:
                 await service.delete(protected)
@@ -281,7 +278,8 @@ class TestSQLAlchemyAuthenticationSession:
             elif operation == "delete":
                 assert row is None
             else:
-                assert row is not None and row["identity_id"] == 42 and row["step"] == 2
+                assert row is not None and row["identity_id"] == 42
+                assert row["pending_factors"] == []
 
     async def test_lookup_locks_until_commit(
         self,
@@ -323,10 +321,10 @@ class TestSQLAlchemyAuthenticationSession:
                     assert error.value.orig is not None
                     assert error.value.orig.args[0] == 1205
                 await savepoint.rollback()
-            protected.step = 1
+            protected.pending_factors = None
             await service.update(protected)
             await transaction.commit()
             current = await make_service(second, table).get_by_token_identifier(
                 session.token_identifier
             )
-            assert current is not None and current.step == 1
+            assert current is not None and current.pending_factors is None
