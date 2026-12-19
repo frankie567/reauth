@@ -1,0 +1,19 @@
+CHANGELOG.md
+  s_9b10fbcf30a608::t_2e26ec45e5e46c 24-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "37b3f3fe5abbdf3081ed67e66c890a21c66afcea",
+  "prompts": {},
+  "sessions": {
+    "s_9b10fbcf30a608": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28e28-bec4-7f11-98ec-5f25d95f578a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
