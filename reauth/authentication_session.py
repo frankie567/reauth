@@ -1,4 +1,5 @@
 import abc
+import collections.abc
 import dataclasses
 import datetime
 import typing
@@ -38,6 +39,53 @@ class AuthenticationSession:
             True if the session has expired, False otherwise.
         """
         return get_current_timestamp() >= self.expires_at
+
+
+type Policy = (
+    FactorBase[typing.Any]
+    | Sequence
+    | AnyOf
+    | Skip
+    | IfEnrolled
+    | collections.abc.Callable[
+        [AuthenticationSession], collections.abc.Awaitable[Policy]
+    ]
+)
+
+
+@dataclasses.dataclass(frozen=True)
+class _PolicyGroup:
+    policies: tuple[Policy, ...]
+
+    def __init__(self, first: Policy, /, *others: Policy) -> None:
+        """Group one or more policies in the order supplied.
+
+        Args:
+            first: The required first child policy.
+            *others: Additional child policies.
+        """
+        object.__setattr__(self, "policies", (first, *others))
+
+
+class Sequence(_PolicyGroup):
+    """Require every child policy in order."""
+
+
+class AnyOf(_PolicyGroup):
+    """Require any one of the child policies."""
+
+
+@dataclasses.dataclass(frozen=True)
+class Skip:
+    """Satisfy a requirement without verifying a factor."""
+
+
+@dataclasses.dataclass(frozen=True)
+class IfEnrolled:
+    """Require the policy only if the identity has an eligible enrollment."""
+
+    policy: Policy
+    """The child policy whose factors determine enrollment eligibility."""
 
 
 class AuthenticationSessionException(ReauthException):
