@@ -4,6 +4,7 @@ from collections.abc import AsyncGenerator
 import pytest
 from sqlalchemy import (
     MetaData,
+    Table,
     delete,
     insert,
     select,
@@ -12,13 +13,24 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from reauth.amr import AuthenticationMethodReference
 from reauth.authentication_session import (
+    AnyOf,
     AuthenticationSession,
+    DuplicateFactorIdentifierException,
     ExpiredSessionException,
     FactorsRemainingException,
     IdentityMismatchException,
     IdentityNotAttachedException,
+    IfEnrolled,
+    InvalidPolicyHistoryException,
     InvalidSessionTokenException,
+    Pending,
+    Policy,
+    Satisfied,
+    Sequence,
+    Skip,
     UnavailableFactorException,
+    Unsatisfiable,
+    evaluate_policy,
 )
 from reauth.factors import FactorBase, SingleEnrollmentFactorBase
 from reauth.integrations.sqlalchemy.authentication_session import (
@@ -30,6 +42,7 @@ from reauth.tokens import (
     ChecksummedTokenProvider,
     HMACTokenVerifier,
 )
+from tests import webauthn
 
 
 def make_provider(prefix: str = "reauth_as_") -> ChecksummedTokenProvider:
@@ -165,6 +178,176 @@ async def authentication_session_data(
         expires_at=get_current_timestamp() + 3600,
         identity_id=None,
     )
+
+
+@pytest.mark.anyio
+class TestEvaluatePolicy:
+    @pytest.fixture
+    def session(self) -> AuthenticationSession:
+        return AuthenticationSession(
+            id=1,
+            token_identifier="identifier",
+            token_verifier="verifier",
+            expires_at=get_current_timestamp() + 300,
+            identity_id=None,
+        )
+
+    async def test_distinct_webauthn_factors(
+        self,
+        session: AuthenticationSession,
+        webauthn_factor: webauthn.Factor,
+        webauthn_tables: tuple[Table, Table],
+    ) -> None:
+        passkey = webauthn_factor
+        security_key = webauthn.make_factor(passkey.connection, webauthn_tables)
+        security_key.identifier = "security_key"
+        await webauthn.seed_enrollment(security_key, webauthn_tables)
+        session.identity_id = 42
+        session.used_factors = [passkey.identifier]
+
+        assert await evaluate_policy(
+            Sequence(passkey, security_key), session
+        ) == Pending({security_key})
+
+    async def test_shared_prefix(
+        self,
+        session: AuthenticationSession,
+        password_factor: DummyPasswordFactor,
+        mfa_factor: DummyMFAFactor,
+    ) -> None:
+        sso = DummySSOFactor()
+        policy = AnyOf(
+            Sequence(password_factor, mfa_factor), Sequence(password_factor, sso)
+        )
+        assert await evaluate_policy(policy, session) == Pending({password_factor})
+
+        session.identity_id = 1
+        session.used_factors = [password_factor.identifier]
+        assert await evaluate_policy(policy, session) == Pending({mfa_factor, sso})
+
+    async def test_alternatives_of_different_lengths(
+        self,
+        session: AuthenticationSession,
+        password_factor: DummyPasswordFactor,
+        mfa_factor: DummyMFAFactor,
+    ) -> None:
+        sso = DummySSOFactor()
+        alternatives = AnyOf(password_factor, Sequence(password_factor, mfa_factor))
+        policy = Sequence(alternatives, sso)
+        session.identity_id = 1
+        session.used_factors = [password_factor.identifier]
+        assert await evaluate_policy(alternatives, session) == Satisfied()
+        assert await evaluate_policy(policy, session) == Pending({mfa_factor, sso})
+
+        session.used_factors.append(mfa_factor.identifier)
+        assert await evaluate_policy(policy, session) == Pending({sso})
+        session.used_factors.append(sso.identifier)
+        assert await evaluate_policy(policy, session) == Satisfied()
+
+    async def test_missing_enrollment(
+        self,
+        session: AuthenticationSession,
+        password_factor: DummyPasswordFactor,
+        mfa_factor: DummyMFAFactor,
+    ) -> None:
+        session.identity_id = 2
+        session.used_factors = [password_factor.identifier]
+        required = Sequence(password_factor, mfa_factor)
+        optional = Sequence(password_factor, IfEnrolled(mfa_factor))
+
+        assert await evaluate_policy(required, session) == Unsatisfiable()
+        assert await evaluate_policy(optional, session) == Satisfied()
+
+    async def test_skip_preserves_history_for_the_next_factor(
+        self,
+        session: AuthenticationSession,
+        password_factor: DummyPasswordFactor,
+        mfa_factor: DummyMFAFactor,
+    ) -> None:
+        policy = Sequence(password_factor, AnyOf(Skip(), DummySSOFactor()), mfa_factor)
+        session.identity_id = 1
+        session.used_factors = [password_factor.identifier, mfa_factor.identifier]
+
+        assert await evaluate_policy(policy, session) == Satisfied()
+
+    async def test_conditional_alternatives(
+        self,
+        session: AuthenticationSession,
+        password_factor: DummyPasswordFactor,
+        mfa_factor: DummyMFAFactor,
+    ) -> None:
+        calls = 0
+
+        async def secondary(session: AuthenticationSession) -> Policy:
+            nonlocal calls
+            calls += 1
+            return AnyOf(mfa_factor, sso)
+
+        sso = DummySSOFactor()
+        policy = Sequence(password_factor, IfEnrolled(secondary))
+        session.identity_id = 1
+        session.used_factors = [password_factor.identifier]
+        assert await evaluate_policy(policy, session) == Pending({mfa_factor, sso})
+        assert calls == 1
+
+        session.used_factors.append(mfa_factor.identifier)
+        assert await evaluate_policy(policy, session) == Satisfied()
+        assert calls == 2
+
+    async def test_partial_enrollment(
+        self,
+        session: AuthenticationSession,
+        webauthn_factor: webauthn.Factor,
+        mfa_factor: DummyMFAFactor,
+    ) -> None:
+        session.identity_id = 1
+        alternatives = IfEnrolled(AnyOf(webauthn_factor, mfa_factor))
+        sequence = IfEnrolled(Sequence(webauthn_factor, mfa_factor))
+
+        assert await evaluate_policy(alternatives, session) == Pending({mfa_factor})
+        assert await evaluate_policy(sequence, session) == Unsatisfiable()
+
+    async def test_rejects_ambiguous_identifiers(
+        self, session: AuthenticationSession
+    ) -> None:
+        with pytest.raises(DuplicateFactorIdentifierException):
+            await evaluate_policy(AnyOf(DummySSOFactor(), DummySSOFactor()), session)
+
+    async def test_dynamic_policy(
+        self,
+        session: AuthenticationSession,
+        password_factor: DummyPasswordFactor,
+        mfa_factor: DummyMFAFactor,
+    ) -> None:
+        async def primary(session: AuthenticationSession) -> Policy:
+            if session.context and session.context.get("require_sso"):
+                return sso
+            return password_factor
+
+        async def secondary(session: AuthenticationSession) -> Policy:
+            assert session.identity_id is not None
+            return mfa_factor if session.identity_id == 1 else Skip()
+
+        sso = DummySSOFactor()
+        policy = Sequence(primary, secondary)
+        session.context = {"require_sso": True}
+        assert await evaluate_policy(policy, session) == Pending({sso})
+
+        session.identity_id = 2
+        session.used_factors = [sso.identifier]
+        assert await evaluate_policy(policy, session) == Satisfied()
+
+        session.context = {"require_sso": False}
+        with pytest.raises(InvalidPolicyHistoryException):
+            await evaluate_policy(policy, session)
+
+    async def test_rejects_trailing_history(
+        self, session: AuthenticationSession, password_factor: DummyPasswordFactor
+    ) -> None:
+        session.identity_id = 1
+        session.used_factors = [password_factor.identifier, "unexpected"]
+        with pytest.raises(InvalidPolicyHistoryException):
+            await evaluate_policy(password_factor, session)
 
 
 @pytest.mark.anyio
