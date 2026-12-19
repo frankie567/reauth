@@ -41,15 +41,11 @@ class AuthenticationSession:
         return get_current_timestamp() >= self.expires_at
 
 
+type _PolicyResolver = collections.abc.Callable[
+    [AuthenticationSession], collections.abc.Awaitable[Policy]
+]
 type Policy = (
-    FactorBase[typing.Any]
-    | Sequence
-    | AnyOf
-    | Skip
-    | IfEnrolled
-    | collections.abc.Callable[
-        [AuthenticationSession], collections.abc.Awaitable[Policy]
-    ]
+    FactorBase[typing.Any] | Sequence | AnyOf | Skip | IfEnrolled | _PolicyResolver
 )
 
 
@@ -82,7 +78,10 @@ class Skip:
 
 @dataclasses.dataclass(frozen=True)
 class IfEnrolled:
-    """Require the policy only if the identity has an eligible enrollment."""
+    """Require the whole policy if the identity is enrolled in any of its factors.
+
+    Before the identity is known, the requirement remains in effect.
+    """
 
     policy: Policy
     """The child policy whose factors determine enrollment eligibility."""
@@ -90,6 +89,182 @@ class IfEnrolled:
 
 class AuthenticationSessionException(ReauthException):
     """Base exception for authentication session errors."""
+
+
+class InvalidPolicyHistoryException(AuthenticationSessionException):
+    """The recorded verifications do not match any path through the policy."""
+
+
+class DuplicateFactorIdentifierException(AuthenticationSessionException):
+    """Distinct factors in the policy share an identifier."""
+
+
+@dataclasses.dataclass(frozen=True)
+class Satisfied:
+    """A complete policy path matched the entire verification history."""
+
+
+@dataclasses.dataclass(frozen=True)
+class Pending:
+    """The session can continue with any of the listed factors."""
+
+    factors: set[FactorBase[typing.Any]]
+
+
+@dataclasses.dataclass(frozen=True)
+class Unsatisfiable:
+    """The policy requires another verification but no factor is available."""
+
+
+type _History = tuple[str, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class _Match:
+    """A policy matched a prefix of the history, leaving the rest for its parent."""
+
+    remaining: _History
+
+
+@dataclasses.dataclass(frozen=True)
+class _Candidate:
+    """The next factor on a path that consumed all recorded verifications."""
+
+    factor: FactorBase[typing.Any]
+
+
+async def evaluate_policy(
+    policy: Policy, session: AuthenticationSession
+) -> Satisfied | Pending | Unsatisfiable:
+    """Evaluate the policy against the session's ordered verification history.
+
+    A complete match consumes the entire history and takes precedence over
+    pending alternatives.
+
+    Args:
+        policy: The authentication requirements to evaluate.
+        session: The authentication session, which is left unchanged.
+
+    Returns:
+        Whether the policy is satisfied, pending or unsatisfiable.
+
+    Raises:
+        InvalidPolicyHistoryException: No path matches the recorded verifications.
+        DuplicateFactorIdentifierException: Different factors share an identifier.
+    """  # noqa: DOC502
+    logger.debug("Evaluating authentication policy", extra={"session_id": session.id})
+    factors_by_identifier: dict[str, FactorBase[typing.Any]] = {}
+    enrolled: dict[FactorBase[typing.Any], bool] = {}
+    resolved: dict[int, Policy] = {}
+
+    async def resolve(resolver: _PolicyResolver) -> Policy:
+        key = id(resolver)
+        if key not in resolved:
+            resolved[key] = await resolver(session)
+        return resolved[key]
+
+    async def available(factor: FactorBase[typing.Any]) -> bool:
+        if session.identity_id is None:
+            return True
+        if factor not in enrolled:
+            enrolled[factor] = bool(await factor.get_enrollments(session.identity_id))
+        return enrolled[factor]
+
+    async def match(
+        node: Policy, history: _History
+    ) -> collections.abc.AsyncIterator[_Match | _Candidate]:
+        """Match a policy against a prefix of the verification history.
+
+        Yields:
+            A `_Match` with the unconsumed history for each successful path,
+            or a `_Candidate` when a path needs another verification.
+            A mismatched path yields nothing.
+
+        Raises:
+            DuplicateFactorIdentifierException: Different factors share an identifier.
+        """
+        if isinstance(node, FactorBase):
+            if factors_by_identifier.setdefault(node.identifier, node) is not node:
+                raise DuplicateFactorIdentifierException()
+            if not history:
+                yield _Candidate(node)
+            elif history[0] == node.identifier:
+                yield _Match(history[1:])
+            return
+
+        if isinstance(node, Sequence):
+            histories = {history}
+            for child in node.policies:
+                remaining: set[_History] = set()
+                for branch in histories:
+                    async for result in match(child, branch):
+                        if isinstance(result, _Candidate):
+                            yield result
+                        else:
+                            remaining.add(result.remaining)
+                if not remaining:
+                    return
+                histories = remaining
+            for branch in histories:
+                yield _Match(branch)
+            return
+
+        if isinstance(node, AnyOf):
+            for child in node.policies:
+                async for result in match(child, history):
+                    yield result
+            return
+
+        if isinstance(node, Skip):
+            yield _Match(history)
+            return
+
+        if isinstance(node, IfEnrolled):
+            child = node.policy
+            if session.identity_id is not None and not await has_enrollment(child):
+                yield _Match(history)
+                return
+        else:
+            child = await resolve(node)
+        async for result in match(child, history):
+            yield result
+
+    async def has_enrollment(node: Policy) -> bool:
+        if isinstance(node, FactorBase):
+            return await available(node)
+        if isinstance(node, (Sequence, AnyOf)):
+            for child in node.policies:
+                if await has_enrollment(child):
+                    return True
+            return False
+        if isinstance(node, Skip):
+            return False
+        if isinstance(node, IfEnrolled):
+            return await has_enrollment(node.policy)
+        return await has_enrollment(await resolve(node))
+
+    candidates: list[FactorBase[typing.Any]] = []
+    satisfied = False
+    async for result in match(policy, tuple(session.used_factors)):
+        if isinstance(result, _Candidate):
+            candidates.append(result.factor)
+        elif not result.remaining:
+            satisfied = True
+
+    if satisfied:
+        return Satisfied()
+    if not candidates:
+        logger.warning(
+            "Invalid authentication policy history", extra={"session_id": session.id}
+        )
+        raise InvalidPolicyHistoryException()
+    pending = {factor for factor in candidates if await available(factor)}
+    if not pending:
+        logger.warning(
+            "No eligible authentication factor", extra={"session_id": session.id}
+        )
+        return Unsatisfiable()
+    return Pending(pending)
 
 
 class InvalidSessionTokenException(AuthenticationSessionException):
