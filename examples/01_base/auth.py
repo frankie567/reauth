@@ -10,6 +10,9 @@ from reauth.identity_session import (
     IdentitySession,
     InvalidSessionTokenException,
 )
+from reauth.integrations.sqlalchemy.authentication_session import (
+    SQLAlchemyAuthenticationSessionService,
+)
 from reauth.integrations.sqlalchemy.identity_session import (
     SQLAlchemyIdentitySessionService,
 )
@@ -17,7 +20,7 @@ from reauth.integrations.sqlalchemy.password import SQLAlchemyPasswordFactor
 from reauth.timestamp import get_current_timestamp
 from reauth.tokens import ChecksummedTokenProvider, HMACTokenVerifier
 
-from database import Connection, User, sessions, users
+from database import Connection, User, authentication_sessions, identity_sessions, users
 from exceptions import SignInRequired
 
 ACCESS_COOKIE = "access_token"
@@ -37,20 +40,40 @@ def get_password_factor(connection: Connection) -> SQLAlchemyPasswordFactor:
     )
 
 
-def get_sessions(connection: Connection) -> SQLAlchemyIdentitySessionService:
+PasswordFactor = typing.Annotated[
+    SQLAlchemyPasswordFactor, Depends(get_password_factor)
+]
+
+
+def get_authentication_sessions(
+    connection: Connection, password_factor: PasswordFactor
+) -> SQLAlchemyAuthenticationSessionService:
+    return SQLAlchemyAuthenticationSessionService(
+        connection,
+        authentication_sessions,
+        token_provider=token_provider("auth_"),
+        policy=password_factor,
+    )
+
+
+AuthenticationSessions = typing.Annotated[
+    SQLAlchemyAuthenticationSessionService, Depends(get_authentication_sessions)
+]
+
+
+def get_identity_sessions(connection: Connection) -> SQLAlchemyIdentitySessionService:
     return SQLAlchemyIdentitySessionService(
         connection,
-        sessions,
+        identity_sessions,
         token_provider=token_provider("access_"),
         refresh_token_provider=token_provider("refresh_"),
         default_lifetime=datetime.timedelta(hours=12),
     )
 
 
-PasswordFactor = typing.Annotated[
-    SQLAlchemyPasswordFactor, Depends(get_password_factor)
+IdentitySessions = typing.Annotated[
+    SQLAlchemyIdentitySessionService, Depends(get_identity_sessions)
 ]
-Sessions = typing.Annotated[SQLAlchemyIdentitySessionService, Depends(get_sessions)]
 
 
 def set_session_cookie(
@@ -83,7 +106,7 @@ def require_same_origin(request: Request) -> None:
 async def get_current_user(
     request: Request,
     connection: Connection,
-    sessions: Sessions,
+    sessions: IdentitySessions,
 ) -> User:
     token = request.cookies.get(ACCESS_COOKIE, "")
     try:

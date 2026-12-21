@@ -1,5 +1,6 @@
 import collections.abc
 import http.cookies
+import json
 import pathlib
 import sqlite3
 import time
@@ -55,7 +56,7 @@ def sign_in(
     )
 
 
-def test_sign_in_and_sign_out(client: TestClient) -> None:
+def test_sign_in_and_sign_out(client: TestClient, database: pathlib.Path) -> None:
     assert client.get("/sign-in").status_code == 200
     response = sign_in(client)
     assert response.status_code == 303
@@ -64,6 +65,15 @@ def test_sign_in_and_sign_out(client: TestClient) -> None:
     for cookie in response.headers.get_list("set-cookie"):
         assert "HttpOnly" in cookie and "Secure" in cookie and "SameSite=lax" in cookie
     access = client.cookies[ACCESS_COOKIE]
+    with sqlite3.connect(database) as connection:
+        assert (
+            connection.execute("SELECT 1 FROM authentication_sessions").fetchone()
+            is None
+        )
+        (verified_factors,) = connection.execute(
+            "SELECT verified_factors FROM identity_sessions"
+        ).fetchone()
+        assert json.loads(verified_factors) == ["password"]
     assert "Hello, reauth@example.com!" in client.get("/").text
     response = client.post(
         "/sign-out", headers={"origin": ORIGIN}, follow_redirects=False
@@ -85,6 +95,12 @@ def test_invalid_credentials(
     assert response.status_code == 401
     assert "Invalid email or password." in response.text
     assert not client.cookies
+    with sqlite3.connect(database) as connection:
+        assert (
+            connection.execute("SELECT 1 FROM authentication_sessions").fetchone()
+            is None
+        )
+        assert connection.execute("SELECT 1 FROM identity_sessions").fetchone() is None
 
 
 @pytest.mark.parametrize("path", ["/sign-in", "/sign-up", "/sign-out"])

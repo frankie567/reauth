@@ -1,6 +1,7 @@
 # Example 01: Base sign-in
 
 <!-- --8<-- [start:run] -->
+
 Python 3.14+, uv, and just are required. Run these commands from `examples/01_base/`:
 
 ```bash

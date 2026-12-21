@@ -3,7 +3,8 @@
 This example connects FastAPI, SQLAlchemy, and Reauth into a small application:
 
 - A sign-up form creates a user with an email address and a password.
-- A sign-in form issues an identity session in an HTTP-only cookie.
+- Submitting the sign-in form starts an authentication session.
+- After sign-in, the browser receives an identity session token in an HTTP-only cookie.
 - The home page validates that session and greets the user.
 - **Remember me** sets the session lifetime to 30 days.
 - Signing out revokes the session and clears the cookie.
@@ -14,9 +15,9 @@ The Python snippets below come directly from the example.
 
 [Try the live example](https://reauth-example-01.fastapicloud.dev).
 
-For this single-step flow, successful password verification is enough to issue an
-identity session. We do not need a separate authentication session to track
-progress between requests. Add one when introducing a multi-step sign-in flow.
+The authentication policy requires only a password, so the application can
+start and complete the **authentication session** in one request. The
+**identity session** keeps the user signed in across subsequent requests.
 
 ## Installation
 
@@ -43,7 +44,8 @@ For PostgreSQL, also install `psycopg[binary]`.
 The application owns its `users` table. Alongside the email, it includes the
 password and reset fields expected by the SQLAlchemy password adapter. The `User`
 dataclass contains only the identity fields needed by the page; password hashes
-are never passed to the template. Reauth's table helper defines session storage.
+are never passed to the template. Reauth's table helpers define separate tables
+for authentication sessions and identity sessions.
 
 The lifespan context opens the database for setup and keeps the **engine** alive
 until shutdown. Each request gets its own connection and transaction from that
@@ -70,9 +72,9 @@ your application's migration system for a deployed schema.
 
 ## Connect factors, sessions, and the session cookie
 
-Both services receive the same request-scoped connection. The password adapter
-uses the application's user table; the identity-session adapter uses the session
-table.
+The password factor and both session services share the same request-scoped
+connection. Passing `policy=password_factor` to the authentication session
+service makes that factor the only requirement for sign-in.
 
 <!-- fmt: off -->
 
@@ -124,9 +126,16 @@ in the password again after an error.
 
 ## Sign in
 
-The GET route renders the form. The POST route looks up the identity by email,
-verifies its password, then issues an identity session. Unknown emails and wrong
-passwords produce the same message.
+`GET /sign-in` renders the form. `POST /sign-in` starts an authentication
+session, looks up the user by email, and verifies the password. An unknown email
+or a wrong password produces the same error. The route rolls back the transaction
+so the failed attempt leaves no session behind.
+
+After verification, `advance()` records the password factor and attaches the
+user's ID to the session. `complete()` checks that the policy is satisfied,
+removes the authentication session, and returns the identity ID and verified
+factor identifiers. The route passes both to `issue()` to create the identity
+session. Only the identity session token goes to the browser.
 
 <!-- fmt: off -->
 
@@ -136,7 +145,7 @@ passwords produce the same message.
 
 <!-- fmt: on -->
 
-The default session lifetime is 12 hours. Checking **Remember me** sets it to 30
+The default identity session lifetime is 12 hours. Checking **Remember me** sets it to 30
 days for this sign-in. Both deadlines are measured from sign-in. The redirect
 uses status 303 so the browser follows it with a GET request.
 
