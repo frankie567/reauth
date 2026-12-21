@@ -11,6 +11,10 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ## [Unreleased]
 
+### Added
+
+- Define authentication policies with `Sequence`, `AnyOf`, `IfEnrolled`, `Skip`, factors and async policy resolvers in `reauth.authentication_session`.
+
 ## [0.7.0] - 2026-12-18
 
 ### Added
