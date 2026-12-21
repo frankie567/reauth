@@ -1,0 +1,44 @@
+CHANGELOG.md
+  s_9b10fbcf30a608::t_44077167b680cb 23,27
+reauth/factors/email_otp.py
+  s_9b10fbcf30a608::t_79b8b0ee3b3b97 77
+reauth/integrations/sqlalchemy/identity_session.py
+  s_9b10fbcf30a608::t_44077167b680cb 55,329
+reauth/factors/base.py
+  s_9b10fbcf30a608::t_44077167b680cb 22,27-28,30
+reauth/factors/webauthn/__init__.py
+  s_9b10fbcf30a608::t_79b8b0ee3b3b97 90
+reauth/factors/password/__init__.py
+  s_9b10fbcf30a608::t_79b8b0ee3b3b97 74,76
+reauth/identity_session.py
+  s_9b10fbcf30a608::t_79b8b0ee3b3b97 30,46,128,142,161,276-277,310,385,398,435
+reauth/factors/oauth2/base.py
+  s_9b10fbcf30a608::t_79b8b0ee3b3b97 232
+reauth/factors/backup_codes.py
+  s_9b10fbcf30a608::t_79b8b0ee3b3b97 76
+tests/integrations/sqlalchemy/test_identity_session.py
+  s_9b10fbcf30a608::t_44077167b680cb 63,215,245
+reauth/factors/hotp.py
+  s_9b10fbcf30a608::t_79b8b0ee3b3b97 100
+tests/test_identity_session.py
+  s_9b10fbcf30a608::t_79b8b0ee3b3b97 174,181,204,219,260,298,304,334,547
+  s_9b10fbcf30a608::t_4492de118c1d90 122
+reauth/factors/totp.py
+  s_9b10fbcf30a608::t_79b8b0ee3b3b97 112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "432838da2047d2853baa5aaeb61bc5137fd44b2d",
+  "prompts": {},
+  "sessions": {
+    "s_9b10fbcf30a608": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28e28-bec4-7f11-98ec-5f25d95f578a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
