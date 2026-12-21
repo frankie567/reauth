@@ -25,8 +25,6 @@ class SQLAlchemyPasswordFactor(TransactionMixin, PasswordFactor):
         password_hash: PasswordHash | None = None,
         reset_lifetime: datetime.timedelta = datetime.timedelta(minutes=30),
         identifier: str = "password",
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         """Initialize password storage.
 
@@ -44,8 +42,6 @@ class SQLAlchemyPasswordFactor(TransactionMixin, PasswordFactor):
             password_hash: Synchronous hashing backend; defaults to pwdlib.
             reset_lifetime: Reset token lifetime.
             identifier: Unique identifier for this configured factor.
-            step: Authentication step at which this factor is available.
-            advance_by: Number of authentication steps advanced on success.
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
@@ -58,8 +54,6 @@ class SQLAlchemyPasswordFactor(TransactionMixin, PasswordFactor):
             password_hash=password_hash,
             reset_lifetime=reset_lifetime,
             identifier=identifier,
-            step=step,
-            advance_by=advance_by,
         )
 
     async def get_by_identity_id(

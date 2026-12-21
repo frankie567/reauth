@@ -8,7 +8,6 @@ import sqlalchemy
 import sqlalchemy.exc
 import sqlalchemy.ext.asyncio
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.identity_session import IdentitySession, IdentitySessionService
 from reauth.integrations.sqlalchemy.exceptions import ReauthSQLAlchemyException
 from reauth.integrations.sqlalchemy.mixins import TransactionMixin
@@ -53,7 +52,7 @@ def create_identity_session_table(
         sqlalchemy.Column("token_verifier", sqlalchemy.Text, nullable=False),
         sqlalchemy.Column("expires_at", sqlalchemy.BigInteger, nullable=False),
         sqlalchemy.Column("identity_id", identity_id_type, nullable=False),
-        sqlalchemy.Column("amr", sqlalchemy.JSON, nullable=False),
+        sqlalchemy.Column("verified_factors", sqlalchemy.JSON, nullable=False),
         sqlalchemy.Column("context", sqlalchemy.JSON, nullable=True),
         sqlalchemy.Column(
             "refresh_token_identifier",
@@ -327,9 +326,7 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
         row = result.mappings().one_or_none()
         if row is None:
             return None
-        session = IdentitySession(**row)
-        session.amr = [AuthenticationMethodReference(value) for value in session.amr]
-        return session
+        return IdentitySession(**row)
 
     async def _raise_identifier_collision(
         self, session: IdentitySession, error: sqlalchemy.exc.IntegrityError

@@ -76,8 +76,6 @@ class SQLAlchemyEmailOTPFactor(TransactionMixin, EmailOTPFactor):
         code_length: int = 6,
         lifetime: datetime.timedelta = datetime.timedelta(minutes=10),
         identifier: str = "email_otp",
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         """
         Initialize email OTP storage.
@@ -95,8 +93,6 @@ class SQLAlchemyEmailOTPFactor(TransactionMixin, EmailOTPFactor):
             code_length: The number of characters in generated codes.
             lifetime: The OTP lifetime.
             identifier: The configured factor identifier.
-            step: The authentication step at which this factor is available.
-            advance_by: The number of authentication steps advanced on success.
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
@@ -110,8 +106,6 @@ class SQLAlchemyEmailOTPFactor(TransactionMixin, EmailOTPFactor):
             code_length=code_length,
             lifetime=lifetime,
             identifier=identifier,
-            step=step,
-            advance_by=advance_by,
         )
 
     async def insert(self, email_otp: EmailOTP) -> typing.Any:

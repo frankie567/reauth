@@ -9,7 +9,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.authentication_session import (
     AnyOf,
     AuthenticationSession,
@@ -64,8 +63,6 @@ class DummyPasswordFactorEnrollment:
 class DummyPasswordFactor(SingleEnrollmentFactorBase[DummyPasswordFactorEnrollment]):
     """Dummy factor for testing purposes that simulates a password-based authentication method."""
 
-    AMR = AuthenticationMethodReference.PWD
-
     def __init__(self) -> None:
         super().__init__(identifier="dummy_password")
 
@@ -78,8 +75,6 @@ class DummyPasswordFactor(SingleEnrollmentFactorBase[DummyPasswordFactorEnrollme
 
 
 class DummySSOFactor(SingleEnrollmentFactorBase[DummyPasswordFactorEnrollment]):
-    AMR = AuthenticationMethodReference.OAUTH2
-
     def __init__(self) -> None:
         super().__init__(identifier="dummy_sso")
 
@@ -99,8 +94,6 @@ class DummyMFAFactorEnrollment:
 
 class DummyMFAFactor(FactorBase[DummyMFAFactorEnrollment]):
     """Dummy factor for testing purposes that simulates a multi-factor authentication method."""
-
-    AMR = AuthenticationMethodReference.MFA
 
     def __init__(self) -> None:
         super().__init__(identifier="dummy_mfa")

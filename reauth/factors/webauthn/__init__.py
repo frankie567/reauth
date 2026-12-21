@@ -20,7 +20,6 @@ from webauthn.helpers.structs import (
 )
 from webauthn.registration.verify_registration_response import VerifiedRegistration
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.factors.base import FactorBase
 from reauth.factors.webauthn.state import WebAuthnException, WebAuthnStateService
 from reauth.logging import get_logger
@@ -54,10 +53,6 @@ class InvalidAuthenticationException(WebAuthnException):
 class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
     """Register and authenticate one or more credentials for each identity."""
 
-    AMR: typing.ClassVar[AuthenticationMethodReference] = (
-        AuthenticationMethodReference.POP
-    )
-
     def __init__(
         self,
         *,
@@ -72,8 +67,6 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
         attestation_roots: collections.abc.Mapping[AttestationFormat, list[bytes]]
         | None = None,
         identifier: str = "webauthn",
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         """Configure the RP and its credential selection and verification settings.
 
@@ -90,13 +83,11 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
                 accept_attestation to require specific evidence, including rejecting
                 missing or self-attestation when manufacturer evidence is required.
             identifier: Factor identifier used to scope state and enrollments.
-            step: Authentication session step at which the factor is available.
-            advance_by: Number of steps advanced after authentication.
 
         Raises:
             ValueError: If the origin list is empty or a configuration value is invalid.
         """
-        super().__init__(identifier=identifier, step=step, advance_by=advance_by)
+        super().__init__(identifier=identifier)
         if not allowed_origins:
             message = "At least one WebAuthn origin is required"
             raise ValueError(message)

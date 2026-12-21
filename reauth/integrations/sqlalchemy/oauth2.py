@@ -188,8 +188,6 @@ class SQLAlchemyGitHubOAuth2Factor(SQLAlchemyOAuth2Mixin, GitHubOAuth2Factor):
         client_id: str,
         client_secret: str,
         state_service: OAuth2StateService,
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         super().__init__(
             connection,
@@ -198,8 +196,6 @@ class SQLAlchemyGitHubOAuth2Factor(SQLAlchemyOAuth2Mixin, GitHubOAuth2Factor):
             client_id=client_id,
             client_secret=client_secret,
             state_service=state_service,
-            step=step,
-            advance_by=advance_by,
         )
 
 
@@ -215,8 +211,6 @@ class SQLAlchemyGoogleOAuth2Factor(SQLAlchemyOAuth2Mixin, GoogleOAuth2Factor):
         client_id: str,
         client_secret: str,
         state_service: OAuth2StateService,
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         super().__init__(
             connection,
@@ -225,8 +219,6 @@ class SQLAlchemyGoogleOAuth2Factor(SQLAlchemyOAuth2Mixin, GoogleOAuth2Factor):
             client_id=client_id,
             client_secret=client_secret,
             state_service=state_service,
-            step=step,
-            advance_by=advance_by,
         )
 
 
@@ -244,8 +236,6 @@ class SQLAlchemyAppleOAuth2Factor(SQLAlchemyOAuth2Mixin, AppleOAuth2Factor):
         key_id: str,
         key_value: str,
         state_service: OAuth2StateService,
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         super().__init__(
             connection,
@@ -256,8 +246,6 @@ class SQLAlchemyAppleOAuth2Factor(SQLAlchemyOAuth2Mixin, AppleOAuth2Factor):
             key_id=key_id,
             key_value=key_value,
             state_service=state_service,
-            step=step,
-            advance_by=advance_by,
         )
 
 
@@ -274,8 +262,6 @@ class SQLAlchemyOIDCFactor(SQLAlchemyOAuth2Mixin, OIDCFactor):
         client_secret: str,
         discovery_endpoint: str,
         state_service: OAuth2StateService,
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         super().__init__(
             connection,
@@ -285,8 +271,6 @@ class SQLAlchemyOIDCFactor(SQLAlchemyOAuth2Mixin, OIDCFactor):
             client_secret=client_secret,
             discovery_endpoint=discovery_endpoint,
             state_service=state_service,
-            step=step,
-            advance_by=advance_by,
         )
 
 
@@ -304,8 +288,6 @@ class SQLAlchemyPrivateKeyJWTOIDCFactor(SQLAlchemyOAuth2Mixin, PrivateKeyJWTOIDC
         discovery_endpoint: str,
         state_service: OAuth2StateService,
         assertion_lifetime: int = 60,
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         super().__init__(
             connection,
@@ -316,6 +298,4 @@ class SQLAlchemyPrivateKeyJWTOIDCFactor(SQLAlchemyOAuth2Mixin, PrivateKeyJWTOIDC
             discovery_endpoint=discovery_endpoint,
             state_service=state_service,
             assertion_lifetime=assertion_lifetime,
-            step=step,
-            advance_by=advance_by,
         )

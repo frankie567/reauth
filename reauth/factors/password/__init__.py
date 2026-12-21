@@ -3,7 +3,6 @@ import dataclasses
 import datetime
 import typing
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.exceptions import ReauthException
 from reauth.factors.base import SingleEnrollmentFactorBase
 from reauth.factors.password.hashing import (
@@ -54,10 +53,6 @@ class InvalidPasswordResetTokenException(PasswordException):
 
 
 class PasswordFactor(SingleEnrollmentFactorBase[PasswordEnrollment], abc.ABC):
-    AMR: typing.ClassVar[AuthenticationMethodReference] = (
-        AuthenticationMethodReference.PWD
-    )
-
     def __init__(
         self,
         *,
@@ -65,8 +60,6 @@ class PasswordFactor(SingleEnrollmentFactorBase[PasswordEnrollment], abc.ABC):
         password_hash: PasswordHash | None = None,
         reset_lifetime: datetime.timedelta = datetime.timedelta(minutes=30),
         identifier: str = "password",
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         """Initialize the password factor.
 
@@ -76,14 +69,11 @@ class PasswordFactor(SingleEnrollmentFactorBase[PasswordEnrollment], abc.ABC):
                 which requires the password extra.
             reset_lifetime: Reset token lifetime. Defaults to 30 minutes.
             identifier: Unique identifier for this configured factor.
-            step: Authentication step at which this factor is available.
-            advance_by: Number of authentication steps advanced on success.
 
         Raises:
-            ValueError: If reset_lifetime is less than one second or advance_by
-                is less than one.
+            ValueError: If reset_lifetime is less than one second.
         """
-        super().__init__(identifier=identifier, step=step, advance_by=advance_by)
+        super().__init__(identifier=identifier)
         if reset_lifetime.total_seconds() < 1:
             message = "reset_lifetime must be at least one second"
             raise ValueError(message)

@@ -6,7 +6,6 @@ import secrets
 import string
 import typing
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.exceptions import ReauthException
 from reauth.factors.base import SingleEnrollmentFactorBase
 from reauth.logging import get_logger
@@ -67,10 +66,6 @@ class ExpiredOTPException(EmailOTPException):
 
 
 class EmailOTPFactor(SingleEnrollmentFactorBase[EmailOTPEnrollment], abc.ABC):
-    AMR: typing.ClassVar[AuthenticationMethodReference] = (
-        AuthenticationMethodReference.EMAIL
-    )
-
     def __init__(
         self,
         *,
@@ -78,10 +73,8 @@ class EmailOTPFactor(SingleEnrollmentFactorBase[EmailOTPEnrollment], abc.ABC):
         code_length: int = 6,
         lifetime: datetime.timedelta = datetime.timedelta(minutes=10),
         identifier: str = "email_otp",
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
-        super().__init__(identifier=identifier, step=step, advance_by=advance_by)
+        super().__init__(identifier=identifier)
         self.verifier = verifier
         self.code_length = code_length
         self.lifetime = lifetime
