@@ -62,8 +62,6 @@ class SQLAlchemyBackupCodesFactor(
         code_count: int = 10,
         chars: str = DEFAULT_CHARS,
         identifier: str = "backup_codes",
-        step: int = 1,
-        advance_by: int = 1,
     ) -> None:
         """
         Initialize backup codes enrollment storage.
@@ -80,8 +78,6 @@ class SQLAlchemyBackupCodesFactor(
             code_count: The number of codes generated for each enrollment.
             chars: The character set for code generation.
             identifier: The configured factor identifier.
-            step: The authentication step at which this factor is available.
-            advance_by: The number of authentication steps advanced on success.
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
@@ -95,8 +91,6 @@ class SQLAlchemyBackupCodesFactor(
             code_count=code_count,
             chars=chars,
             identifier=identifier,
-            step=step,
-            advance_by=advance_by,
         )
 
     async def get_enrollment(

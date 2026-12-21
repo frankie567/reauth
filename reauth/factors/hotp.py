@@ -10,7 +10,6 @@ from cryptography.hazmat.primitives.hashes import SHA1
 from cryptography.hazmat.primitives.twofactor import InvalidToken
 from cryptography.hazmat.primitives.twofactor.hotp import HOTP as CryptoHOTP
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.exceptions import ReauthException
 from reauth.factors.base import SingleEnrollmentFactorBase
 from reauth.logging import get_logger
@@ -90,10 +89,6 @@ class NotEnrolledHOTPException(HOTPException):
 
 
 class HOTPFactor(SingleEnrollmentFactorBase[HOTPEnrollment], abc.ABC):
-    AMR: typing.ClassVar[AuthenticationMethodReference] = (
-        AuthenticationMethodReference.OTP
-    )
-
     def __init__(
         self,
         *,
@@ -101,10 +96,8 @@ class HOTPFactor(SingleEnrollmentFactorBase[HOTPEnrollment], abc.ABC):
         algorithm: HOTPAlgorithm = "sha1",
         look_ahead: int = 5,
         identifier: str = "hotp",
-        step: int = 1,
-        advance_by: int = 1,
     ) -> None:
-        super().__init__(identifier=identifier, step=step, advance_by=advance_by)
+        super().__init__(identifier=identifier)
         self.code_length = code_length
         self.algorithm: HOTPAlgorithm = algorithm
         self.look_ahead = look_ahead

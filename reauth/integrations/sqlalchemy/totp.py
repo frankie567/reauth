@@ -61,8 +61,6 @@ class SQLAlchemyTOTPFactor(OTPEnrollmentMixin[TOTPEnrollment], TOTPFactor):
         time_step: int = 30,
         drift_tolerance: int = 1,
         identifier: str = "totp",
-        step: int = 1,
-        advance_by: int = 1,
     ) -> None:
         """
         Initialize TOTP enrollment storage.
@@ -78,8 +76,6 @@ class SQLAlchemyTOTPFactor(OTPEnrollmentMixin[TOTPEnrollment], TOTPFactor):
             time_step: The number of seconds per time step for new enrollments.
             drift_tolerance: The number of time steps accepted on either side of now.
             identifier: The configured factor identifier.
-            step: The authentication step at which this factor is available.
-            advance_by: The number of authentication steps advanced on success.
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
@@ -93,8 +89,6 @@ class SQLAlchemyTOTPFactor(OTPEnrollmentMixin[TOTPEnrollment], TOTPFactor):
             time_step=time_step,
             drift_tolerance=drift_tolerance,
             identifier=identifier,
-            step=step,
-            advance_by=advance_by,
         )
 
     async def insert(self, totp: TOTPEnrollment) -> typing.Any:

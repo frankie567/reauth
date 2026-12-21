@@ -8,7 +8,6 @@ import sqlalchemy
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.identity_session import IdentitySession, ReusedRefreshTokenException
 from reauth.integrations.sqlalchemy.exceptions import MissingTransactionException
 from reauth.integrations.sqlalchemy.identity_session import (
@@ -61,7 +60,7 @@ def session() -> IdentitySession:
         token_identifier="root-access",
         token_verifier="access-verifier",
         expires_at=get_current_timestamp() + 3600,
-        amr=[AuthenticationMethodReference.PWD],
+        verified_factors=["password", "security_key"],
         context={"device": "laptop"},
         refresh_token_identifier="root-refresh",
         refresh_token_verifier="refresh-verifier",
@@ -213,7 +212,7 @@ class TestSQLAlchemyIdentitySession:
         table = create_identity_session_table(
             metadata, id_type=sqlalchemy.Uuid(), identity_id_type=sqlalchemy.Uuid()
         )
-        table.c.amr.name = "authentication_method_references"
+        table.c.verified_factors.name = "verification_history"
         table.append_column(
             sqlalchemy.Column(
                 "id", sqlalchemy.Uuid(), primary_key=True, default=uuid.uuid4
@@ -243,8 +242,7 @@ class TestSQLAlchemyIdentitySession:
                 assert isinstance(new.id, uuid.UUID)
                 stored = await service.get_by_token_identifier(new.token_identifier)
                 assert stored is not None and stored.family_id == session.id
-                assert stored.amr == [AuthenticationMethodReference.PWD]
-                assert isinstance(stored.amr[0], AuthenticationMethodReference)
+                assert stored.verified_factors == ["password", "security_key"]
                 row = (
                     (
                         await connection.execute(

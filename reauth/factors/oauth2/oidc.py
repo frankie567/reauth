@@ -374,13 +374,9 @@ class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
         client_id: str,
         discovery_endpoint: str,
         state_service: OAuth2StateService,
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         super().__init__(
             identifier=identifier,
-            step=step,
-            advance_by=advance_by,
             client_id=client_id,
             state_service=state_service,
         )
@@ -739,16 +735,12 @@ class OIDCFactor(OIDCFactorBase):
         client_secret: str,
         discovery_endpoint: str,
         state_service: OAuth2StateService,
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         super().__init__(
             identifier=identifier,
             client_id=client_id,
             discovery_endpoint=discovery_endpoint,
             state_service=state_service,
-            step=step,
-            advance_by=advance_by,
         )
         self._client_secret = client_secret
 
@@ -792,16 +784,12 @@ class PrivateKeyJWTOIDCFactor(OIDCFactorBase):
         discovery_endpoint: str,
         state_service: OAuth2StateService,
         assertion_lifetime: int = 60,
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
         super().__init__(
             identifier=identifier,
             client_id=client_id,
             discovery_endpoint=discovery_endpoint,
             state_service=state_service,
-            step=step,
-            advance_by=advance_by,
         )
         self._signer = signer
         self._assertion_lifetime = assertion_lifetime

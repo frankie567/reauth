@@ -3,7 +3,6 @@ import dataclasses
 import datetime
 import typing
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.exceptions import ReauthException
 from reauth.logging import get_logger
 from reauth.timestamp import get_current_timestamp
@@ -28,7 +27,7 @@ class IdentitySession:
         token_verifier: The opaque access-token secret verifier.
         expires_at: The access token expiration as a Unix timestamp in seconds.
         identity_id: The ID of the authenticated identity.
-        amr: The authentication methods used to authenticate the identity.
+        verified_factors: Factor identifiers in verification order.
         context: Optional additional data stored with the session.
         refresh_token_identifier: The refresh token identifier, or None if renewal is disabled.
         refresh_token_verifier: The opaque refresh verifier, or None if disabled.
@@ -44,7 +43,7 @@ class IdentitySession:
     token_verifier: str
     expires_at: int
     identity_id: typing.Any
-    amr: list[AuthenticationMethodReference]
+    verified_factors: list[str]
     context: dict[str, typing.Any] | None = None
     refresh_token_identifier: str | None = None
     refresh_token_verifier: str | None = None
@@ -126,7 +125,7 @@ class IdentitySessionService(abc.ABC):
         self,
         identity_id: typing.Any,
         *,
-        amr: list[AuthenticationMethodReference],
+        verified_factors: list[str],
         refresh_token: bool = False,
         lifetime: datetime.timedelta | None = None,
         refresh_token_lifetime: datetime.timedelta | None = None,
@@ -140,7 +139,7 @@ class IdentitySessionService(abc.ABC):
 
         Args:
             identity_id: The ID of the authenticated identity.
-            amr: The authentication methods used to authenticate the identity.
+            verified_factors: Factor identifiers in verification order.
             refresh_token: Whether to issue a refresh token. Defaults to False.
             lifetime: The access token lifetime for this issuance. None uses
                 the service default. Expiry is capped by the family's deadline.
@@ -159,7 +158,7 @@ class IdentitySessionService(abc.ABC):
         for attempt in range(3):
             token, refresh_token_value, identity_session = await self._create_session(
                 identity_id,
-                amr=amr,
+                verified_factors=verified_factors,
                 context=context or None,
                 refresh_token=refresh_token,
                 lifetime=lifetime,
@@ -274,7 +273,8 @@ class IdentitySessionService(abc.ABC):
         Consume a refresh token and atomically replace its session.
 
         Both previous tokens become invalid. The replacement retains the identity,
-        AMR, context, family, and absolute deadline, even if access has expired.
+        verified factors, context, family, and absolute deadline, even if access
+        has expired.
         The replacement's access token expiry is capped by the original deadline.
         Reuse of a consumed refresh token revokes its whole family.
 
@@ -307,7 +307,7 @@ class IdentitySessionService(abc.ABC):
         for attempt in range(3):
             token_value, refresh_token_value, new_session = await self._create_session(
                 previous_session.identity_id,
-                amr=previous_session.amr,
+                verified_factors=previous_session.verified_factors,
                 context=previous_session.context,
                 refresh_token=refresh_token,
                 lifetime=lifetime,
@@ -382,7 +382,7 @@ class IdentitySessionService(abc.ABC):
         self,
         identity_id: typing.Any,
         *,
-        amr: list[AuthenticationMethodReference],
+        verified_factors: list[str],
         context: dict[str, typing.Any] | None,
         refresh_token: bool,
         lifetime: datetime.timedelta | None = None,
@@ -395,7 +395,7 @@ class IdentitySessionService(abc.ABC):
 
         Args:
             identity_id: The authenticated identity's ID.
-            amr: The authentication methods to retain.
+            verified_factors: The ordered factor identifiers to retain.
             context: Additional data to retain.
             refresh_token: Whether to generate a refresh token.
             lifetime: Access token lifetime, or None to use the service default.
@@ -432,7 +432,7 @@ class IdentitySessionService(abc.ABC):
                 token_verifier=generated.verifier,
                 expires_at=expires_at,
                 identity_id=identity_id,
-                amr=amr.copy(),
+                verified_factors=verified_factors.copy(),
                 context=context.copy() if context else None,
                 refresh_token_identifier=refresh_generated.identifier
                 if refresh_generated

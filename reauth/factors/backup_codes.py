@@ -3,7 +3,6 @@ import dataclasses
 import secrets
 import typing
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.exceptions import ReauthException
 from reauth.factors.base import SingleEnrollmentFactorBase
 from reauth.logging import get_logger
@@ -55,10 +54,6 @@ class BackupCodesFactor(SingleEnrollmentFactorBase[BackupCodesEnrollment], abc.A
     fallback authentication method when primary factors are unavailable.
     """
 
-    AMR: typing.ClassVar[AuthenticationMethodReference] = (
-        AuthenticationMethodReference.OTP
-    )
-
     def __init__(
         self,
         *,
@@ -67,8 +62,6 @@ class BackupCodesFactor(SingleEnrollmentFactorBase[BackupCodesEnrollment], abc.A
         code_count: int = 10,
         chars: str = DEFAULT_CHARS,
         identifier: str = "backup_codes",
-        step: int = 1,
-        advance_by: int = 1,
     ) -> None:
         """
         Initialize the backup codes factor.
@@ -79,11 +72,8 @@ class BackupCodesFactor(SingleEnrollmentFactorBase[BackupCodesEnrollment], abc.A
             code_count: Number of backup codes to generate (default: 10).
             chars: Character set for code generation (default: excludes ambiguous chars).
             identifier: Unique identifier for the factor (default: "backup_codes").
-            step: Authentication step at which this factor can be used (default: 1).
-            advance_by: Number of steps to advance after successful verification
-                (default: 1).
         """
-        super().__init__(identifier=identifier, step=step, advance_by=advance_by)
+        super().__init__(identifier=identifier)
         self.verifier = verifier
         self.code_length = code_length
         self.code_count = code_count

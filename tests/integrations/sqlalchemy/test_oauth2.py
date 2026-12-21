@@ -126,13 +126,9 @@ class TestSQLAlchemyOAuth2:
                 table,
                 client_id="client",
                 state_service=make_state_service(connection, table),
-                step=2,
-                advance_by=2,
                 **kwargs,
             )
             assert isinstance(factor, SQLAlchemyOAuth2Mixin)
-            assert factor.step == 2
-            assert factor.advance_by == 2
             assert await factor.get_enrollment(1) is None
 
     async def test_requires_transaction(

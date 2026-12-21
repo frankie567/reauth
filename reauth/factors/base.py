@@ -1,12 +1,9 @@
 import abc
 import typing
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.logging import get_logger
 
 logger = get_logger(__name__)
-
-_ADVANCE_BY_VALUE_ERROR = "advance_by must be at least 1"
 
 
 class FactorEnrollment(typing.Protocol):
@@ -22,39 +19,16 @@ class FactorEnrollment(typing.Protocol):
 class FactorBase[ENROLLMENT: FactorEnrollment](abc.ABC):
     """Base abstract class for all factor services."""
 
-    AMR: typing.ClassVar[AuthenticationMethodReference]
-
-    def __init__(self, *, identifier: str, step: int = 0, advance_by: int = 1) -> None:
+    def __init__(self, *, identifier: str) -> None:
         """
         Initialize the factor base.
 
         Args:
-            identifier: A unique identifier for the factor,
-                used for logging and API purposes.
-            step: The authentication step at which this factor can be used.
-                Factors are only available when the session's current step matches this value.
-                Defaults to 0 (can be first factor).
-            advance_by: The number of steps to advance the authentication session after
-                this factor is successfully verified. Defaults to 1.
-
-        Raises:
-            ValueError: If advance_by is less than 1.
+            identifier: A stable, unique identifier for this configured factor
+                used in policies, session history and logs.
         """
-        if advance_by < 1:
-            raise ValueError(_ADVANCE_BY_VALUE_ERROR)
-
-        logger.debug(
-            "Factor initialized",
-            extra={
-                "identifier": identifier,
-                "step": step,
-                "advance_by": advance_by,
-                "amr": str(self.AMR),
-            },
-        )
+        logger.debug("Factor initialized", extra={"identifier": identifier})
         self.identifier = identifier
-        self.step = step
-        self.advance_by = advance_by
 
     @abc.abstractmethod
     async def get_enrollments(self, identity_id: typing.Any) -> list[ENROLLMENT]:

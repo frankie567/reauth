@@ -3,7 +3,6 @@ import dataclasses
 import hmac
 import typing
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.exceptions import ReauthException
 from reauth.factors.base import SingleEnrollmentFactorBase
 from reauth.factors.oauth2.pkce import (
@@ -223,20 +222,14 @@ RFC_6749_TOKEN_ERROR_MAP: dict[str, type[OAuth2TokenException]] = {
 
 
 class OAuth2Factor[EXTRA](SingleEnrollmentFactorBase[OAuth2Enrollment], abc.ABC):
-    AMR: typing.ClassVar[AuthenticationMethodReference] = (
-        AuthenticationMethodReference.OAUTH2
-    )
-
     def __init__(
         self,
         *,
         identifier: str,
         client_id: str,
         state_service: OAuth2StateService,
-        step: int = 0,
-        advance_by: int = 1,
     ) -> None:
-        super().__init__(identifier=identifier, step=step, advance_by=advance_by)
+        super().__init__(identifier=identifier)
         self.client_id = client_id
         self.state_service = state_service
 

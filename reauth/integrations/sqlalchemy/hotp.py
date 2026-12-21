@@ -57,8 +57,6 @@ class SQLAlchemyHOTPFactor(OTPEnrollmentMixin[HOTPEnrollment], HOTPFactor):
         algorithm: HOTPAlgorithm = "sha1",
         look_ahead: int = 5,
         identifier: str = "hotp",
-        step: int = 1,
-        advance_by: int = 1,
     ) -> None:
         """
         Initialize HOTP enrollment storage.
@@ -73,8 +71,6 @@ class SQLAlchemyHOTPFactor(OTPEnrollmentMixin[HOTPEnrollment], HOTPFactor):
             algorithm: The algorithm used for new enrollments.
             look_ahead: The number of future counters accepted during verification.
             identifier: The configured factor identifier.
-            step: The authentication step at which this factor is available.
-            advance_by: The number of authentication steps advanced on success.
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
@@ -87,8 +83,6 @@ class SQLAlchemyHOTPFactor(OTPEnrollmentMixin[HOTPEnrollment], HOTPFactor):
             algorithm=algorithm,
             look_ahead=look_ahead,
             identifier=identifier,
-            step=step,
-            advance_by=advance_by,
         )
 
     async def insert(self, hotp: HOTPEnrollment) -> typing.Any:

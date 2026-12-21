@@ -13,7 +13,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.identity_session import (
     ExpiredRefreshTokenException,
     ExpiredSessionException,
@@ -120,7 +119,7 @@ async def session() -> IdentitySession:
         token_verifier=await fixed_verifier("access_token"),
         expires_at=get_current_timestamp() + 3600,
         identity_id=1,
-        amr=[AuthenticationMethodReference.PWD],
+        verified_factors=["password", "authenticator_app"],
         context={"device": "laptop"},
         refresh_token_identifier=make_provider("reauth_isr_")
         .parse(fixed_token("refresh_token"))
@@ -172,14 +171,14 @@ class TestIdentitySessionIssue:
         started_at = get_current_timestamp()
 
         token, refresh_token, session = await identity_session_service.issue(
-            1, amr=[AuthenticationMethodReference.PWD]
+            1, verified_factors=["password"]
         )
 
         assert token.startswith("reauth_is_")
         assert session.id is not None
         assert session.family_id == session.id
         assert session.identity_id == 1
-        assert session.amr == [AuthenticationMethodReference.PWD]
+        assert session.verified_factors == ["password"]
         assert session.context is None
         assert refresh_token is None
         assert session.refresh_token_identifier is None
@@ -202,7 +201,7 @@ class TestIdentitySessionIssue:
         self, identity_session_service: SQLAlchemyIdentitySessionService
     ) -> None:
         _, _, session = await identity_session_service.issue(
-            1, amr=[AuthenticationMethodReference.PWD], device="laptop"
+            1, verified_factors=["password"], device="laptop"
         )
 
         stored = await identity_session_service.get_by_token_identifier(
@@ -217,7 +216,7 @@ class TestIdentitySessionIssue:
         started_at = get_current_timestamp()
 
         token, refresh_token, session = await identity_session_service.issue(
-            1, amr=[AuthenticationMethodReference.PWD], refresh_token=True
+            1, verified_factors=["password"], refresh_token=True
         )
 
         assert refresh_token is not None
@@ -258,7 +257,7 @@ class TestIdentitySessionIssue:
         started_at = get_current_timestamp()
 
         token, refresh_token, session = await service.issue(
-            1, amr=[AuthenticationMethodReference.PWD], refresh_token=True
+            1, verified_factors=["password"], refresh_token=True
         )
 
         assert token.startswith("custom_")
@@ -296,13 +295,13 @@ class TestIdentitySessionIssue:
 
         _, _, session = await identity_session_service.issue(
             1,
-            amr=[],
+            verified_factors=[],
             refresh_token=True,
             lifetime=lifetime,
             refresh_token_lifetime=refresh_token_lifetime,
         )
         _, _, default_session = await identity_session_service.issue(
-            1, amr=[], refresh_token=True
+            1, verified_factors=[], refresh_token=True
         )
 
         assert session.expires_at == now + access_seconds
@@ -332,7 +331,7 @@ class TestIdentitySessionIssue:
         )
         _, refresh_token, session = await identity_session_service.issue(
             1,
-            amr=[],
+            verified_factors=[],
             refresh_token=True,
             lifetime=datetime.timedelta(minutes=15),
             refresh_token_lifetime=datetime.timedelta(hours=2),
@@ -545,7 +544,7 @@ class TestIdentitySessionRefresh:
         assert refreshed.id != session.id
         assert refreshed.family_id == session.id
         assert refreshed.identity_id == session.identity_id
-        assert refreshed.amr == session.amr
+        assert refreshed.verified_factors == session.verified_factors
         assert refreshed.context == session.context
         assert refreshed.refresh_token_expires_at == session.refresh_token_expires_at
         assert refreshed.expires_at == session.refresh_token_expires_at
