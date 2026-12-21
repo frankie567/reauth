@@ -458,22 +458,6 @@ class AuthenticationSessionService(abc.ABC):
         )
         raise PolicyChangedException()
 
-    async def get_available_factors(
-        self, authentication_session: AuthenticationSession
-    ) -> set[FactorBase[typing.Any]]:
-        """
-        Get the factors currently offered by the policy for a session.
-
-        Args:
-            authentication_session: The AuthenticationSession instance to get available factors for.
-
-        Returns:
-            The available factors. Both satisfied and unsatisfiable policies
-            yield an empty set. Use complete() to finish authentication.
-        """
-        result = await evaluate_policy(self.policy, authentication_session)
-        return result.factors if isinstance(result, Pending) else set()
-
     async def advance(
         self,
         token: str,

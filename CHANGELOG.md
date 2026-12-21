@@ -21,6 +21,10 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 - Pass `policy=` instead of `factors=` to authentication session services. `complete()` now returns the identity ID and ordered factor identifiers. Catch `PolicyChangedException` inside the transaction and commit the session deletion before restarting sign-in.
 - Expire in-progress authentication sessions before migrating storage. Rename `used_factors` to `verified_factors`, drop `step` and `amr`, add nullable JSON `pending_factors`, and make `context` non-null with `{}` for empty context.
 
+### Removed
+
+- Replace `AuthenticationSessionService.get_available_factors()` with `session.pending_factors` for eligible factor identifiers. Use `evaluate_policy()` if you need factor instances.
+
 ## [0.7.0] - 2026-12-18
 
 ### Added

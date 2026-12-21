@@ -442,33 +442,6 @@ class TestAuthenticationSessionValidate:
 
 
 @pytest.mark.anyio
-class TestGetAvailableFactors:
-    async def test_no_identity(
-        self,
-        authentication_session_service: SQLAlchemyAuthenticationSessionService,
-        authentication_session_data: tuple[str, AuthenticationSession],
-        password_factor: DummyPasswordFactor,
-    ) -> None:
-        _, session = authentication_session_data
-        factors = await authentication_session_service.get_available_factors(session)
-        assert factors == {password_factor}
-
-    @pytest.mark.parametrize("identity_id", [1, 2])
-    async def test_enrollment_filtering(
-        self,
-        authentication_session_service: SQLAlchemyAuthenticationSessionService,
-        authentication_session_data: tuple[str, AuthenticationSession],
-        mfa_factor: DummyMFAFactor,
-        identity_id: int,
-    ) -> None:
-        _, session = authentication_session_data
-        session.identity_id = identity_id
-        session.verified_factors = ["dummy_password"]
-        factors = await authentication_session_service.get_available_factors(session)
-        assert factors == ({mfa_factor} if identity_id == 1 else set())
-
-
-@pytest.mark.anyio
 class TestAdvance:
     async def test_invalid_token(
         self,
