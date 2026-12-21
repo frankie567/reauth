@@ -4,7 +4,6 @@ import dataclasses
 import datetime
 import typing
 
-from reauth.amr import AuthenticationMethodReference
 from reauth.exceptions import ReauthException
 from reauth.factors import FactorBase
 from reauth.logging import get_logger
@@ -26,10 +25,10 @@ class AuthenticationSession:
     token_verifier: str
     expires_at: int
     identity_id: typing.Any | None
-    step: int = 0
-    amr: list[AuthenticationMethodReference] = dataclasses.field(default_factory=list)
-    used_factors: list[str] = dataclasses.field(default_factory=list)
-    context: dict[str, typing.Any] | None = None
+    verified_factors: list[str] = dataclasses.field(default_factory=list)
+    pending_factors: list[str] | None = dataclasses.field(default_factory=list)
+    """Eligible next identifiers, None for a satisfied policy, or [] if blocked."""
+    context: dict[str, typing.Any] = dataclasses.field(default_factory=dict)
 
     def is_expired(self) -> bool:
         """
@@ -245,7 +244,7 @@ async def evaluate_policy(
 
     candidates: list[FactorBase[typing.Any]] = []
     satisfied = False
-    async for result in match(policy, tuple(session.used_factors)):
+    async for result in match(policy, tuple(session.verified_factors)):
         if isinstance(result, _Candidate):
             candidates.append(result.factor)
         elif not result.remaining:
@@ -267,6 +266,26 @@ async def evaluate_policy(
     return Pending(pending)
 
 
+def _pending_factors(result: Satisfied | Pending | Unsatisfiable) -> list[str] | None:
+    if isinstance(result, Satisfied):
+        return None
+    if isinstance(result, Pending):
+        return sorted(factor.identifier for factor in result.factors)
+    return []
+
+
+class PolicyChangedException(AuthenticationSessionException):
+    """The session was invalidated because the policy or available factors changed.
+
+    Catch this exception inside the transaction and commit the deletion before
+    asking the user to start a new session.
+    """
+
+
+class UnsatisfiablePolicyException(AuthenticationSessionException):
+    """The session cannot complete because no required factor is available."""
+
+
 class InvalidSessionTokenException(AuthenticationSessionException):
     """Raised when a token is invalid or does not correspond to any session."""
 
@@ -284,7 +303,7 @@ class IdentityMismatchException(AuthenticationSessionException):
 
 
 class IdentityNotAttachedException(AuthenticationSessionException):
-    """Raised when trying to complete a session without an identity_id."""
+    """Raised when advancing or completing a session without an identity ID."""
 
 
 class FactorsRemainingException(AuthenticationSessionException):
@@ -304,26 +323,24 @@ class AuthenticationSessionService(abc.ABC):
     """
     Abstract base class for managing authentication sessions.
 
-    An authentication session represents a pre-auth state that can be used to
-    authenticate a user, allowing to manage multi-factor authentication flows.
+    The policy determines which factors can be verified next. Give each
+    configured factor a stable, unique identifier across requests, including
+    distinct identifiers for different SSO providers and organizations.
     """
 
     def __init__(
         self,
         *,
         token_provider: TokenProvider,
-        factors: set[FactorBase[typing.Any]],
+        policy: Policy,
         lifetime: datetime.timedelta = datetime.timedelta(minutes=15),
     ) -> None:
         logger.debug(
             "AuthenticationSessionService initialized",
-            extra={
-                "lifetime_seconds": int(lifetime.total_seconds()),
-                "factor_count": len(factors),
-            },
+            extra={"lifetime_seconds": int(lifetime.total_seconds())},
         )
         self.token_provider = token_provider
-        self.factors = factors
+        self.policy = policy
         self.lifetime = lifetime
 
     async def start(self, **context: typing.Any) -> tuple[str, AuthenticationSession]:
@@ -348,7 +365,10 @@ class AuthenticationSessionService(abc.ABC):
             token_verifier=generated.verifier,
             expires_at=get_current_timestamp() + int(self.lifetime.total_seconds()),
             identity_id=None,
-            context=context or None,
+            context=context,
+        )
+        authentication_session.pending_factors = _pending_factors(
+            await evaluate_policy(self.policy, authentication_session)
         )
         for attempt in range(3):
             try:
@@ -371,7 +391,7 @@ class AuthenticationSessionService(abc.ABC):
 
     async def validate(self, token: str) -> AuthenticationSession:
         """
-        Validate a token and return the corresponding authentication session.
+        Validate a token and check the session against the current policy.
 
         Args:
             token: The token to validate.
@@ -382,7 +402,14 @@ class AuthenticationSessionService(abc.ABC):
         Raises:
             InvalidSessionTokenException: If the token is invalid or does not correspond to any session.
             ExpiredSessionException: If the session corresponding to the token has expired.
-        """
+            PolicyChangedException: If the policy invalidated the session. Commit the deletion.
+        """  # noqa: DOC502
+        session, _ = await self._validate(token)
+        return session
+
+    async def _validate(
+        self, token: str
+    ) -> tuple[AuthenticationSession, Satisfied | Pending | Unsatisfiable]:
         logger.debug("Token validation attempted")
         try:
             parts = self.token_provider.parse(token)
@@ -404,40 +431,48 @@ class AuthenticationSessionService(abc.ABC):
                 "Session expired", extra={"session_id": authentication_session.id}
             )
             raise ExpiredSessionException()
+        result = await self._evaluate(authentication_session)
+        expected = authentication_session.pending_factors
+        if expected is not None:
+            expected = sorted(set(expected))
+        if expected != _pending_factors(result):
+            await self._invalidate(authentication_session)
         if replacement is not None:
             authentication_session.token_verifier = replacement
             await self.update(authentication_session)
-        return authentication_session
+        return authentication_session, result
+
+    async def _evaluate(
+        self, session: AuthenticationSession
+    ) -> Satisfied | Pending | Unsatisfiable:
+        try:
+            return await evaluate_policy(self.policy, session)
+        except InvalidPolicyHistoryException:
+            await self._invalidate(session)
+
+    async def _invalidate(self, session: AuthenticationSession) -> typing.Never:
+        await self.delete(session)
+        logger.warning(
+            "Authentication session invalidated by policy change",
+            extra={"session_id": session.id},
+        )
+        raise PolicyChangedException()
 
     async def get_available_factors(
         self, authentication_session: AuthenticationSession
     ) -> set[FactorBase[typing.Any]]:
         """
-        Get the set of available factors for a given authentication session.
+        Get the factors currently offered by the policy for a session.
 
         Args:
             authentication_session: The AuthenticationSession instance to get available factors for.
 
         Returns:
-            A set of FactorBase instances representing the available factors for the session.
+            The available factors. Both satisfied and unsatisfiable policies
+            yield an empty set. Use complete() to finish authentication.
         """
-        available: set[FactorBase[typing.Any]] = set()
-        for factor in self.factors:
-            # Already used?
-            if factor.AMR in authentication_session.amr:
-                continue
-            # At current step?
-            if factor.step != authentication_session.step:
-                continue
-            # Enrolled for the identity in the session (if any)?
-            if authentication_session.identity_id is not None:
-                factor_enrollments = await factor.get_enrollments(
-                    authentication_session.identity_id
-                )
-                if not factor_enrollments:
-                    continue
-            available.add(factor)
-        return available
+        result = await evaluate_policy(self.policy, authentication_session)
+        return result.factors if isinstance(result, Pending) else set()
 
     async def advance(
         self,
@@ -454,7 +489,7 @@ class AuthenticationSessionService(abc.ABC):
         Args:
             token: The authentication session token.
             identity_id: The ID of the identity that has completed the factor.
-            factor: The FactorBase instance representing the factor that has been completed.
+            factor: The factor verified by the application, matched by its identifier.
 
         Returns:
             The updated AuthenticationSession instance.
@@ -462,6 +497,8 @@ class AuthenticationSessionService(abc.ABC):
         Raises:
             InvalidSessionTokenException: If the token does not correspond to a session.
             ExpiredSessionException: If the session has expired.
+            PolicyChangedException: If the policy invalidated the session. Commit the deletion.
+            IdentityNotAttachedException: If no identity ID was supplied.
             IdentityMismatchException: If the session is attached to a different identity.
             UnavailableFactorException: If the factor is not available for the session.
         """  # noqa: DOC502
@@ -476,15 +513,19 @@ class AuthenticationSessionService(abc.ABC):
             )
             raise IdentityMismatchException()
 
-        available_factors = await self.get_available_factors(authentication_session)
-        if factor not in available_factors:
+        if identity_id is None:
+            logger.warning("Session advance failed: no identity")
+            raise IdentityNotAttachedException()
+        pending = authentication_session.pending_factors
+        if not pending or factor.identifier not in pending:
+            logger.warning("Session advance failed: unavailable factor")
             raise UnavailableFactorException()
 
         authentication_session.identity_id = identity_id
-        authentication_session.amr.append(factor.AMR)
-        authentication_session.used_factors.append(factor.identifier)
-        previous_step = authentication_session.step
-        authentication_session.step += factor.advance_by
+        authentication_session.verified_factors.append(factor.identifier)
+        authentication_session.pending_factors = _pending_factors(
+            await self._evaluate(authentication_session)
+        )
         await self.update(authentication_session)
 
         logger.info(
@@ -493,37 +534,32 @@ class AuthenticationSessionService(abc.ABC):
                 "session_id": authentication_session.id,
                 "identity_id": identity_id,
                 "factor_identifier": factor.identifier,
-                "factor_amr": str(factor.AMR),
-                "previous_step": previous_step,
-                "advance_by": factor.advance_by,
-                "step": authentication_session.step,
             },
         )
         return authentication_session
 
-    async def complete(
-        self, token: str
-    ) -> tuple[typing.Any, list[AuthenticationMethodReference]]:
+    async def complete(self, token: str) -> tuple[typing.Any, list[str]]:
         """
         Complete an authentication session and return identity info.
 
-        Loads and validates the session, checks that it is complete (identity
-        attached, no factors remaining), deletes it, and returns the identity_id
-        and AMR list.
+        Successful completion requires an attached identity and a satisfied
+        policy. It consumes the session.
 
         Args:
             token: The authentication session token.
 
         Returns:
-            A tuple of (identity_id, amr) for creating a user session.
+            The identity ID and verified factor identifiers in verification order.
 
         Raises:
             InvalidSessionTokenException: If the token does not correspond to a session.
             ExpiredSessionException: If the session has expired.
+            PolicyChangedException: If the policy invalidated the session. Commit the deletion.
             IdentityNotAttachedException: If no identity_id is attached to the session.
             FactorsRemainingException: If there are still available factors.
+            UnsatisfiablePolicyException: If a requirement cannot be met.
         """  # noqa: DOC502
-        authentication_session = await self.validate(token)
+        authentication_session, result = await self._validate(token)
         logger.debug(
             "Session completion attempted",
             extra={"session_id": authentication_session.id},
@@ -535,16 +571,17 @@ class AuthenticationSessionService(abc.ABC):
             )
             raise IdentityNotAttachedException()
 
-        available_factors = await self.get_available_factors(authentication_session)
-        if available_factors:
+        if isinstance(result, Pending):
             logger.warning(
                 "Session completion failed: factors remaining",
                 extra={
                     "session_id": authentication_session.id,
-                    "remaining_count": len(available_factors),
+                    "remaining_count": len(result.factors),
                 },
             )
-            raise FactorsRemainingException(available_factors)
+            raise FactorsRemainingException(result.factors)
+        if not isinstance(result, Satisfied):
+            raise UnsatisfiablePolicyException()
 
         await self.delete(authentication_session)
         logger.info(
@@ -552,10 +589,13 @@ class AuthenticationSessionService(abc.ABC):
             extra={
                 "session_id": authentication_session.id,
                 "identity_id": authentication_session.identity_id,
-                "amr": [str(m) for m in authentication_session.amr],
+                "verified_factors": authentication_session.verified_factors,
             },
         )
-        return authentication_session.identity_id, authentication_session.amr
+        return (
+            authentication_session.identity_id,
+            authentication_session.verified_factors,
+        )
 
     @abc.abstractmethod
     async def insert(self, authentication_session: AuthenticationSession) -> typing.Any:

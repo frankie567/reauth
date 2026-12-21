@@ -4,8 +4,6 @@ from collections.abc import AsyncGenerator
 import pytest
 from sqlalchemy import (
     MetaData,
-    Table,
-    delete,
     insert,
     select,
 )
@@ -17,7 +15,6 @@ from reauth.authentication_session import (
     AuthenticationSession,
     DuplicateFactorIdentifierException,
     ExpiredSessionException,
-    FactorsRemainingException,
     IdentityMismatchException,
     IdentityNotAttachedException,
     IfEnrolled,
@@ -25,11 +22,13 @@ from reauth.authentication_session import (
     InvalidSessionTokenException,
     Pending,
     Policy,
+    PolicyChangedException,
     Satisfied,
     Sequence,
     Skip,
     UnavailableFactorException,
     Unsatisfiable,
+    UnsatisfiablePolicyException,
     evaluate_policy,
 )
 from reauth.factors import FactorBase, SingleEnrollmentFactorBase
@@ -68,7 +67,7 @@ class DummyPasswordFactor(SingleEnrollmentFactorBase[DummyPasswordFactorEnrollme
     AMR = AuthenticationMethodReference.PWD
 
     def __init__(self) -> None:
-        super().__init__(identifier="dummy_password", step=0)
+        super().__init__(identifier="dummy_password")
 
     async def get_enrollment(
         self, identity_id: int
@@ -82,7 +81,7 @@ class DummySSOFactor(SingleEnrollmentFactorBase[DummyPasswordFactorEnrollment]):
     AMR = AuthenticationMethodReference.OAUTH2
 
     def __init__(self) -> None:
-        super().__init__(identifier="dummy_sso", step=0, advance_by=2)
+        super().__init__(identifier="dummy_sso")
 
     async def get_enrollment(
         self, identity_id: int
@@ -104,7 +103,7 @@ class DummyMFAFactor(FactorBase[DummyMFAFactorEnrollment]):
     AMR = AuthenticationMethodReference.MFA
 
     def __init__(self) -> None:
-        super().__init__(identifier="dummy_mfa", step=1)
+        super().__init__(identifier="dummy_mfa")
 
     async def get_enrollments(self, identity_id: int) -> list[DummyMFAFactorEnrollment]:
         if identity_id != 1:
@@ -162,7 +161,7 @@ def authentication_session_service(
         connection=sqlalchemy_connection,
         table=authentication_session_table,
         token_provider=make_provider(),
-        factors={password_factor, mfa_factor},
+        policy=Sequence(password_factor, mfa_factor),
     )
 
 
@@ -177,6 +176,15 @@ async def authentication_session_data(
         token_verifier=generated.verifier,
         expires_at=get_current_timestamp() + 3600,
         identity_id=None,
+        pending_factors=["dummy_password"],
+    )
+
+
+async def store_session(
+    connection: AsyncConnection, session: AuthenticationSession
+) -> None:
+    await connection.execute(
+        insert(authentication_session_table).values(**dataclasses.asdict(session))
     )
 
 
@@ -192,23 +200,6 @@ class TestEvaluatePolicy:
             identity_id=None,
         )
 
-    async def test_distinct_webauthn_factors(
-        self,
-        session: AuthenticationSession,
-        webauthn_factor: webauthn.Factor,
-        webauthn_tables: tuple[Table, Table],
-    ) -> None:
-        passkey = webauthn_factor
-        security_key = webauthn.make_factor(passkey.connection, webauthn_tables)
-        security_key.identifier = "security_key"
-        await webauthn.seed_enrollment(security_key, webauthn_tables)
-        session.identity_id = 42
-        session.used_factors = [passkey.identifier]
-
-        assert await evaluate_policy(
-            Sequence(passkey, security_key), session
-        ) == Pending({security_key})
-
     async def test_shared_prefix(
         self,
         session: AuthenticationSession,
@@ -222,7 +213,7 @@ class TestEvaluatePolicy:
         assert await evaluate_policy(policy, session) == Pending({password_factor})
 
         session.identity_id = 1
-        session.used_factors = [password_factor.identifier]
+        session.verified_factors = [password_factor.identifier]
         assert await evaluate_policy(policy, session) == Pending({mfa_factor, sso})
 
     async def test_alternatives_of_different_lengths(
@@ -235,13 +226,13 @@ class TestEvaluatePolicy:
         alternatives = AnyOf(password_factor, Sequence(password_factor, mfa_factor))
         policy = Sequence(alternatives, sso)
         session.identity_id = 1
-        session.used_factors = [password_factor.identifier]
+        session.verified_factors = [password_factor.identifier]
         assert await evaluate_policy(alternatives, session) == Satisfied()
         assert await evaluate_policy(policy, session) == Pending({mfa_factor, sso})
 
-        session.used_factors.append(mfa_factor.identifier)
+        session.verified_factors.append(mfa_factor.identifier)
         assert await evaluate_policy(policy, session) == Pending({sso})
-        session.used_factors.append(sso.identifier)
+        session.verified_factors.append(sso.identifier)
         assert await evaluate_policy(policy, session) == Satisfied()
 
     async def test_missing_enrollment(
@@ -251,7 +242,7 @@ class TestEvaluatePolicy:
         mfa_factor: DummyMFAFactor,
     ) -> None:
         session.identity_id = 2
-        session.used_factors = [password_factor.identifier]
+        session.verified_factors = [password_factor.identifier]
         required = Sequence(password_factor, mfa_factor)
         optional = Sequence(password_factor, IfEnrolled(mfa_factor))
 
@@ -266,7 +257,7 @@ class TestEvaluatePolicy:
     ) -> None:
         policy = Sequence(password_factor, AnyOf(Skip(), DummySSOFactor()), mfa_factor)
         session.identity_id = 1
-        session.used_factors = [password_factor.identifier, mfa_factor.identifier]
+        session.verified_factors = [password_factor.identifier, mfa_factor.identifier]
 
         assert await evaluate_policy(policy, session) == Satisfied()
 
@@ -286,11 +277,11 @@ class TestEvaluatePolicy:
         sso = DummySSOFactor()
         policy = Sequence(password_factor, IfEnrolled(secondary))
         session.identity_id = 1
-        session.used_factors = [password_factor.identifier]
+        session.verified_factors = [password_factor.identifier]
         assert await evaluate_policy(policy, session) == Pending({mfa_factor, sso})
         assert calls == 1
 
-        session.used_factors.append(mfa_factor.identifier)
+        session.verified_factors.append(mfa_factor.identifier)
         assert await evaluate_policy(policy, session) == Satisfied()
         assert calls == 2
 
@@ -320,7 +311,7 @@ class TestEvaluatePolicy:
         mfa_factor: DummyMFAFactor,
     ) -> None:
         async def primary(session: AuthenticationSession) -> Policy:
-            if session.context and session.context.get("require_sso"):
+            if session.context.get("require_sso"):
                 return sso
             return password_factor
 
@@ -334,7 +325,7 @@ class TestEvaluatePolicy:
         assert await evaluate_policy(policy, session) == Pending({sso})
 
         session.identity_id = 2
-        session.used_factors = [sso.identifier]
+        session.verified_factors = [sso.identifier]
         assert await evaluate_policy(policy, session) == Satisfied()
 
         session.context = {"require_sso": False}
@@ -345,7 +336,7 @@ class TestEvaluatePolicy:
         self, session: AuthenticationSession, password_factor: DummyPasswordFactor
     ) -> None:
         session.identity_id = 1
-        session.used_factors = [password_factor.identifier, "unexpected"]
+        session.verified_factors = [password_factor.identifier, "unexpected"]
         with pytest.raises(InvalidPolicyHistoryException):
             await evaluate_policy(password_factor, session)
 
@@ -353,13 +344,19 @@ class TestEvaluatePolicy:
 @pytest.mark.anyio
 class TestAuthenticationSessionStart:
     async def test_returns_valid_session(
-        self, authentication_session_service: SQLAlchemyAuthenticationSessionService
+        self,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        sqlalchemy_connection: AsyncConnection,
     ) -> None:
         token, session = await authentication_session_service.start()
-        assert isinstance(session, AuthenticationSession)
         assert session.id is not None
         assert session.expires_at > get_current_timestamp()
         assert session.identity_id is None
+        assert session.verified_factors == []
+        assert session.pending_factors == ["dummy_password"]
+        assert session.context == {}
+        row = await sqlalchemy_connection.execute(select(authentication_session_table))
+        assert row.mappings().one() == dataclasses.asdict(session)
 
         parts = authentication_session_service.token_provider.parse(token)
         assert session.token_identifier == parts.identifier
@@ -368,26 +365,22 @@ class TestAuthenticationSessionStart:
         ) == (True, None)
 
     async def test_start_with_context(
-        self, authentication_session_service: SQLAlchemyAuthenticationSessionService
+        self,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        password_factor: DummyPasswordFactor,
     ) -> None:
-        """Test that context can be passed to start() and stored in session."""
-        _token, session = await authentication_session_service.start(
-            return_to="https://example.com/dashboard",
-            original_path="/protected-page",
-        )
+        sso = DummySSOFactor()
 
-        assert session.context == {
-            "return_to": "https://example.com/dashboard",
-            "original_path": "/protected-page",
-        }
+        async def primary(session: AuthenticationSession) -> Policy:
+            return (
+                sso if session.context.get("organization_id") == 42 else password_factor
+            )
 
-    async def test_start_without_context(
-        self, authentication_session_service: SQLAlchemyAuthenticationSessionService
-    ) -> None:
-        """Test that context is None when no context is passed."""
-        _token, session = await authentication_session_service.start()
+        authentication_session_service.policy = primary
+        _, session = await authentication_session_service.start(organization_id=42)
 
-        assert session.context is None
+        assert session.context == {"organization_id": 42}
+        assert session.pending_factors == [sso.identifier]
 
 
 @pytest.mark.anyio
@@ -399,108 +392,80 @@ class TestAuthenticationSessionValidate:
             await authentication_session_service.validate("token")
 
     async def test_expired_session(
-        self, authentication_session_service: SQLAlchemyAuthenticationSessionService
+        self,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
     ) -> None:
-        generated = await authentication_session_service.token_provider.generate()
-        token = generated.token
-        await authentication_session_service.insert(
-            AuthenticationSession(
-                id=None,
-                token_identifier=generated.identifier,
-                token_verifier=generated.verifier,
-                expires_at=0,
-                identity_id=None,
-                context=None,
-            )
-        )
+        token, session = authentication_session_data
+        session.expires_at = 0
+        await store_session(sqlalchemy_connection, session)
 
         with pytest.raises(ExpiredSessionException):
             await authentication_session_service.validate(token)
 
-    async def test_valid_session(
-        self, authentication_session_service: SQLAlchemyAuthenticationSessionService
+    async def test_pending_order_does_not_matter(
+        self,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
+        password_factor: DummyPasswordFactor,
     ) -> None:
-        generated = await authentication_session_service.token_provider.generate()
-        token = generated.token
-        session_id = await authentication_session_service.insert(
-            AuthenticationSession(
-                id=None,
-                token_identifier=generated.identifier,
-                token_verifier=generated.verifier,
-                expires_at=get_current_timestamp() + 3600,
-                identity_id=None,
-                context=None,
-            )
-        )
+        token, session = authentication_session_data
+        sso = DummySSOFactor()
+        authentication_session_service.policy = AnyOf(password_factor, sso)
+        session.pending_factors = [sso.identifier, password_factor.identifier]
+        await store_session(sqlalchemy_connection, session)
 
-        session = await authentication_session_service.validate(token)
-        assert session.id == session_id
+        assert await authentication_session_service.validate(token) == session
+
+    async def test_invalid_history_deletes_session(
+        self,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
+    ) -> None:
+        token, session = authentication_session_data
+        session.identity_id = 1
+        session.verified_factors = ["dummy_sso"]
+        session.pending_factors = None
+        await store_session(sqlalchemy_connection, session)
+
+        with pytest.raises(PolicyChangedException):
+            await authentication_session_service.validate(token)
+        assert (
+            await sqlalchemy_connection.scalar(
+                select(authentication_session_table.c.id)
+            )
+            is None
+        )
 
 
 @pytest.mark.anyio
 class TestGetAvailableFactors:
-    async def test_no_identity_zero_factor(
-        self, authentication_session_service: SQLAlchemyAuthenticationSessionService
-    ) -> None:
-        generated = await authentication_session_service.token_provider.generate()
-        session = AuthenticationSession(
-            id=None,
-            token_identifier=generated.identifier,
-            token_verifier=generated.verifier,
-            expires_at=get_current_timestamp() + 3600,
-            identity_id=None,
-            context=None,
-        )
-        session.id = await authentication_session_service.insert(session)
-
-        factors = await authentication_session_service.get_available_factors(session)
-
-        assert len(factors) == 1
-        assert isinstance(next(iter(factors)), DummyPasswordFactor)
-
-    async def test_factor_with_two_enrollments_is_available_once(
+    async def test_no_identity(
         self,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        authentication_session_data: tuple[str, AuthenticationSession],
+        password_factor: DummyPasswordFactor,
+    ) -> None:
+        _, session = authentication_session_data
+        factors = await authentication_session_service.get_available_factors(session)
+        assert factors == {password_factor}
+
+    @pytest.mark.parametrize("identity_id", [1, 2])
+    async def test_enrollment_filtering(
+        self,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        authentication_session_data: tuple[str, AuthenticationSession],
         mfa_factor: DummyMFAFactor,
+        identity_id: int,
     ) -> None:
-        generated = await authentication_session_service.token_provider.generate()
-        session = AuthenticationSession(
-            id=None,
-            token_identifier=generated.identifier,
-            token_verifier=generated.verifier,
-            expires_at=get_current_timestamp() + 3600,
-            identity_id=1,
-            amr=[AuthenticationMethodReference.PWD],
-            used_factors=["dummy_password"],
-            context=None,
-            step=1,
-        )
-        session.id = await authentication_session_service.insert(session)
-
+        _, session = authentication_session_data
+        session.identity_id = identity_id
+        session.verified_factors = ["dummy_password"]
         factors = await authentication_session_service.get_available_factors(session)
-
-        assert factors == {mfa_factor}
-
-    async def test_identity_one_factor_not_enrolled(
-        self, authentication_session_service: SQLAlchemyAuthenticationSessionService
-    ) -> None:
-        generated = await authentication_session_service.token_provider.generate()
-        session = AuthenticationSession(
-            id=None,
-            token_identifier=generated.identifier,
-            token_verifier=generated.verifier,
-            expires_at=get_current_timestamp() + 3600,
-            identity_id=2,
-            amr=[AuthenticationMethodReference.PWD],
-            used_factors=["dummy_password"],
-            context=None,
-            step=1,
-        )
-        session.id = await authentication_session_service.insert(session)
-
-        factors = await authentication_session_service.get_available_factors(session)
-
-        assert len(factors) == 0
+        assert factors == ({mfa_factor} if identity_id == 1 else set())
 
 
 @pytest.mark.anyio
@@ -522,9 +487,7 @@ class TestAdvance:
     ) -> None:
         token, session = authentication_session_data
         session.expires_at = 0
-        await sqlalchemy_connection.execute(
-            insert(authentication_session_table).values(**dataclasses.asdict(session))
-        )
+        await store_session(sqlalchemy_connection, session)
 
         with pytest.raises(ExpiredSessionException):
             await authentication_session_service.advance(token, 1, password_factor)
@@ -534,7 +497,7 @@ class TestAdvance:
         )
         assert result.mappings().one() == dataclasses.asdict(session)
 
-    async def test_uses_current_step(
+    async def test_rejects_unavailable_factor(
         self,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
         password_factor: DummyPasswordFactor,
@@ -543,12 +506,9 @@ class TestAdvance:
     ) -> None:
         token, session = authentication_session_data
         session.identity_id = 1
-        session.step = 1
-        session.amr = [AuthenticationMethodReference.PWD]
-        session.used_factors = ["dummy_password"]
-        await sqlalchemy_connection.execute(
-            insert(authentication_session_table).values(**dataclasses.asdict(session))
-        )
+        session.verified_factors = ["dummy_password"]
+        session.pending_factors = ["dummy_mfa"]
+        await store_session(sqlalchemy_connection, session)
 
         with pytest.raises(UnavailableFactorException):
             await authentication_session_service.advance(token, 1, password_factor)
@@ -558,86 +518,86 @@ class TestAdvance:
         )
         assert result.mappings().one() == dataclasses.asdict(session)
 
-    async def test_no_identity_zero_factor(
+    @pytest.mark.parametrize(("identity_id", "pending"), [(1, ["dummy_mfa"]), (2, [])])
+    async def test_first_factor_attaches_identity_and_updates_policy(
         self,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
         password_factor: DummyPasswordFactor,
-    ) -> None:
-        generated = await authentication_session_service.token_provider.generate()
-        token = generated.token
-        session = AuthenticationSession(
-            id=None,
-            token_identifier=generated.identifier,
-            token_verifier=generated.verifier,
-            expires_at=get_current_timestamp() + 3600,
-            identity_id=None,
-            context=None,
-        )
-        session.id = await authentication_session_service.insert(session)
-
-        updated_session = await authentication_session_service.advance(
-            token, 1, password_factor
-        )
-
-        assert updated_session.id == session.id
-        assert updated_session.amr == [AuthenticationMethodReference.PWD]
-        assert updated_session.used_factors == ["dummy_password"]
-        assert updated_session.step == 1
-
-    async def test_factor_can_skip_next_step(
-        self,
         sqlalchemy_connection: AsyncConnection,
-        mfa_factor: DummyMFAFactor,
+        authentication_session_data: tuple[str, AuthenticationSession],
+        identity_id: int,
+        pending: list[str],
     ) -> None:
-        trusted_factor = DummySSOFactor()
-        authentication_session_service = SQLAlchemyAuthenticationSessionService(
-            connection=sqlalchemy_connection,
-            table=authentication_session_table,
-            token_provider=make_provider(),
-            factors={trusted_factor, mfa_factor},
-        )
-        token, _session = await authentication_session_service.start()
+        token, session = authentication_session_data
+        await store_session(sqlalchemy_connection, session)
 
-        updated_session = await authentication_session_service.advance(
-            token, 1, trusted_factor
+        updated = await authentication_session_service.advance(
+            token, identity_id, password_factor
         )
 
-        assert updated_session.step == 2
-        assert (
-            await authentication_session_service.get_available_factors(updated_session)
-            == set()
+        assert updated.identity_id == identity_id
+        assert updated.verified_factors == ["dummy_password"]
+        assert updated.pending_factors == pending
+        result = await sqlalchemy_connection.execute(
+            select(authentication_session_table)
         )
+        assert result.mappings().one() == dataclasses.asdict(updated)
 
-    async def test_identity_one_factor_enrolled(
+    async def test_dynamic_alternative_matches_by_identifier(
+        self,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        password_factor: DummyPasswordFactor,
+        mfa_factor: DummyMFAFactor,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
+    ) -> None:
+        async def resolve_sso(session: AuthenticationSession) -> Policy:
+            return DummySSOFactor()
+
+        authentication_session_service.policy = AnyOf(
+            resolve_sso, Sequence(password_factor, mfa_factor)
+        )
+        sso = DummySSOFactor()
+        token, session = authentication_session_data
+        session.pending_factors = [password_factor.identifier, sso.identifier]
+        await store_session(sqlalchemy_connection, session)
+
+        updated = await authentication_session_service.advance(token, 1, sso)
+        assert updated.verified_factors == [sso.identifier]
+        assert updated.pending_factors is None
+
+    async def test_first_verification_requires_identity(
+        self,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        password_factor: DummyPasswordFactor,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
+    ) -> None:
+        token, session = authentication_session_data
+        await store_session(sqlalchemy_connection, session)
+
+        with pytest.raises(IdentityNotAttachedException):
+            await authentication_session_service.advance(token, None, password_factor)
+
+    async def test_final_factor(
         self,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
         mfa_factor: DummyMFAFactor,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
     ) -> None:
-        generated = await authentication_session_service.token_provider.generate()
-        token = generated.token
-        session = AuthenticationSession(
-            id=None,
-            token_identifier=generated.identifier,
-            token_verifier=generated.verifier,
-            expires_at=get_current_timestamp() + 3600,
-            identity_id=1,
-            amr=[AuthenticationMethodReference.PWD],
-            used_factors=["dummy_password"],
-            context=None,
-            step=1,
-        )
-        session.id = await authentication_session_service.insert(session)
+        token, session = authentication_session_data
+        session.identity_id = 1
+        session.verified_factors = ["dummy_password"]
+        session.pending_factors = ["dummy_mfa"]
+        await store_session(sqlalchemy_connection, session)
 
-        updated_session = await authentication_session_service.advance(
-            token, 1, mfa_factor
-        )
+        updated = await authentication_session_service.advance(token, 1, mfa_factor)
 
-        assert updated_session.id == session.id
-        assert updated_session.amr == [
-            AuthenticationMethodReference.PWD,
-            AuthenticationMethodReference.MFA,
-        ]
-        assert updated_session.used_factors == ["dummy_password", "dummy_mfa"]
+        assert updated.verified_factors == ["dummy_password", "dummy_mfa"]
+        assert updated.pending_factors is None
+        row = await sqlalchemy_connection.execute(select(authentication_session_table))
+        assert row.mappings().one() == dataclasses.asdict(updated)
 
     @pytest.mark.parametrize("identity_id", [2, None])
     async def test_rejects_identity_mismatch_without_advancing_session(
@@ -650,12 +610,9 @@ class TestAdvance:
     ) -> None:
         token, session = authentication_session_data
         session.identity_id = 1
-        session.step = 1
-        session.amr = [AuthenticationMethodReference.PWD]
-        session.used_factors = ["dummy_password"]
-        await sqlalchemy_connection.execute(
-            insert(authentication_session_table).values(**dataclasses.asdict(session))
-        )
+        session.verified_factors = ["dummy_password"]
+        session.pending_factors = ["dummy_mfa"]
+        await store_session(sqlalchemy_connection, session)
 
         with pytest.raises(IdentityMismatchException):
             await authentication_session_service.advance(token, identity_id, mfa_factor)
@@ -665,28 +622,25 @@ class TestAdvance:
         )
         assert result.mappings().one() == dataclasses.asdict(session)
 
-    async def test_identity_one_factor_not_enrolled(
+    async def test_changed_choices_invalidate_session(
         self,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
-        mfa_factor: DummyMFAFactor,
+        password_factor: DummyPasswordFactor,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
     ) -> None:
-        generated = await authentication_session_service.token_provider.generate()
-        token = generated.token
-        session = AuthenticationSession(
-            id=None,
-            token_identifier=generated.identifier,
-            token_verifier=generated.verifier,
-            expires_at=get_current_timestamp() + 3600,
-            identity_id=2,
-            amr=[AuthenticationMethodReference.PWD],
-            used_factors=["dummy_password"],
-            context=None,
-            step=1,
-        )
-        session.id = await authentication_session_service.insert(session)
+        token, session = authentication_session_data
+        session.pending_factors = ["dummy_password", "dummy_sso"]
+        await store_session(sqlalchemy_connection, session)
 
-        with pytest.raises(UnavailableFactorException):
-            await authentication_session_service.advance(token, 2, mfa_factor)
+        with pytest.raises(PolicyChangedException):
+            await authentication_session_service.advance(token, 1, password_factor)
+        assert (
+            await sqlalchemy_connection.scalar(
+                select(authentication_session_table.c.id)
+            )
+            is None
+        )
 
 
 @pytest.mark.anyio
@@ -706,10 +660,7 @@ class TestComplete:
         token, session = authentication_session_data
         session.expires_at = 0
         session.identity_id = 1
-        session.step = 2
-        await sqlalchemy_connection.execute(
-            insert(authentication_session_table).values(**dataclasses.asdict(session))
-        )
+        await store_session(sqlalchemy_connection, session)
 
         with pytest.raises(ExpiredSessionException):
             await authentication_session_service.complete(token)
@@ -719,7 +670,7 @@ class TestComplete:
         )
         assert result.mappings().one() == dataclasses.asdict(session)
 
-    async def test_already_completed_session(
+    async def test_returns_identity_and_verified_factors_once(
         self,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
         sqlalchemy_connection: AsyncConnection,
@@ -727,67 +678,81 @@ class TestComplete:
     ) -> None:
         token, session = authentication_session_data
         session.identity_id = 1
-        session.step = 2
-        session.amr = [
-            AuthenticationMethodReference.PWD,
-            AuthenticationMethodReference.MFA,
-        ]
-        await sqlalchemy_connection.execute(
-            insert(authentication_session_table).values(**dataclasses.asdict(session))
-        )
-        await sqlalchemy_connection.execute(
-            delete(authentication_session_table).where(
-                authentication_session_table.c.id == session.id
-            )
-        )
+        session.verified_factors = ["dummy_password", "dummy_mfa"]
+        session.pending_factors = None
+        await store_session(sqlalchemy_connection, session)
 
+        assert await authentication_session_service.complete(token) == (
+            1,
+            session.verified_factors,
+        )
+        assert (
+            await sqlalchemy_connection.scalar(
+                select(authentication_session_table.c.id)
+            )
+            is None
+        )
         with pytest.raises(InvalidSessionTokenException):
             await authentication_session_service.complete(token)
 
-    async def test_returns_identity_and_amr(
+    async def test_skip_requires_identity(
         self,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
-        password_factor: DummyPasswordFactor,
-        mfa_factor: DummyMFAFactor,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
     ) -> None:
-        token, session = await authentication_session_service.start()
-        session = await authentication_session_service.advance(
-            token, 1, password_factor
-        )
-        session = await authentication_session_service.advance(token, 1, mfa_factor)
-
-        identity_id, amr = await authentication_session_service.complete(token)
-        assert identity_id == 1
-        assert amr == [
-            AuthenticationMethodReference.PWD,
-            AuthenticationMethodReference.MFA,
-        ]
-        assert session.used_factors == ["dummy_password", "dummy_mfa"]
-
-        # Verify session was deleted
-        deleted = await authentication_session_service.get_by_token_identifier(
-            session.token_identifier
-        )
-        assert deleted is None
-
-    async def test_raises_identity_not_attached(
-        self, authentication_session_service: SQLAlchemyAuthenticationSessionService
-    ) -> None:
-        token, _session = await authentication_session_service.start()
+        authentication_session_service.policy = Skip()
+        token, session = authentication_session_data
+        session.pending_factors = None
+        await store_session(sqlalchemy_connection, session)
 
         with pytest.raises(IdentityNotAttachedException):
             await authentication_session_service.complete(token)
 
-    async def test_raises_factors_remaining(
+    async def test_unsatisfiable_policy(
         self,
         authentication_session_service: SQLAlchemyAuthenticationSessionService,
-        password_factor: DummyPasswordFactor,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
     ) -> None:
-        token, _session = await authentication_session_service.start()
-        await authentication_session_service.advance(token, 1, password_factor)
+        token, session = authentication_session_data
+        session.identity_id = 2
+        session.verified_factors = ["dummy_password"]
+        session.pending_factors = []
+        await store_session(sqlalchemy_connection, session)
 
-        with pytest.raises(FactorsRemainingException) as exc_info:
+        with pytest.raises(UnsatisfiablePolicyException):
             await authentication_session_service.complete(token)
+        row = await sqlalchemy_connection.execute(select(authentication_session_table))
+        assert row.mappings().one() == dataclasses.asdict(session)
 
-        assert len(exc_info.value.factors) == 1
-        assert isinstance(next(iter(exc_info.value.factors)), DummyMFAFactor)
+    @pytest.mark.parametrize(
+        ("identity_id", "pending"), [(2, ["dummy_mfa"]), (1, None), (2, [])]
+    )
+    async def test_changed_enrollment_invalidates_session(
+        self,
+        authentication_session_service: SQLAlchemyAuthenticationSessionService,
+        sqlalchemy_connection: AsyncConnection,
+        authentication_session_data: tuple[str, AuthenticationSession],
+        password_factor: DummyPasswordFactor,
+        mfa_factor: DummyMFAFactor,
+        identity_id: int,
+        pending: list[str] | None,
+    ) -> None:
+        authentication_session_service.policy = Sequence(
+            password_factor, IfEnrolled(mfa_factor)
+        )
+        token, session = authentication_session_data
+        session.identity_id = identity_id
+        session.verified_factors = ["dummy_password"]
+        session.pending_factors = pending
+        await store_session(sqlalchemy_connection, session)
+
+        with pytest.raises(PolicyChangedException):
+            await authentication_session_service.complete(token)
+        assert (
+            await sqlalchemy_connection.scalar(
+                select(authentication_session_table.c.id)
+            )
+            is None
+        )

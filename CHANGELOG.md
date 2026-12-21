@@ -16,6 +16,11 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 - Define authentication policies with `Sequence`, `AnyOf`, `IfEnrolled`, `Skip`, factors and async policy resolvers in `reauth.authentication_session`.
 - Use `evaluate_policy()` to check whether a session satisfies a policy, needs another factor or cannot continue.
 
+### Changed
+
+- Pass `policy=` instead of `factors=` to authentication session services. `complete()` now returns the identity ID and ordered factor identifiers. Catch `PolicyChangedException` inside the transaction and commit the session deletion before restarting sign-in.
+- Expire in-progress authentication sessions before migrating storage. Rename `used_factors` to `verified_factors`, drop `step` and `amr`, add nullable JSON `pending_factors`, and make `context` non-null with `{}` for empty context.
+
 ## [0.7.0] - 2026-12-18
 
 ### Added
