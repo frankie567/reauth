@@ -32,37 +32,45 @@ flowchart TD
     Identity --> Google["Google account enrollment"]
 ```
 
-Your application decides which factors are alternatives and which must be combined.
-For example, requiring a password **and** a code from an authenticator app adds a
-second kind of proof if the password is stolen. This is multi-factor authentication
-(MFA). Simply offering several sign-in methods does not make a sign-in MFA.
+An **authentication policy** defines which factors your application accepts,
+which it requires together, and in what order. For example, Alice might be able
+to sign in with Google or with a password followed by a code from her
+authenticator app.
+
+The password and code provide two different kinds of proof. This is
+multi-factor authentication (MFA). Simply offering several sign-in methods
+does not make a sign-in MFA.
 
 ## Authentication session: signing in
 
 An **authentication session** is a short-lived record of a sign-in in progress.
-It tracks which identity is signing in, the methods already completed, and the
-current step. It can begin before the identity is known.
+It can begin before the identity is known. It records which factors the
+application has verified, in order, and which factors the policy allows next.
 
-This is useful when sign-in takes several requests: Alice enters her password,
-then submits a code on another screen. The session connects those steps.
-**Passing one step does not mean the whole sign-in is complete.**
+In Alice's case, a successful Google sign-in satisfies the policy. If she
+chooses her password, the session records that the application verified it.
+**The authenticator code is still pending.** Alice can enter it on the next
+screen without repeating her password.
 
 ```mermaid
 flowchart LR
-    Start["Start authentication session"] --> Password["Verify password"]
+    Start["Start authentication session"] --> Google["Verify Google sign-in"]
+    Start --> Password["Verify password"]
     Password --> Code["Verify authenticator code"]
     Code --> Complete["Complete authentication session"]
+    Google --> Complete
     Complete --> App["Application issues identity session"]
 ```
 
-This example uses two factors. Your application chooses the required flow and
-verifies each factor before recording progress. Once the flow is complete,
-Reauth returns the identity and the authentication methods used, and removes
-the authentication session.
+Your application verifies each factor before recording it in the session.
+Once the identity is known and the policy is satisfied, your application can
+complete the session. Reauth removes it and returns the identity ID and the
+factor identifiers in verification order.
 
 ## Identity session: staying signed in
 
-An **identity session** represents an identity that has already authenticated.
+An **identity session** records the authenticated identity and the factors
+verified during sign-in.
 It lets Alice continue using the application without repeating the sign-in flow
 on every request.
 

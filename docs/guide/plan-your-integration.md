@@ -16,14 +16,14 @@ flowchart TD
     App --> Delivery["Your email delivery and other services"]
 ```
 
-| Area | Reauth provides | Your application supplies |
-| --- | --- | --- |
-| Identities | References to identities by ID | Identity records, registration, and account lifecycle |
-| Factors | Credential checks and enrollment operations | Which methods to offer, enrollment screens, and recovery policy |
-| Sign-in flow | Authentication sessions that track progress | Routes, required steps, and calls to verify each factor |
-| Signed-in requests | Identity sessions and token validation | Token transport, request handling, and permission checks |
-| Storage | Persistence contracts and SQLAlchemy adapters | Database tables, migrations, connections, and transactions |
-| External services | Email code and OAuth / OpenID Connect building blocks | Email delivery, provider configuration, and credentials |
+| Area               | Reauth provides                                                   | Your application supplies                                       |
+| ------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------- |
+| Identities         | References to identities by ID                                    | Identity records, registration, and account lifecycle           |
+| Factors            | Credential checks and enrollment operations                       | Which methods to offer, enrollment screens, and recovery policy |
+| Sign-in flow       | Policy evaluation and authentication sessions that track progress | Sign-in policy, routes, and calls to verify each factor         |
+| Signed-in requests | Identity sessions and token validation                            | Token transport, request handling, and permission checks        |
+| Storage            | Persistence contracts and SQLAlchemy adapters                     | Database tables, migrations, connections, and transactions      |
+| External services  | Email code and OAuth / OpenID Connect building blocks             | Email delivery, provider configuration, and credentials         |
 
 Reauth does not install a ready-made login page or routes. Your application calls
 its services from the framework and interface you already use.
@@ -42,17 +42,19 @@ rules.
 
 ## Define the sign-in flow
 
-Choose the methods you want to offer first. Distinguish **alternatives** from
-**required steps**: a password or Google login offers a choice; a password followed
-by an authenticator code requires both.
+Define which factors your **authentication policy** accepts. A password or
+Google login offers a choice. A password followed by an authenticator code
+requires both. Decide whether the code is mandatory for everyone or only for
+identities enrolled in that factor.
 
 For each method, consider how an identity enrolls and what happens if access is
 lost. For example, an authenticator app needs an enrollment flow and a recovery
 path, such as backup codes.
 
-Your application verifies each factor before recording progress in the
-authentication session. Once the required flow is complete, it issues an identity
-session.
+Start an authentication session when sign-in begins. Your application verifies
+each factor before recording it in the session. Once the policy is satisfied,
+complete the authentication session and use the returned identity ID and
+verified factor identifiers to issue an identity session.
 
 **Write down:** accepted sign-in paths, enrollment requirements, and recovery paths.
 
@@ -121,7 +123,7 @@ Whether you implement the integration yourself or work with an AI agent, keep
 these decisions alongside the application code. A short brief is enough:
 
 - **Identity:** model, ID, and registration rules.
-- **Authentication:** accepted factors, required steps, and recovery paths.
+- **Authentication:** sign-in policy, enrollment requirements, and recovery paths.
 - **Storage:** adapters, tables, and transaction boundaries.
 - **Clients:** token transport, session lifetime, renewal, and sign-out.
 - **Operations:** secrets, external services, error handling, and logging.

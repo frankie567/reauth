@@ -5,6 +5,9 @@ import typing
 
 import sqlalchemy
 from fastapi import Depends, FastAPI, Request
+from reauth.integrations.sqlalchemy.authentication_session import (
+    create_authentication_session_table,
+)
 from reauth.integrations.sqlalchemy.identity_session import (
     create_identity_session_table,
 )
@@ -23,7 +26,8 @@ users = sqlalchemy.Table(
     sqlalchemy.Column("reset_token_verifier", sqlalchemy.Text),
     sqlalchemy.Column("reset_token_expires_at", sqlalchemy.BigInteger),
 )
-sessions = create_identity_session_table(metadata)
+authentication_sessions = create_authentication_session_table(metadata)
+identity_sessions = create_identity_session_table(metadata)
 
 
 @dataclasses.dataclass

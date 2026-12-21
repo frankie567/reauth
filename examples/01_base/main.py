@@ -18,9 +18,10 @@ from reauth.logging import configure_logger
 
 from auth import (
     ACCESS_COOKIE,
+    AuthenticationSessions,
     CurrentUser,
+    IdentitySessions,
     PasswordFactor,
-    Sessions,
     require_same_origin,
     set_session_cookie,
 )
@@ -114,24 +115,33 @@ async def sign_in(
     request: Request,
     connection: Connection,
     password_factor: PasswordFactor,
-    sessions: Sessions,
+    authentication_sessions: AuthenticationSessions,
+    identity_sessions: IdentitySessions,
     form: typing.Annotated[SignInForm, Form()],
 ):
+    authentication_token, _ = await authentication_sessions.start()
     user_id = await connection.scalar(
         sqlalchemy.select(users.c.id).where(users.c.email == form.email)
     )
     try:
         enrollment = await password_factor.verify(user_id, form.password)
     except InvalidPasswordException, NotEnrolledPasswordException:
+        await connection.rollback()
         return templates.TemplateResponse(
             request,
             "sign_in.html",
             {"error": "Invalid email or password."},
             status_code=401,
         )
-    token, _, session = await sessions.issue(
-        enrollment.identity_id,
-        amr=[password_factor.AMR],
+    await authentication_sessions.advance(
+        authentication_token, enrollment.identity_id, password_factor
+    )
+    identity_id, verified_factors = await authentication_sessions.complete(
+        authentication_token
+    )
+    token, _, session = await identity_sessions.issue(
+        identity_id,
+        verified_factors=verified_factors,
         lifetime=datetime.timedelta(days=30) if form.remember_me else None,
     )
     response = RedirectResponse("/", status_code=303)
@@ -153,9 +163,9 @@ async def hello(user: CurrentUser):
 
 # --8<-- [start:sign-out]
 @app.post("/sign-out", dependencies=[Depends(require_same_origin)])
-async def sign_out(request: Request, sessions: Sessions):
+async def sign_out(request: Request, identity_sessions: IdentitySessions):
     if token := request.cookies.get(ACCESS_COOKIE):
-        await sessions.revoke(token)
+        await identity_sessions.revoke(token)
     response = RedirectResponse("/sign-in", status_code=303)
     response.delete_cookie(ACCESS_COOKIE)
     return response
