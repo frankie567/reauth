@@ -42,14 +42,40 @@ function playground() {
 
 test('drag previews the new policy and the following click does not advance it again', () => {
   const { emit, totp, board, code } = playground();
+  const sharedPolicy = 'policy = Sequence(\n    AnyOf(passkey, password),\n    totp,\n)\n';
   emit(totp, 'pointerdown');
   emit(totp, 'pointermove', { clientY: 91 });
   assert.equal(board.shared, true);
-  assert.match(code.data, /AnyOf\(passkey, password\)/);
+  assert.equal(code.data, sharedPolicy);
   emit(totp, 'pointerup', { clientY: 91 });
   emit(totp, 'click', { detail: 1 });
   assert.equal(totp.capture, null);
   assert.equal(board.shared, true);
+  assert.equal(code.data, sharedPolicy);
+});
+
+test('dragging shared TOTP onto the passkey path and resetting restores the original policy', () => {
+  const { emit, board, passkey, password, totp, code, caption, reset } = playground();
+  const originalCaption = caption.textContent;
+  emit(totp, 'click', { detail: 1 });
+  assert.equal(board.shared, true);
+  const gap = parseFloat(password.style.top) - parseFloat(passkey.style.top);
+  assert.ok(gap * board.getBoundingClientRect().height / 100 > passkey.offsetHeight);
+
+  emit(totp, 'pointerdown', { clientX: 259, clientY: 91 });
+  emit(totp, 'pointermove', { clientY: 71 });
+  emit(totp, 'pointerup', { clientY: 71 });
+  emit(totp, 'click', { detail: 1 });
+  assert.equal(board.shared, false);
+  assert.equal(totp.style.top, passkey.style.top);
+  assert.equal(code.data, 'policy = AnyOf(\n    Sequence(passkey, totp),\n    password,\n)\n');
+  assert.equal(reset.disabled, false);
+
+  emit(reset, 'click');
+  assert.equal(code.data, 'policy = AnyOf(\n    passkey,\n    Sequence(password, totp),\n)\n');
+  assert.equal(totp.style.top, password.style.top);
+  assert.equal(caption.textContent, originalCaption);
+  assert.equal(reset.disabled, true);
 });
 
 test('click, keyboard activation and reset update the policy and focus', () => {
