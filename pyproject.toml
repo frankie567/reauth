@@ -2,7 +2,7 @@
 [project]
 name = "reauth"
 authors = [{ name = "reauth", email = "hello@fvoron.com" }]
-description = "The authentication toolkit for Python"
+description = "Composable authentication for Python"
 readme = "README.md"
 dynamic = ["version"]
 classifiers = [
