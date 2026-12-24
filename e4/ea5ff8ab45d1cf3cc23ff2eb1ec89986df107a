@@ -1,0 +1,109 @@
+examples/02_mfa/templates/account.html
+  s_736f79390f5bc3::t_97c52757cbdef3 1-33
+examples/01_base/main.py
+  s_736f79390f5bc3::t_f8a7f20c0d901a 155,157-158,161
+examples/02_mfa/templates/sign_in.html
+  s_736f79390f5bc3::t_6842c515ee0f60 1-17
+examples/02_mfa/static/logomark.svg
+  s_736f79390f5bc3::t_6842c515ee0f60 1-3
+examples/02_mfa/templates/backup_codes.html
+  s_736f79390f5bc3::t_bd095720a79a0e 1-16
+examples/02_mfa/templates/verify.html
+  s_736f79390f5bc3::t_bd095720a79a0e 1-7,9-14,16,19-27
+  s_736f79390f5bc3::t_8f9e3de5c97b1c 8,15,17-18
+docs/guide/plan-your-integration.md
+  s_736f79390f5bc3::t_465522d53b5f2c 143-146
+examples/02_mfa/static/logo.svg
+  s_736f79390f5bc3::t_6842c515ee0f60 1-12
+examples/02_mfa/templates/base.html
+  s_736f79390f5bc3::t_6842c515ee0f60 1-38
+examples/02_mfa/forms.py
+  s_736f79390f5bc3::t_6842c515ee0f60 1-15
+  s_736f79390f5bc3::t_a97c0b6e5bb70d 16-19
+docs/guide/first-sign-in.md
+  s_736f79390f5bc3::t_b6e1bcbb09ad80 217-230
+  s_736f79390f5bc3::t_465522d53b5f2c 216,231-232
+  s_736f79390f5bc3::t_f8a7f20c0d901a 8,164,194,199
+examples/02_mfa/pyproject.toml
+  s_736f79390f5bc3::t_6842c515ee0f60 1-34
+examples/02_mfa/exceptions.py
+  s_736f79390f5bc3::t_6842c515ee0f60 1-2
+CHANGELOG.md
+  s_736f79390f5bc3::t_465522d53b5f2c 14-17
+examples/02_mfa/justfile
+  s_736f79390f5bc3::t_6842c515ee0f60 1-18
+examples/02_mfa/templates/enroll.html
+  s_736f79390f5bc3::t_bd095720a79a0e 1-22
+examples/02_mfa/auth.py
+  s_736f79390f5bc3::t_6842c515ee0f60 1-6,8-14,16-19,21-23,33-35,37-38,42-44,52-61,81,83-84,86,91-95,97-102,104-122,126-128,132-168,170-172
+  s_736f79390f5bc3::t_fcc7d5ffb4d968 169
+  s_736f79390f5bc3::t_a97c0b6e5bb70d 7,15,20,36,39-41,47-51,62-80,82,85,87-90,96,103,123-125,129-131
+  s_736f79390f5bc3::t_a8007dac6bc923 24-32,45-46
+examples/02_mfa/README.md
+  s_736f79390f5bc3::t_e746ff7c27bd4a 15,17
+  s_736f79390f5bc3::t_465522d53b5f2c 18-20,23-29,33-34,47-49
+  s_736f79390f5bc3::t_f8a7f20c0d901a 16,21-22
+  s_736f79390f5bc3::t_6842c515ee0f60 1-14,30-32,35-46
+examples/02_mfa/tests/test_app.py
+  s_736f79390f5bc3::t_e3173a30f5a6be 138-142,180-181,188-191,198
+  s_736f79390f5bc3::t_a48645e0b1b3aa 108,114-115,121-122,161-169,192,217
+  s_736f79390f5bc3::t_2401bcf26320a4 66-84
+  s_736f79390f5bc3::t_738ad512624d56 174-176,193-195,207-214
+  s_736f79390f5bc3::t_7f6e8ac0215db8 1-65,85-107,109-113,116-120,123-137,143-160,170-173,177-179,185-187,196-197,203-206,215-216,218-224
+  s_736f79390f5bc3::t_5ac9a0fdd4e099 182-184,199-202
+examples/01_base/templates/account.html
+  s_736f79390f5bc3::t_f8a7f20c0d901a 1-11
+docs/guide/mfa.md
+  s_736f79390f5bc3::t_f8a7f20c0d901a 122,130,156,201
+  s_736f79390f5bc3::t_ed7b3c620f8038 29-31
+  s_736f79390f5bc3::t_a48645e0b1b3aa 205-208,210-228,231-232,237-238
+  s_736f79390f5bc3::t_b6e1bcbb09ad80 274-287
+  s_736f79390f5bc3::t_e746ff7c27bd4a 118-121
+  s_736f79390f5bc3::t_76fd1cf4e313f0 1-28,32-117,123-129,131-155,157-200,202-204,209,229-230,233-236,239-273,288
+examples/02_mfa/.gitignore
+  s_736f79390f5bc3::t_6842c515ee0f60 1-3
+examples/02_mfa/templates/sign_up.html
+  s_736f79390f5bc3::t_6842c515ee0f60 1-16
+examples/02_mfa/static/logo-dark.svg
+  s_736f79390f5bc3::t_6842c515ee0f60 1-12
+examples/02_mfa/static/style.css
+  s_736f79390f5bc3::t_97c52757cbdef3 104
+  s_736f79390f5bc3::t_e54fef1860f44f 62,112
+  s_736f79390f5bc3::t_6842c515ee0f60 1-61,63-103,105
+  s_736f79390f5bc3::t_bd095720a79a0e 106-111,113
+examples/02_mfa/main.py
+  s_736f79390f5bc3::t_a8007dac6bc923 26,28-29,31-32,85-86,93,96,148-191,195-198,234,236-239,242-243,246-248,253-255,257-262,264-287,289,291,293,295-304,306-309,311-327,329-358,361-399
+  s_736f79390f5bc3::t_f8a7f20c0d901a 292,294,305,310,328
+  s_736f79390f5bc3::t_738ad512624d56 94-95,213-216,219,249-252
+  s_736f79390f5bc3::t_fcc7d5ffb4d968 6,11,14-18,20-21,37,39,43,73-79,81-83,87,92
+  s_736f79390f5bc3::t_497df64704e1a1 133-135
+  s_736f79390f5bc3::t_6842c515ee0f60 1-5,7-10,12-13,22-25,33-36,38,40-42,44-48,50-72,84,88-91,97-115,118-132,143-147,288,290
+  s_736f79390f5bc3::t_e3173a30f5a6be 19,27,30,80,241,359-360
+  s_736f79390f5bc3::t_e746ff7c27bd4a 116-117,136-142
+  s_736f79390f5bc3::t_8f9e3de5c97b1c 49,192-194,199-212,217-218,220-233,235,240,244-245,256,263
+zensical.toml
+  s_736f79390f5bc3::t_465522d53b5f2c 17
+examples/02_mfa/database.py
+  s_736f79390f5bc3::t_a97c0b6e5bb70d 8,18,36-39,75,80-81,86
+  s_736f79390f5bc3::t_a8007dac6bc923 12-14,84-85
+  s_736f79390f5bc3::t_fcc7d5ffb4d968 46
+  s_736f79390f5bc3::t_6842c515ee0f60 1-7,9-11,15-17,19-35,40-45,47-74,76-79,82-83,87-91
+uv.lock
+  s_736f79390f5bc3::t_65b4f4546d0341 21,1924-1968,2108-2116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e4ea5ff8ab45d1cf3cc23ff2eb1ec89986df107a",
+  "prompts": {},
+  "sessions": {
+    "s_736f79390f5bc3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a75c-8cd1-7033-bef3-f4641fa6f641",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
