@@ -169,6 +169,11 @@ def test_backup_codes(
     assert response.headers["location"] == "/"
     home = client.get("/").text
     assert "password → backup_codes" in home and "9 backup codes left" in home
+    response = client.post("/totp/enroll", data={"password": "wrong"})
+    assert response.status_code == 401
+    assert "Invalid password." in response.text
+    assert "9 backup codes left" in response.text
+    assert "Set up TOTP" not in response.text
     client.post("/sign-out")
     client.post("/sign-in", data=CREDENTIALS)
     assert (

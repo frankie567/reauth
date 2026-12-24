@@ -290,12 +290,13 @@ async def finish_sign_in(
 
 
 # --8<-- [start:account]
-@app.get("/")
-async def account(
+async def render_account(
     request: Request,
     user: CurrentUser,
     totp: TOTPFactor,
     backup_codes: BackupCodesFactor,
+    *,
+    error: str | None = None,
 ):
     enabled = await totp.get_enrollment(user.id) is not None
     backup = await backup_codes.get_enrollment(user.id)
@@ -303,8 +304,19 @@ async def account(
     return templates.TemplateResponse(
         request,
         "account.html",
-        {"user": user, "enabled": enabled, "remaining": remaining},
+        {"user": user, "enabled": enabled, "remaining": remaining, "error": error},
+        status_code=401 if error else 200,
     )
+
+
+@app.get("/")
+async def account(
+    request: Request,
+    user: CurrentUser,
+    totp: TOTPFactor,
+    backup_codes: BackupCodesFactor,
+):
+    return await render_account(request, user, totp, backup_codes)
 
 
 # --8<-- [end:account]
@@ -317,17 +329,15 @@ async def enroll_totp(
     user: CurrentUser,
     password_factor: PasswordFactor,
     totp: TOTPFactor,
+    backup_codes: BackupCodesFactor,
     password: typing.Annotated[str, Form(min_length=1, max_length=1024)],
 ):
     try:
         await password_factor.verify(user.id, password)
         enrollment = await totp.enroll(user.id)
     except InvalidPasswordException, NotEnrolledPasswordException:
-        return templates.TemplateResponse(
-            request,
-            "account.html",
-            {"user": user, "error": "Invalid password."},
-            status_code=401,
+        return await render_account(
+            request, user, totp, backup_codes, error="Invalid password."
         )
     except AlreadyEnrolledTOTPException:
         return RedirectResponse("/", status_code=303)
