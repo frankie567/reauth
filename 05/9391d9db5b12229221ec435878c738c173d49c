@@ -1,0 +1,42 @@
+brand/open-graph.svg
+  s_736f79390f5bc3::t_239fad35583c17 2-3,27-31
+docs/index.md
+  s_736f79390f5bc3::t_239fad35583c17 2-3,12-46,49,55-59,62
+README.md
+  s_736f79390f5bc3::t_239fad35583c17 4,8-24,39
+docs/javascripts/bricks.js
+  s_736f79390f5bc3::t_239fad35583c17 2-5,7-12,14-24,28-31,34-35,39-52,54-62,64-66,68-69,71,73-76,78-118,120-122,124-128,130-131,133-135
+tests/website/bricks.test.cjs
+  s_736f79390f5bc3::t_239fad35583c17 3-4,6-8,12-17,20-24,27-32,35-43
+zensical.toml
+  s_736f79390f5bc3::t_239fad35583c17 3
+docs/stylesheets/landing.css
+  s_736f79390f5bc3::t_239fad35583c17 6-9,12-13,15-16,18,20-21,27-28,34-36,56,63-69,72-73,75-105,109-177,181-189,193-194
+brand/readme-header-dark.svg
+  s_736f79390f5bc3::t_239fad35583c17 2-3,27-30
+pyproject.toml
+  s_736f79390f5bc3::t_239fad35583c17 5
+tests/website/bricks-interactions.test.cjs
+  s_736f79390f5bc3::t_239fad35583c17 7-23,25-31,33,35-38,40,43-54,57-63,65-72,74-79,81-94,97-110
+brand/readme-header.svg
+  s_736f79390f5bc3::t_239fad35583c17 2-3,27-30
+CHANGELOG.md
+  s_736f79390f5bc3::t_239fad35583c17 18-20
+  s_736f79390f5bc3::t_ee1592a56f9e06 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "059391d9db5b12229221ec435878c738c173d49c",
+  "prompts": {},
+  "sessions": {
+    "s_736f79390f5bc3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a75c-8cd1-7033-bef3-f4641fa6f641",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
