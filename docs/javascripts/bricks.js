@@ -1,185 +1,138 @@
 (() => {
-  function canvasBounds(width = 420, height = 420) {
-    const margin = (width * 420 / height - 420) / 2;
-    return { minX: 8 - margin, maxX: 243 + margin, minY: 56.1, maxY: 368 };
-  }
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  const constrain = ({ x, y }, bounds = canvasBounds()) => ({
-    x: clamp(x, bounds.minX, bounds.maxX),
-    y: clamp(y, bounds.minY, bounds.maxY),
-  });
+  const initial = { top: 'passkey', code: 'bottom' };
+  const other = factor => factor === 'passkey' ? 'password' : 'passkey';
+  const nextRow = { bottom: 'both', both: 'top', top: 'bottom' };
+  const y = { top: 42, both: 82, bottom: 122 };
 
-  const overlaps = (a, b) => Math.abs(a.x - b.x) < 130 - 0.01 && Math.abs(a.y - b.y) < 44 - 0.01;
-  const compareDepth = (a, b) => Math.abs(a.y - b.y) < 0.01 ? a.x - b.x : b.y - a.y;
-
-  function collectStack(brick, bricks, includeBelow = false) {
-    const stack = [brick];
-    for (const lower of stack) {
-      for (const upper of bricks) {
-        const dx = Math.abs(upper.x - lower.x);
-        const dy = lower.y - upper.y;
-        if (!stack.includes(upper) && Math.abs((includeBelow ? Math.abs(dy) : dy) - 44) < 0.01
-          && (dx < 0.01 || Math.abs(dx - 65) < 0.01)) stack.push(upper);
-      }
-    }
-    return stack;
-  }
-
-  function stackOffsets(stack) {
-    return stack.map(brick => ({ x: brick.x - stack[0].x, y: brick.y - stack[0].y }));
-  }
-
-  function movementBounds(offsets, bounds) {
+  function describe({ top, code }) {
+    const bottom = other(top);
+    const shared = code === 'both';
+    const branch = (factor, row) => code === row ? `Sequence(${factor}, totp)` : factor;
+    const position = row => [shared ? 130 : code === row ? 150 : 220, y[row]];
+    const single = code === 'top' ? bottom : top;
     return {
-      minX: bounds.minX - Math.min(...offsets.map(offset => offset.x)),
-      maxX: bounds.maxX - Math.max(...offsets.map(offset => offset.x)),
-      minY: bounds.minY - Math.min(...offsets.map(offset => offset.y)),
-      maxY: bounds.maxY - Math.max(...offsets.map(offset => offset.y)),
+      positions: {
+        [top]: position('top'),
+        [bottom]: position('bottom'),
+        totp: [shared ? 318 : 290, y[code]],
+      },
+      python: shared
+        ? `policy = Sequence(\n    AnyOf(${top}, ${bottom}),\n    totp,\n)\n`
+        : `policy = AnyOf(\n    ${branch(top, 'top')},\n    ${branch(bottom, 'bottom')},\n)\n`,
+      caption: shared
+        ? 'Start with a passkey or a password. Both paths require a code from an authenticator app (TOTP).'
+        : `Sign in with a ${single}, or use a ${other(single)} followed by a code from an authenticator app (TOTP).`,
     };
   }
 
-  function moveStack(stack, position, bounds = canvasBounds()) {
-    const offsets = stackOffsets(stack);
-    const target = constrain(position, movementBounds(offsets, bounds));
-    stack.forEach((brick, index) => Object.assign(brick, {
-      x: target.x + offsets[index].x, y: target.y + offsets[index].y,
-    }));
+  function move(state, factor, row) {
+    if (factor === 'totp') return { ...state, code: row ?? nextRow[state.code] };
+    const top = row ? (row === 'top' ? factor : other(factor)) : other(state.top);
+    return { ...state, top };
   }
 
-  function snap(position, others, bounds = canvasBounds(), offsets = [{ x: 0, y: 0 }]) {
-    let closest = 30;
-    let result = position;
-    const limits = movementBounds(offsets, bounds);
-    for (const offset of offsets) {
-      for (const other of others) {
-        for (const [x, y] of [[0, -44], [-65, -44], [65, -44], [0, 44], [-65, 44], [65, 44]]) {
-          const candidate = { x: other.x + x - offset.x, y: other.y + y - offset.y };
-          const limited = constrain(candidate, limits);
-          if (limited.x !== candidate.x || limited.y !== candidate.y) continue;
-          if (offsets.some(part => others.some(brick => overlaps(brick, {
-            x: candidate.x + part.x, y: candidate.y + part.y,
-          })))) continue;
-          const distance = Math.hypot(position.x - candidate.x, position.y - candidate.y);
-          if (distance < closest) {
-            closest = distance;
-            result = candidate;
-          }
-        }
-      }
-    }
-    return result;
+  function constrain(center, size, limit) {
+    return Math.max(size / 2, Math.min(limit - size / 2, center));
   }
 
-  if (typeof module !== 'undefined') module.exports = { canvasBounds, constrain, snap, collectStack, moveStack, stackOffsets, compareDepth };
-  if (typeof document === 'undefined') return;
-
-  let resizeObserver;
   function init() {
-    const svg = document.querySelector('.auth-assembly');
-    if (svg?.dataset.interactive) return;
-    resizeObserver?.disconnect();
-    if (!svg) return;
-    svg.dataset.interactive = 'true';
-    const bricks = [...svg.querySelectorAll('[data-brick]')].map(element => ({
-      element, x: Number(element.dataset.x), y: Number(element.dataset.y),
-    }));
-    const status = document.getElementById('brick-status');
-    let drag = null;
-    let bounds = canvasBounds();
+    const policy = document.querySelector('.policy');
+    if (!policy || policy.dataset.interactive) return;
+    policy.dataset.interactive = 'true';
+    const board = policy.querySelector('.policy-board');
+    const bricks = board.querySelectorAll('[data-factor]');
+    const tools = policy.querySelector('.policy-tools');
+    const reset = tools.querySelector('button');
+    const caption = policy.querySelector('figcaption');
+    const code = policy.querySelector('pre code');
+    const assignment = document.createTextNode('');
+    const split = [...code.childNodes].find(node => node.textContent.includes('\n\n'));
+    if (!split) return;
+    while (split.nextSibling) split.nextSibling.remove();
+    code.append(assignment);
 
-    function render() {
-      for (const brick of [...bricks].sort(compareDepth)) {
-        brick.element.setAttribute('transform', `translate(${brick.x} ${brick.y})`);
-        svg.append(brick.element);
+    let state = initial;
+    let drag;
+    function render(current) {
+      const view = describe(current);
+      board.toggleAttribute('data-shared', current.code === 'both');
+      for (const brick of bricks) {
+        const [x, y] = view.positions[brick.dataset.factor];
+        brick.style.left = `${100 * x / 440}%`;
+        brick.style.top = `${100 * y / 164}%`;
       }
+      assignment.data = view.python;
+      caption.textContent = view.caption;
+      reset.disabled = current.top === initial.top && current.code === initial.code;
     }
-    function settle(brick, stack) {
-      const position = snap(brick, bricks.filter(other => !stack.includes(other)), bounds, stackOffsets(stack));
-      const connected = position !== brick;
-      moveStack(stack, position, bounds);
-      render();
-      status.textContent = `${brick.element.dataset.brick} ${connected ? 'connected' : 'moved'}.`;
-    }
-    function point(event) {
-      return new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    }
-    function finish(cancel = false) {
+
+    function finish(commit) {
       if (!drag) return;
-      const current = drag;
+      const { brick, id, preview } = drag;
       drag = null;
-      for (const brick of current.stack) brick.element.classList.remove('is-dragging');
-      const others = bricks.filter(brick => !current.stack.includes(brick));
-      if (current.stack.some(brick => others.some(other => overlaps(brick, other)))) cancel = true;
-      if (cancel) {
-        current.stack.forEach((brick, index) => Object.assign(brick, current.start[index]));
-        render();
-        status.textContent = 'Move cancelled.';
-      } else {
-        settle(current.brick, current.stack);
-      }
-      if (svg.hasPointerCapture(current.pointerId)) svg.releasePointerCapture(current.pointerId);
+      brick.classList.remove('is-dragging');
+      if (brick.hasPointerCapture(id)) brick.releasePointerCapture(id);
+      if (commit && preview) state = preview;
+      if (preview) render(state);
     }
-    svg.parentElement.addEventListener('contextmenu', event => {
-      event.preventDefault();
-      if (drag) return;
-      const cursor = point(event);
-      const position = constrain({ x: cursor.x - 65, y: cursor.y - 22 }, bounds);
-      if (bricks.some(brick => overlaps(brick, position))) {
-        status.textContent = 'No room for a brick here.';
-        return;
+
+    for (const brick of bricks) {
+      const factor = brick.dataset.factor;
+      brick.disabled = false;
+      brick.title = factor === 'totp' ? 'Move the code requirement between paths or after both' : 'Swap the passkey and password';
+      brick.setAttribute('aria-label', `${brick.textContent}. ${brick.title}`);
+      let suppressClick = false;
+      brick.addEventListener('click', event => {
+        if (drag || (suppressClick && event.detail)) return;
+        state = move(state, factor);
+        render(state);
+      });
+      brick.addEventListener('pointerdown', event => {
+        if (drag || event.button !== 0 || !event.isPrimary) return;
+        suppressClick = false;
+        brick.setPointerCapture(event.pointerId);
+        drag = { brick, id: event.pointerId, x: event.clientX, y: event.clientY };
+      });
+      brick.addEventListener('pointermove', event => {
+        if (event.pointerId !== drag?.id) return;
+        const { clientX: x, clientY: y } = event;
+        if (!drag.preview && Math.hypot(x - drag.x, y - drag.y) < 5) return;
+        suppressClick = true;
+        brick.classList.add('is-dragging');
+        const rect = board.getBoundingClientRect();
+        const height = (y - rect.top) / rect.height;
+        const outside = height < 0 || height > 1 || x < rect.left || x > rect.right;
+        const row = factor === 'totp' && Math.abs(height - .5) < .13
+          ? 'both' : height < .5 ? 'top' : 'bottom';
+        const preview = outside ? state : move(state, factor, row);
+        if (preview.top !== drag.preview?.top || preview.code !== drag.preview?.code) {
+          drag.preview = preview;
+          render(preview);
+        }
+        brick.style.left = `${constrain(x - rect.left, brick.offsetWidth, rect.width)}px`;
+        brick.style.top = `${constrain(y - rect.top, brick.offsetHeight, rect.height)}px`;
+      });
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        brick.addEventListener(type, event => {
+          if (event.pointerId === drag?.id) finish(type === 'pointerup');
+        });
       }
-      const element = bricks[0].element.cloneNode(true);
-      element.querySelectorAll('text').forEach(text => text.remove());
-      element.classList.remove('is-dragging');
-      element.classList.add('brick-grey');
-      element.dataset.brick = 'Grey brick';
-      const brick = { element, ...position };
-      bricks.push(brick);
-      render();
-      status.textContent = 'Grey brick added.';
+    }
+    board.addEventListener('keydown', event => {
+      if (event.key === 'Escape') finish(false);
     });
-    svg.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || drag) return;
-      const brick = bricks.find(item => item.element === event.target.closest('[data-brick]'));
-      if (!brick) return;
-      event.preventDefault();
-      const stack = collectStack(brick, bricks);
-      drag = { brick, stack, pointerId: event.pointerId, origin: point(event), start: stack.map(({ x, y }) => ({ x, y })) };
-      for (const item of stack) item.element.classList.add('is-dragging');
-      svg.setPointerCapture(event.pointerId);
+    reset.addEventListener('click', () => {
+      finish(false);
+      state = initial;
+      render(state);
+      bricks[0].focus();
     });
-    svg.addEventListener('pointermove', event => {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      const current = point(event);
-      const offsets = stackOffsets(drag.stack);
-      const position = constrain({
-        x: drag.start[0].x + current.x - drag.origin.x,
-        y: drag.start[0].y + current.y - drag.origin.y,
-      }, movementBounds(offsets, bounds));
-      moveStack(drag.stack, snap(position, bricks.filter(other => !drag.stack.includes(other)), bounds, offsets), bounds);
-      render();
-    });
-    svg.addEventListener('pointerup', event => {
-      if (event.pointerId === drag?.pointerId) finish();
-    });
-    svg.addEventListener('pointercancel', () => finish(true));
-    svg.addEventListener('lostpointercapture', () => finish(true));
-    resizeObserver = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      if (!width || !height) return;
-      finish(true);
-      bounds = canvasBounds(width, height);
-      const remaining = new Set(bricks);
-      while (remaining.size) {
-        const brick = remaining.values().next().value;
-        const stack = collectStack(brick, [...remaining], true);
-        moveStack(stack, brick, bounds);
-        for (const item of stack) remaining.delete(item);
-      }
-      render();
-    });
-    resizeObserver.observe(svg);
+    tools.hidden = false;
+    render(state);
   }
+
+  if (typeof module !== 'undefined') module.exports = { describe, move, initial };
+  if (typeof document === 'undefined') return;
   if (typeof document$ !== 'undefined') document$.subscribe(init);
   else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

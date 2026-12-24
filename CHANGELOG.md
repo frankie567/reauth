@@ -11,6 +11,10 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ## [Unreleased]
 
+### Changed
+
+- Explore sign-in policies by moving factors in the landing page diagram. The README shows the same starting policy.
+
 ## [0.8.0] - 2026-12-21
 
 ### Added
