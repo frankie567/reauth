@@ -1,5 +1,6 @@
 ---
-title: The authentication toolkit for Python
+title: Composable authentication for Python
+description: Keep your user models, database, and framework. Use one API to build sign-in flows with passwords, passkeys, social login, and MFA.
 hide:
     - navigation
     - toc
@@ -8,43 +9,55 @@ hide:
 <div class="landing" id="__skip" tabindex="-1">
 <section class="landing-hero" aria-labelledby="hero-title">
 <div class="hero-copy">
-<p class="eyebrow">The authentication toolkit for Python</p>
-<h1 id="hero-title">Small pieces.<br>Infinite<br><span>possibilities.</span></h1>
-<p class="hero-description">Your application. Your identities. Your rules.<br>Composable authentication, from the first factor to the final session.</p>
+<h1 id="hero-title">Composable <br>authentication <br>for <span>Python.</span></h1>
+<p class="hero-description">Keep your user models, database, and framework. Use one API to build sign-in flows with passwords, passkeys, social login, and MFA.</p>
+</div>
+<figure class="policy" aria-labelledby="policy-title">
+<div class="art-heading"><strong id="policy-title">Sign-in policy</strong><span>Python</span></div>
+
+```python
+from reauth.authentication_session import AnyOf, Sequence
+
+policy = AnyOf(
+    passkey,
+    Sequence(password, totp),
+)
+```
+
+<div class="policy-paths">
+<div class="policy-board" role="group" aria-label="Sign-in paths">
+<svg viewBox="0 0 440 164" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<path d="M246 82H411" class="common-path"/>
+<path class="branches" d="M22 82H46Q58 82 58 70V54Q58 42 70 42H370Q382 42 382 54V70Q382 82 394 82H411M46 82Q58 82 58 94V110Q58 122 70 122H370Q382 122 382 110V94Q382 82 394 82"/>
+</g>
+<circle cx="22" cy="82" r="6" fill="currentColor"/>
+<circle cx="412" cy="82" r="14" fill="var(--md-default-fg-color)"/>
+<path d="M405 82l5 5 9-10" fill="none" stroke="var(--md-default-bg-color)" stroke-width="2.5"/>
+</svg>
+<button type="button" class="factor" data-factor="passkey" disabled>Passkey</button>
+<button type="button" class="factor" data-factor="password" disabled>Password</button>
+<button type="button" class="factor" data-factor="totp" disabled>TOTP</button>
+</div>
+<div class="policy-tools" hidden><span>Drag or tap a brick to change the policy</span><button type="button" disabled>Reset</button></div>
+</div>
+<figcaption aria-live="polite" aria-atomic="true">Sign in with a passkey, or use a password followed by a code from an authenticator app (TOTP).</figcaption>
+</figure>
+<div class="hero-controls">
 <div class="hero-actions">
 <a class="md-button md-button--primary" href="guide/">Start building <span aria-hidden="true">→</span></a>
-<a class="md-button" href="https://github.com/frankie567/reauth">Explore the code <span aria-hidden="true">↗</span></a>
+<a class="md-button" href="https://github.com/frankie567/reauth">Explore the code</a>
 </div>
 <button class="install-command" type="button" data-clipboard-text="uv add reauth" aria-label="Copy install command" title="Copy install command"><span aria-hidden="true">$</span> <code>uv add reauth</code><svg class="install-copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
 </div>
-<figure class="hero-art" aria-label="Authentication assembled from factors, MFA, and sessions">
-<div class="art-heading"><span>Assembly / 001</span><span>Reauth systems</span></div>
-<div class="auth-bricks">
-<svg class="auth-assembly" viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Authentication building blocks: Factors, MFA, and Sessions">
-<defs><g id="auth-brick-shape">
-<path class="brick-side" d="M130 0L169 -48.1V-4.1L130 44Z"/>
-<path class="brick-top" d="M0 0L39 -48.1H169L130 0Z"/>
-<path class="brick-front" d="M0 0H130V44H0Z"/>
-<g transform="translate(61.75 -41.075)"><path class="brick-side" d="M-15.66 1.595 L15.66 -1.595 L15.66 3.405 C15.66 6.341 8.649 9.435 0 10.316 C-8.649 11.197 -15.66 9.531 -15.66 6.595 Z"/><circle class="brick-top" r="15" transform="matrix(1 0 .3 -.37 0 0)"/></g>
-<g transform="translate(126.75 -41.075)"><path class="brick-side" d="M-15.66 1.595 L15.66 -1.595 L15.66 3.405 C15.66 6.341 8.649 9.435 0 10.316 C-8.649 11.197 -15.66 9.531 -15.66 6.595 Z"/><circle class="brick-top" r="15" transform="matrix(1 0 .3 -.37 0 0)"/></g>
-<g transform="translate(42.25 -17.025)"><path class="brick-side" d="M-15.66 1.595 L15.66 -1.595 L15.66 3.405 C15.66 6.341 8.649 9.435 0 10.316 C-8.649 11.197 -15.66 9.531 -15.66 6.595 Z"/><circle class="brick-top" r="15" transform="matrix(1 0 .3 -.37 0 0)"/></g>
-<g transform="translate(107.25 -17.025)"><path class="brick-side" d="M-15.66 1.595 L15.66 -1.595 L15.66 3.405 C15.66 6.341 8.649 9.435 0 10.316 C-8.649 11.197 -15.66 9.531 -15.66 6.595 Z"/><circle class="brick-top" r="15" transform="matrix(1 0 .3 -.37 0 0)"/></g>
-</g></defs><g class="auth-brick" data-brick="Factors" data-x="95" data-y="358" transform="translate(95 358)"><use href="#auth-brick-shape"/><text class="brick-label brick-name" x="65" y="27" text-anchor="middle">Factors</text></g>
-<g class="auth-brick" data-brick="MFA" data-x="125" data-y="228" transform="translate(125 228)"><use href="#auth-brick-shape"/><text class="brick-label brick-name" x="65" y="27" text-anchor="middle">MFA</text></g>
-<g class="auth-brick" data-brick="Sessions" data-x="155" data-y="98" transform="translate(155 98)"><use href="#auth-brick-shape"/><text class="brick-label brick-name" x="65" y="27" text-anchor="middle">Sessions</text></g>
-</svg>
-</div>
-<figcaption class="art-coordinate"><span>Fig. A — Auth, block by block.</span><span>↑ Build your way</span></figcaption>
-<span class="md-visually-hidden" id="brick-status" aria-live="polite"></span>
-</figure>
 </section>
 <section class="landing-features" aria-labelledby="features-title">
-<div class="section-heading"><p class="eyebrow">Small pieces. Strong foundations.</p><h2 id="features-title">Authentication, on your terms.</h2><p>Use the building blocks you need. Keep control of how they come together.</p></div>
-<div class="feature-grid">
-<section><span class="feature-number">01 / Factors</span><h3>Start with identity.</h3><p>Email OTP, HOTP, TOTP, backup codes, and social login. The primitives behind your authentication flows.</p></section>
-<section><span class="feature-number">02 / MFA</span><h3>Make every step count.</h3><p>Bring factors together in multi-factor workflows and track progress through authentication sessions.</p></section>
-<section><span class="feature-number">03 / Sessions</span><h3>Keep the connection.</h3><p>Manage authenticated identity sessions with persistence that fits your application and your data storage.</p></section>
+<h2 id="features-title">How Reauth fits into your app</h2>
+<div class="integration-steps">
+<section><h3>Keep your user model</h3><p>Connect factors to your existing users by ID. One account can have a password, a passkey, and a linked Google account.</p></section>
+<section><h3>Define your sign-in policy</h3><p>Your routes verify each factor. The <a href="reference/authentication_session/#reauth.authentication_session.AuthenticationSessionService">authentication session</a> tracks progress across requests and tells you which factors can come next.</p></section>
+<section><h3>Manage signed-in sessions</h3><p>Once the policy is satisfied, issue an <a href="reference/identity_session/">identity session</a>. Validate its token on later requests and revoke the session at sign-out.</p></section>
 </div>
 </section>
-<section class="landing-closing"><div><p class="eyebrow">Building in the open</p><h2>A foundation. Not a black box.</h2><p>Reauth is early-stage and evolving. Expect API changes, explore the source, and help shape what comes next.</p></div><a class="md-button" href="guide/">Read the docs <span aria-hidden="true">→</span></a></section>
+<section class="landing-closing"><div><h2>Choose your storage</h2><p>Use the SQLAlchemy adapters with your tables or write an adapter for your database.</p><p>Reauth is in early development. Expect breaking API changes.</p></div><a class="md-button" href="guide/plan-your-integration/">Plan your integration <span aria-hidden="true">→</span></a></section>
 </div>

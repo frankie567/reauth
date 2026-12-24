@@ -1,9 +1,26 @@
 <h1><a href="https://frankie567.github.io/reauth/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/frankie567/reauth/main/brand/readme-header-dark.svg">
-    <img src="https://raw.githubusercontent.com/frankie567/reauth/main/brand/readme-header.svg" alt="Reauth — The authentication toolkit for Python. Small pieces. Infinite possibilities." width="1280">
+    <img src="https://raw.githubusercontent.com/frankie567/reauth/main/brand/readme-header.svg" alt="Reauth — Composable authentication for Python." width="1280">
   </picture>
 </a></h1>
+
+Keep your user models, database, and framework. Use one API to build sign-in flows with passwords, passkeys, social login, and MFA.
+
+For example, let users sign in with a passkey or with a password followed by a code from their authenticator app.
+
+```python
+from reauth.authentication_session import AnyOf, Sequence
+
+policy = AnyOf(
+    passkey,
+    Sequence(password, totp),
+)
+```
+
+`AnyOf` accepts either path. `Sequence` requires both steps in order. Here, `passkey`, `password`, and `totp` are factors you’ve already configured.
+
+Pass this policy to your [authentication session service](https://frankie567.github.io/reauth/reference/authentication_session/#reauth.authentication_session.AuthenticationSessionService). Your app verifies each factor and Reauth tracks which steps are still required across requests.
 
 <p align="center">
   <strong><a href="https://frankie567.github.io/reauth/">Documentation</a></strong> ·
@@ -19,7 +36,7 @@
 </p>
 
 > [!WARNING]
-> This is an early-stage project with many moving parts and mostly missing documentation. The API is not yet stable and breaking changes are expected.
+> Reauth is in early development. Expect breaking API changes.
 
 ## Roadmap
 
