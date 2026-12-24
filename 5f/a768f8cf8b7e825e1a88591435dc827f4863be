@@ -1,0 +1,25 @@
+examples/02_mfa/tests/test_app.py
+  s_736f79390f5bc3::t_8398ea8945ba84 172-176
+examples/01_base/static/style.css
+  s_736f79390f5bc3::t_27ceef63469db9 76
+examples/02_mfa/main.py
+  s_736f79390f5bc3::t_27ceef63469db9 293,298-299,307-308,312-321,332,339-340
+examples/02_mfa/static/style.css
+  s_736f79390f5bc3::t_27ceef63469db9 76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5fa768f8cf8b7e825e1a88591435dc827f4863be",
+  "prompts": {},
+  "sessions": {
+    "s_736f79390f5bc3": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a75c-8cd1-7033-bef3-f4641fa6f641",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
