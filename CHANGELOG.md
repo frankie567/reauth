@@ -11,6 +11,10 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ## [Unreleased]
 
+### Added
+
+- Learn how to combine a password, TOTP and backup codes with the policy API in the new MFA guide and runnable FastAPI example.
+
 ### Changed
 
 - Explore sign-in policies by moving factors in the landing page diagram. The README shows the same starting policy.

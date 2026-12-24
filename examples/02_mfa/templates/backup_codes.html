@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Backup codes{% endblock %}
+{% block label %}Account recovery{% endblock %}
+{% block content %}
+  <h1 id="page-title">Backup codes</h1>
+  {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+  {% else %}
+    <p>Save these codes somewhere safe. You’ll only see them here.</p>
+    <ul class="codes" aria-label="Your backup codes">
+      {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+    </ul>
+    <p>Each code works once after you enter your password. Any previous set is now invalid.</p>
+  {% endif %}
+{% endblock %}
+{% block footer %}<a href="/">Back to your account</a>{% endblock %}

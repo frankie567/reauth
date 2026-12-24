@@ -152,13 +152,13 @@ async def sign_in(
 # --8<-- [end:sign-in]
 
 
-# --8<-- [start:hello]
+# --8<-- [start:account]
 @app.get("/", response_class=HTMLResponse)
-async def hello(user: CurrentUser):
-    return templates.get_template("hello.html").render(user=user)
+async def account(user: CurrentUser):
+    return templates.get_template("account.html").render(user=user)
 
 
-# --8<-- [end:hello]
+# --8<-- [end:account]
 
 
 # --8<-- [start:sign-out]
