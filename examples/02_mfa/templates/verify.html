@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Verify your sign-in{% endblock %}
+{% block label %}Password verified{% endblock %}
+{% block content %}
+  <h1 id="page-title">Verify your sign-in</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if "totp" in pending %}
+    <form method="post" action="/sign-in/totp">
+      <label for="totp">Six-digit code from your authenticator app</label>
+      <input id="totp" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button type="submit">Verify code <span aria-hidden="true">→</span></button>
+    </form>
+  {% endif %}
+  {% if "backup_codes" in pending %}
+    <details{% if backup_error or "totp" not in pending %} open{% endif %}>
+      <summary>Use a backup code</summary>
+      {% if backup_error %}<p class="error" role="alert">{{ backup_error }}</p>{% endif %}
+      <form method="post" action="/sign-in/backup-code">
+        <label for="backup">Unused backup code</label>
+        <input id="backup" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required>
+        <button type="submit">Verify backup code <span aria-hidden="true">→</span></button>
+      </form>
+    </details>
+  {% endif %}
+  {% if not pending %}<p>No second factor is available. Contact support.</p>{% endif %}
+{% endblock %}
+{% block footer %}<a href="/sign-in">Start again</a>{% endblock %}

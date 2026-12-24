@@ -5,7 +5,7 @@ This example connects FastAPI, SQLAlchemy, and Reauth into a small application:
 - A sign-up form creates a user with an email address and a password.
 - Submitting the sign-in form starts an authentication session.
 - After sign-in, the browser receives an identity session token in an HTTP-only cookie.
-- The home page validates that session and greets the user.
+- The account page validates that session and greets the user.
 - **Remember me** sets the session lifetime to 30 days.
 - Signing out revokes the session and clears the cookie.
 
@@ -161,7 +161,7 @@ sequenceDiagram
     alt Session is valid
         Reauth-->>App: Identity session
         App->>App: Load user
-        App-->>Browser: Hello page
+        App-->>Browser: Account page
     else Token is missing, invalid, or expired
         Reauth-->>App: Authentication error
         App-->>Browser: Redirect to sign-in
@@ -191,12 +191,12 @@ form again with a message, without including submitted credentials in the respon
 
 <!-- fmt: on -->
 
-The hello route uses the user returned by the dependency to render the template.
+The `account` route uses the user returned by the dependency to render the template.
 
 <!-- fmt: off -->
 
 ```python title="main.py — authenticated page"
---8<-- "examples/01_base/main.py:hello"
+--8<-- "examples/01_base/main.py:account"
 ```
 
 <!-- fmt: on -->
@@ -213,3 +213,20 @@ clears the cookie in the browser.
 ```
 
 <!-- fmt: on -->
+
+## What to change for production
+
+The example covers sign-up, sign-in and sign-out. When you adapt it to your
+application, pay particular attention to these areas.
+
+- **Protect the session cookie.** Serve the application over HTTPS, keep
+  `COOKIE_SECURE` at its default of `true` and set `APP_ORIGIN` to the exact
+  public origin, such as `https://app.example.com`.
+- **Keep the token key stable.** Store `TOKEN_KEY` in a secret manager and
+  share it across application instances. Generating a new key at each startup
+  would sign everyone out.
+- **Limit repeated attempts.** Add rate limits to sign-up and sign-in. See
+  [OWASP's guidance on login throttling](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#login-throttling).
+
+Next, [add multi-factor authentication](mfa.md) with an authenticator app and
+single-use backup codes.
