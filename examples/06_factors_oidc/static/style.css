@@ -89,7 +89,7 @@ button {
   min-height: 46px;
   margin-top: .5rem;
   padding: .7rem 1rem;
-  border: 1px solid var(--orange);
+  border: 1px solid var(--foreground);
   border-radius: 3px;
   background: var(--orange);
   color: var(--on-orange);
@@ -97,7 +97,7 @@ button {
   cursor: pointer;
 }
 button:hover { text-decoration: underline; text-underline-offset: .2em; }
-button.secondary { background: var(--background); color: var(--foreground); border-color: var(--line); }
+button.secondary { background: var(--background); color: var(--foreground); }
 :focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; }
 .error { padding: .8rem; border: 1px solid var(--line); border-left: 3px solid var(--orange); background: var(--background); }
 .panel-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--line); font-size: .875rem; }

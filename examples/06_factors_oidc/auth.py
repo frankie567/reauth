@@ -1,3 +1,4 @@
+import collections.abc
 import datetime
 import os
 import typing
@@ -43,8 +44,19 @@ def token_provider(prefix: str) -> ChecksummedTokenProvider:
 
 
 # --8<-- [start:provider]
-def get_provider(connection: Connection) -> SQLAlchemyOIDCFactor:
-    return SQLAlchemyOIDCFactor(
+def provider_configured() -> bool:
+    return all(
+        os.getenv(key)
+        for key in ("OIDC_DISCOVERY_ENDPOINT", "OIDC_CLIENT_ID", "OIDC_CLIENT_SECRET")
+    )
+
+
+async def get_provider(
+    connection: Connection,
+) -> collections.abc.AsyncIterator[SQLAlchemyOIDCFactor]:
+    if not provider_configured():
+        raise HTTPException(503, "Sign-in is not configured.")
+    provider = SQLAlchemyOIDCFactor(
         connection,
         enrollments,
         identifier=os.environ["OIDC_DISCOVERY_ENDPOINT"],
@@ -55,9 +67,13 @@ def get_provider(connection: Connection) -> SQLAlchemyOIDCFactor:
             connection, states, token_provider=token_provider("state_")
         ),
     )
+    async with provider._get_client():
+        yield provider
 
 
-Provider = typing.Annotated[SQLAlchemyOIDCFactor, Depends(get_provider)]
+Provider = typing.Annotated[
+    SQLAlchemyOIDCFactor, Depends(get_provider, scope="function")
+]
 # --8<-- [end:provider]
 
 
