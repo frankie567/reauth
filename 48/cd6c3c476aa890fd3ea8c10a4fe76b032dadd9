@@ -1,0 +1,27 @@
+docs/guide/factors/totp.md
+  s_e56ab6eb0d1ff1::t_6050b6dd9adcea 10-11,24-25,34-38
+examples/10_factors_totp/forms.py
+  s_e56ab6eb0d1ff1::t_58f1b8a6c27bb7 6
+examples/10_factors_totp/static/style.css
+  s_e56ab6eb0d1ff1::t_87dd55a3d7066f 92,100
+examples/10_factors_totp/templates/enroll.html
+  s_e56ab6eb0d1ff1::t_e9d46fed1d642c 15-18
+examples/10_factors_totp/tests/test_app.py
+  s_e56ab6eb0d1ff1::t_f21c96cb61369a 68,102-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "48cd6c3c476aa890fd3ea8c10a4fe76b032dadd9",
+  "prompts": {},
+  "sessions": {
+    "s_e56ab6eb0d1ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c63d-e119-7da1-ac86-90daa1eff298",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
