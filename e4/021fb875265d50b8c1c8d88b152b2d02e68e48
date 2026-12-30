@@ -1,0 +1,21 @@
+.github/scripts/publish-docs.sh
+  s_7b6d94bd3dc773::t_ce539fd135f46d 14-15
+.github/scripts/test-publish-docs.sh
+  s_7b6d94bd3dc773::t_ce539fd135f46d 17-20,49-51,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e4021fb875265d50b8c1c8d88b152b2d02e68e48",
+  "prompts": {},
+  "sessions": {
+    "s_7b6d94bd3dc773": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c646-fa86-70a0-b8c8-258022d805d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
