@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Set up TOTP{% endblock %}
+{% block label %}Authenticator app{% endblock %}
+{% block content %}
+  <h1 id="page-title">Set up TOTP</h1>
+  {% if qr %}
+    <p>Scan this QR code with your authenticator app.</p>
+    <img class="qr" src="{{ qr }}" alt="TOTP setup QR code">
+    <details>
+      <summary>Enter the setup key manually</summary>
+      <p>Choose time-based codes, SHA-256, 6 digits and a 30-second interval.</p>
+      <code>{{ secret }}</code>
+    </details>
+  {% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/totp/enable">
+    <label for="code">Six-digit code from your app</label>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button type="submit">Enable TOTP <span aria-hidden="true">→</span></button>
+  </form>
+{% endblock %}
+{% block footer %}<a href="/">Back to your account</a>{% endblock %}
