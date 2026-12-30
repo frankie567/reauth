@@ -20,6 +20,7 @@ members = [
     "reauth-example-base",
     "reauth-example-identity-session",
     "reauth-example-mfa",
+    "reauth-example-passkeys",
     "reauth-example-password",
 ]
 
@@ -1996,6 +1997,49 @@ requires-dist = [
     { name = "python-multipart", specifier = ">=0.0.20" },
     { name = "reauth", extras = ["sqlalchemy", "password"], editable = "." },
     { name = "segno", specifier = ">=1.6.1" },
+    { name = "uvicorn", specifier = ">=0.38.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[[package]]
+name = "reauth-example-passkeys"
+version = "0.1.0"
+source = { virtual = "examples/05_factors_passkeys" }
+dependencies = [
+    { name = "aiosqlite" },
+    { name = "fastapi", extra = ["standard"] },
+    { name = "jinja2" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pydantic", extra = ["email"] },
+    { name = "python-multipart" },
+    { name = "reauth", extra = ["sqlalchemy", "webauthn"] },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aiosqlite", specifier = ">=0.22.1" },
+    { name = "fastapi", extras = ["standard"], specifier = ">=0.168.3" },
+    { name = "jinja2", specifier = ">=3.1.6" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2.0" },
+    { name = "pydantic", extras = ["email"], specifier = ">=2.0" },
+    { name = "python-multipart", specifier = ">=0.0.20" },
+    { name = "reauth", extras = ["sqlalchemy", "webauthn"], editable = "." },
     { name = "uvicorn", specifier = ">=0.38.0" },
 ]
 

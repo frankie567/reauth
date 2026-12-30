@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Your passkeys{% endblock %}
+{% block label %}Reauth{% endblock %}
+{% block content %}
+  <h1 id="page-title">Your passkeys</h1>
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  <p>Signed in as {{ user.username }}</p>
+  {% for key in keys %}
+    <form method="post" action="/keys/{{ key.id }}/rename">
+      <label for="key-{{ key.id }}">Passkey {{ loop.index }}</label>
+      <input id="key-{{ key.id }}" name="label" maxlength="64" value="{{ key.label }}" required>
+      <button class="secondary">Rename</button>
+    </form>
+    {% if keys|length > 1 %}
+      <form method="post" action="/keys/{{ key.id }}/remove"><button class="secondary">Remove {{ key.label }}</button></form>
+    {% endif %}
+  {% endfor %}
+  <form method="post" action="/add/start" data-passkey><button>Add a passkey →</button></form>
+  <p role="alert"></p>
+  <script src="/static/passkeys.js"></script>
+{% endblock %}
+{% block footer %}<form method="post" action="/sign-out"><button class="secondary">Sign out</button></form>{% endblock %}

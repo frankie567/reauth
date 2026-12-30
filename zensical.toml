@@ -18,6 +18,7 @@ nav = [
         { "Refresh an API session" = "guide/identity-session.md" },
         { "Factors" = [
             { "Password recovery" = "guide/factors/password.md" },
+            { "Passkeys" = "guide/factors/passkeys.md" },
         ] },
     ] },
     { "API Reference" = [

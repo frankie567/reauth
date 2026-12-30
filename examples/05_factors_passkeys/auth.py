@@ -1,0 +1,155 @@
+import datetime
+import os
+import typing
+import urllib.parse
+
+import sqlalchemy
+from fastapi import Depends, HTTPException, Request, Response
+from reauth.identity_session import (
+    ExpiredSessionException,
+    IdentitySession,
+    InvalidSessionTokenException,
+)
+from reauth.integrations.sqlalchemy.authentication_session import (
+    SQLAlchemyAuthenticationSessionService,
+)
+from reauth.integrations.sqlalchemy.identity_session import (
+    SQLAlchemyIdentitySessionService,
+)
+from reauth.integrations.sqlalchemy.webauthn import (
+    SQLAlchemyWebAuthnFactor,
+    SQLAlchemyWebAuthnStateService,
+)
+from reauth.timestamp import get_current_timestamp
+from reauth.tokens import ChecksummedTokenProvider, HMACTokenVerifier
+from webauthn.helpers.structs import ResidentKeyRequirement
+
+from database import (
+    Connection,
+    User,
+    authentication_sessions,
+    credentials,
+    identity_sessions,
+    states,
+    users,
+)
+from exceptions import SignInRequired
+
+ACCESS_COOKIE = "access_token"
+
+
+def token_provider(prefix: str) -> ChecksummedTokenProvider:
+    verifier = HMACTokenVerifier(
+        current_key_id="1",
+        keys={"1": bytes.fromhex(os.environ["TOKEN_KEY"])},
+    )
+    return ChecksummedTokenProvider(prefix=prefix, verifier=verifier)
+
+
+# --8<-- [start:factor]
+class PasskeyFactor(SQLAlchemyWebAuthnFactor):
+    async def get_user_handle(self, identity_id: str) -> bytes:
+        return bytes.fromhex(identity_id)
+
+
+def get_passkeys(connection: Connection) -> PasskeyFactor:
+    origin = os.environ.get("APP_ORIGIN", "http://localhost:8000")
+    return PasskeyFactor(
+        connection,
+        credentials,
+        rp_id=urllib.parse.urlsplit(origin).hostname,
+        rp_name="Reauth",
+        allowed_origins=[origin],
+        resident_key=ResidentKeyRequirement.REQUIRED,
+        state_service=SQLAlchemyWebAuthnStateService(
+            connection, states, token_provider=token_provider("state_")
+        ),
+    )
+
+
+Passkeys = typing.Annotated[PasskeyFactor, Depends(get_passkeys)]
+# --8<-- [end:factor]
+
+
+def get_authentication_sessions(
+    connection: Connection, passkeys: Passkeys
+) -> SQLAlchemyAuthenticationSessionService:
+    return SQLAlchemyAuthenticationSessionService(
+        connection,
+        authentication_sessions,
+        token_provider=token_provider("auth_"),
+        policy=passkeys,
+    )
+
+
+AuthenticationSessions = typing.Annotated[
+    SQLAlchemyAuthenticationSessionService, Depends(get_authentication_sessions)
+]
+
+
+def get_identity_sessions(connection: Connection) -> SQLAlchemyIdentitySessionService:
+    return SQLAlchemyIdentitySessionService(
+        connection,
+        identity_sessions,
+        token_provider=token_provider("access_"),
+        refresh_token_provider=token_provider("refresh_"),
+        default_lifetime=datetime.timedelta(hours=12),
+    )
+
+
+IdentitySessions = typing.Annotated[
+    SQLAlchemyIdentitySessionService, Depends(get_identity_sessions)
+]
+
+
+def set_session_cookie(
+    response: Response,
+    access_token: str,
+    session: IdentitySession,
+) -> None:
+    secure = os.environ.get("COOKIE_SECURE", "true") == "true"
+    response.set_cookie(
+        ACCESS_COOKIE,
+        access_token,
+        max_age=max(0, session.expires_at - get_current_timestamp()),
+        httponly=True,
+        secure=secure,
+        samesite="lax",
+    )
+
+
+def require_same_origin(request: Request) -> None:
+    if request.headers.get("origin") != os.environ.get(
+        "APP_ORIGIN", "http://localhost:8000"
+    ):
+        raise HTTPException(status_code=403, detail="Invalid form origin")
+
+
+async def get_current_user(
+    request: Request,
+    connection: Connection,
+    sessions: IdentitySessions,
+) -> User:
+    token = request.cookies.get(ACCESS_COOKIE, "")
+    try:
+        session = await sessions.validate(token)
+    except InvalidSessionTokenException, ExpiredSessionException:
+        raise SignInRequired() from None
+    row = (
+        (
+            await connection.execute(
+                sqlalchemy.select(users.c.id, users.c.username).where(
+                    users.c.id == session.identity_id
+                )
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if row is None:
+        await sessions.revoke(token)
+        raise SignInRequired()
+    return User(**row)
+
+
+CurrentUser = typing.Annotated[User, Depends(get_current_user)]
