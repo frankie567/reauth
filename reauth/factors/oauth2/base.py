@@ -370,7 +370,7 @@ class OAuth2Factor[EXTRA](SingleEnrollmentFactorBase[OAuth2Enrollment], abc.ABC)
             OAuth2TemporarilyUnavailableException: RFC 6749 auth error: temporarily_unavailable.
             OAuth2TokenExchangeException: If token exchange fails (see exchange_code).
             OAuth2IdentityMismatchException: If state identity does not match existing enrollment.
-        """  # noqa: DOC502
+        """  # ruff: ignore[DOC502]
         logger.debug("OAuth2 callback attempted", extra={"provider": self.identifier})
         if not expected_state or not hmac.compare_digest(
             state.encode(errors="surrogatepass"),

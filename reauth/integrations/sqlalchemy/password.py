@@ -45,7 +45,7 @@ class SQLAlchemyPasswordFactor(TransactionMixin, PasswordFactor):
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
-        """  # noqa: DOC502
+        """  # ruff: ignore[DOC502]
         self.connection = connection
         self._require_transaction()
         self.table = table

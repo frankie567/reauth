@@ -648,7 +648,7 @@ class OIDCFactorBase(OAuth2Factor[OIDCExtraParams], abc.ABC):
         Raises:
             UnknownKeyIDException: If the signing key ID is still unknown after refresh.
             InvalidIDTokenException: If the token is invalid.
-        """  # noqa: DOC502
+        """  # ruff: ignore[DOC502]
         discovery_document = await self._get_discovery_document()
         issuer = discovery_document["issuer"]
         id_token_signing_alg_values_supported = discovery_document[
