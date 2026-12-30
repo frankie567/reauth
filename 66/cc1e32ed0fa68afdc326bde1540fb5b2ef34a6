@@ -1,0 +1,66 @@
+examples/10_factors_totp/database.py
+  s_e70a0ac091d9d0::t_1cb95630ba8fc3 1-87
+examples/10_factors_totp/tests/test_app.py
+  s_e70a0ac091d9d0::t_1cb95630ba8fc3 1-147
+examples/10_factors_totp/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-12
+examples/10_factors_totp/templates/base.html
+  s_e70a0ac091d9d0::t_6aaf8d42990562 1-38
+examples/10_factors_totp/static/logomark.svg
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-3
+examples/10_factors_totp/pyproject.toml
+  s_e70a0ac091d9d0::t_6aaf8d42990562 1-34
+examples/10_factors_totp/static/style.css
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-104
+  s_e70a0ac091d9d0::t_385b2e6d9f0049 105-113
+examples/10_factors_totp/main.py
+  s_e70a0ac091d9d0::t_1cb95630ba8fc3 1-358
+CHANGELOG.md
+  s_e70a0ac091d9d0::t_6aaf8d42990562 16
+examples/10_factors_totp/exceptions.py
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-2
+examples/10_factors_totp/justfile
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-18
+examples/10_factors_totp/static/logo.svg
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-12
+zensical.toml
+  s_e70a0ac091d9d0::t_6aaf8d42990562 26
+examples/10_factors_totp/auth.py
+  s_e70a0ac091d9d0::t_1cb95630ba8fc3 1-160
+docs/guide/factors/totp.md
+  s_e70a0ac091d9d0::t_fe076c3646deac 1-121
+docs/guide/mfa.md
+  s_e70a0ac091d9d0::t_e0151b5fe09eec 69-70,124-126,189
+examples/10_factors_totp/README.md
+  s_e70a0ac091d9d0::t_ab6a04fb4a8939 1-29
+examples/10_factors_totp/forms.py
+  s_e70a0ac091d9d0::t_27f0be27d3e9d7 1-19
+examples/10_factors_totp/templates/account.html
+  s_e70a0ac091d9d0::t_cf08895519ffcc 1-28
+examples/10_factors_totp/templates/enroll.html
+  s_e70a0ac091d9d0::t_63e2c4caf2b041 1-22
+examples/10_factors_totp/templates/sign_in.html
+  s_e70a0ac091d9d0::t_72a62ab63fc95b 1-17
+examples/10_factors_totp/templates/sign_up.html
+  s_e70a0ac091d9d0::t_4842b2f8cf3ffb 1-16
+examples/10_factors_totp/templates/verify.html
+  s_e70a0ac091d9d0::t_04b5de29cab596 1-16
+uv.lock
+  s_e70a0ac091d9d0::t_6bc41094c2c2ae 29,2274-2318
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "66cc1e32ed0fa68afdc326bde1540fb5b2ef34a6",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
