@@ -148,14 +148,19 @@ async def finish(
             )
             if "username" in session.context:
                 try:
-                    await connection.execute(
-                        users.insert().values(
-                            id=enrollment.identity_id,
-                            username=session.context["username"],
+                    async with connection.begin_nested():
+                        await connection.execute(
+                            users.insert().values(
+                                id=enrollment.identity_id,
+                                username=session.context["username"],
+                            )
                         )
-                    )
                 except sqlalchemy.exc.IntegrityError:
-                    raise HTTPException(409, "Choose another username") from None
+                    await passkeys.delete(enrollment)
+                    await sessions.delete(session)
+                    return JSONResponse(
+                        {"detail": "Choose another username"}, status_code=409
+                    )
 
             await sessions.delete(session)
             return {"next": "/sign-in" if "username" in session.context else "/"}

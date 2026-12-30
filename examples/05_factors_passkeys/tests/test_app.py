@@ -93,3 +93,31 @@ def test_manage_passkeys(
     assert "Laptop" in client.post("/keys/2/rename", data={"label": "Laptop"}).text
     response = client.post("/keys/1/remove")
     assert "Laptop" in response.text and "My passkey" not in response.text
+
+
+def test_username_taken_during_registration(
+    client: TestClient, database: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import types
+    from unittest.mock import Mock
+
+    import webauthn
+
+    client.headers["origin"] = ORIGIN
+    client.post("/register/start", data={"username": "alice"})
+    with sqlite3.connect(database) as db:
+        db.execute("INSERT INTO users VALUES ('other','alice')")
+    monkeypatch.setattr(
+        webauthn,
+        "verify_registration_response",
+        Mock(
+            return_value=types.SimpleNamespace(
+                credential_id=b"first", credential_public_key=b"public", sign_count=0
+            )
+        ),
+    )
+    assert client.post("/finish", json={}).status_code == 409
+    assert client.post("/finish", json={}).status_code == 400
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT id FROM webauthn_enrollments").fetchone() is None
+        assert db.execute("SELECT id FROM webauthn_states").fetchone() is None
