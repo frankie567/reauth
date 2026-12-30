@@ -730,10 +730,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connect-resend" class="md-nav__link">
+  <a href="#email-sending" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Connect Resend
+        Email sending
       </span>
     </span>
   </a>
@@ -745,17 +745,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Consume the link and sign out existing sessions
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
       </span>
     </span>
   </a>
@@ -2219,10 +2208,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connect-resend" class="md-nav__link">
+  <a href="#email-sending" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Connect Resend
+        Email sending
       </span>
     </span>
   </a>
@@ -2234,17 +2223,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Consume the link and sign out existing sessions
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
       </span>
     </span>
   </a>
@@ -2364,9 +2342,9 @@ already has all the columns needed for recovery on the users table.</p>
 <span class="nb">export</span><span class="w"> </span><span class="nv">EMAIL_FROM</span><span class="o">=</span><span class="s2">"Reauth &lt;no-reply@your-verified-domain.com&gt;"</span>
 just<span class="w"> </span>run
 </code></pre></div>
-<p>Open <a href="http://localhost:8000/sign-up">http://localhost:8000/sign-up</a> and create an account with an address you control.
-Choose <strong>Forgot your password?</strong> on the sign-in page. Follow the newest email
-link in a JavaScript-enabled browser and sign in with the replacement password.
+<p>Open <code>http://localhost:8000/sign-up</code> and create an account with an address you control.
+Choose <strong>Forgot your password?</strong> on the sign-in page. Follow the newest link
+in your inbox, choose a new password and sign in again.
 Use a verified Resend sender and disable email tracking.</p>
 <h2 id="request-a-link">Request a link</h2>
 <!-- fmt: off -->
@@ -2382,29 +2360,44 @@ Use a verified Resend sender and disable email tracking.</p>
     <span class="n">user_id</span> <span class="o">=</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">scalar</span><span class="p">(</span>
         <span class="n">sqlalchemy</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">email</span> <span class="o">==</span> <span class="n">form</span><span class="o">.</span><span class="n">email</span><span class="p">)</span>
     <span class="p">)</span>
-    <span class="k">if</span> <span class="n">user_id</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"forgot.html"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"sent"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+    <span class="k">if</span> <span class="n">user_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">response</span>
+    <span class="k">try</span><span class="p">:</span>
         <span class="n">token</span> <span class="o">=</span> <span class="k">await</span> <span class="n">password_factor</span><span class="o">.</span><span class="n">forgot_password</span><span class="p">(</span><span class="n">user_id</span><span class="p">)</span>
-        <span class="n">link</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'APP_ORIGIN'</span><span class="p">]</span><span class="si">}</span><span class="s2">/reset-password#</span><span class="si">{</span><span class="n">token</span><span class="si">}</span><span class="s2">"</span>
-        <span class="n">background</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span>
-            <span class="n">send_email</span><span class="p">,</span>
-            <span class="n">form</span><span class="o">.</span><span class="n">email</span><span class="p">,</span>
-            <span class="s2">"Reset your password"</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">"Choose a new password within 30 minutes:</span><span class="se">\n</span><span class="si">{</span><span class="n">link</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">If you didn't request this, ignore this email."</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"forgot.html"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"sent"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+    <span class="k">except</span> <span class="n">NotEnrolledPasswordException</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">response</span>
+
+    <span class="n">reset_path</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">url_for</span><span class="p">(</span><span class="s2">"reset_form"</span><span class="p">)</span><span class="o">.</span><span class="n">path</span>
+    <span class="n">link</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">URL</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"APP_ORIGIN"</span><span class="p">])</span>
+        <span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">reset_path</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">include_query_params</span><span class="p">(</span><span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">background</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span>
+        <span class="n">send_email</span><span class="p">,</span>
+        <span class="n">form</span><span class="o">.</span><span class="n">email</span><span class="p">,</span>
+        <span class="s2">"Reset your password"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"Choose a new password within 30 minutes:</span><span class="se">\n</span><span class="si">{</span><span class="n">link</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">If you didn't request this, ignore this email."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">response</span>
 </code></pre></div>
 <!-- fmt: on -->
 
 <p>Look up the normalized email and pass the identity ID to
 <a href="../../../reference/factors/password/"><code>forgot_password()</code></a>. Reauth replaces any
 pending reset and stores an identifier, a verifier and an expiry. Only the
-caller receives the complete token. Show everyone the same confirmation, even
-when the address is unknown.</p>
-<p>Build the link from the configured origin. Putting the token after <code>#</code> keeps
-it out of the initial HTTP request and access logs. The reset page copies it
-into a hidden field and clears the fragment from browser history. Opening the
-link is harmless, including when a mail scanner opens it first.</p>
-<h2 id="connect-resend">Connect Resend</h2>
+caller receives the complete token. Show the same confirmation when the
+address is unknown or the account has no password. In the latter case,
+<code>forgot_password()</code> raises <code>NotEnrolledPasswordException</code>.</p>
+<p>Use <code>request.url_for()</code> to find the reset form's path and <code>APP_ORIGIN</code> to
+choose the trusted host. The link carries the token in the query string.
+The example disables Uvicorn's access log to keep the token out of it.
+If you run a proxy, omit query strings from its logs too.</p>
+<h2 id="email-sending">Email sending</h2>
+<p>Reauth generates the reset token. Your application sends the email.
+This example uses <a href="https://resend.com/">Resend</a>. To use another provider,
+replace <code>send_email()</code> and configure its credentials at startup.</p>
 <p>Create a <a href="https://resend.com/api-keys">sending key</a> restricted to a verified
 domain and use an address on that domain as <code>EMAIL_FROM</code>. Disable link and
 open tracking for authentication emails. For a first local test, Resend's
@@ -2412,7 +2405,7 @@ open tracking for authentication emails. For a first local test, Resend's
 can deliver to your own Resend account address.</p>
 <!-- fmt: off -->
 
-<div class="highlight"><span class="filename">delivery.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_email</span><span class="p">(</span><span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="highlight"><span class="filename">notifications/email.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_email</span><span class="p">(</span><span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">async</span> <span class="k">with</span> <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">()</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
             <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
@@ -2437,7 +2430,14 @@ message. The example logs failures without recording the address or message.</p>
 <h2 id="consume-the-link-and-sign-out-existing-sessions">Consume the link and sign out existing sessions</h2>
 <!-- fmt: off -->
 
-<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/reset-password"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
+<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/reset-password"</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">reset_form</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span>
+        <span class="n">request</span><span class="p">,</span> <span class="s2">"reset.html"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"token"</span><span class="p">:</span> <span class="n">token</span><span class="p">},</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Referrer-Policy"</span><span class="p">:</span> <span class="s2">"origin"</span><span class="p">}</span>
+    <span class="p">)</span>
+
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/reset-password"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">reset_password</span><span class="p">(</span>
     <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
@@ -2467,7 +2467,9 @@ message. The example logs failures without recording the address or message.</p>
 </code></pre></div>
 <!-- fmt: on -->
 
-<p>The browser posts the new password and token together. Reauth verifies expiry,
+<p>Opening the link only renders a form with the token in a hidden field.
+A mail scanner can open the link without consuming it. The browser posts
+the new password and token together. Reauth verifies expiry,
 changes the password hash and clears the pending reset. The application revokes
 all of Alice's sessions in the same transaction. She signs in again using her
 new password. Open the original link again and submit another password. The
@@ -2478,10 +2480,6 @@ server rejects the used token when you submit the form.</p>
 <code>await password_factor.update_password(user.id, current_password, new_password)</code>
 from her signed-in account. This verifies the old password and also clears pending resets.</p>
 </div>
-<h2 id="what-to-change-for-production">What to change for production</h2>
-<p>Verify addresses at registration. Add per-address and per-client limits and
-monitor delivery failures. A provider quota can be exhausted by one caller.
-Use a durable delivery queue if messages must survive application restarts.</p>
 
 
 

@@ -930,10 +930,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connect-resend" class="md-nav__link">
+  <a href="#email-sending" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Connect Resend
+        Email sending
       </span>
     </span>
   </a>
@@ -2241,10 +2241,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#connect-resend" class="md-nav__link">
+  <a href="#email-sending" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Connect Resend
+        Email sending
       </span>
     </span>
   </a>
@@ -2463,7 +2463,10 @@ and gives the application the raw code once.</p>
 <p>Only the browser that started this request has the authentication cookie.
 Alice can read the email on her phone and enter the code back on her laptop.
 A fresh request starts a new session and replaces the browser's cookie.</p>
-<h2 id="connect-resend">Connect Resend</h2>
+<h2 id="email-sending">Email sending</h2>
+<p>Reauth generates the one-time code. Your application sends the email.
+This example uses <a href="https://resend.com/">Resend</a>. To use another provider,
+replace <code>send_email()</code> and configure its credentials at startup.</p>
 <p>Create a <a href="https://resend.com/api-keys">sending key</a> restricted to a verified
 domain and use an address on that domain as <code>EMAIL_FROM</code>. Disable link and
 open tracking for authentication emails. For a first local test, Resend's
@@ -2471,7 +2474,7 @@ open tracking for authentication emails. For a first local test, Resend's
 can deliver to your own Resend account address.</p>
 <!-- fmt: off -->
 
-<div class="highlight"><span class="filename">delivery.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_email</span><span class="p">(</span><span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="highlight"><span class="filename">notifications/email.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">send_email</span><span class="p">(</span><span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">subject</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">async</span> <span class="k">with</span> <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">()</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
             <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
