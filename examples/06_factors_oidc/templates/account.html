@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Your account{% endblock %}
+{% block label %}You're signed in{% endblock %}
+{% block content %}
+  <h1 id="page-title">Identity {{ user.id }}</h1>
+  <p class="intro">Signed in with OpenID Connect.</p>
+  <form method="post" action="/sign-out">
+    <button class="secondary" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+  </form>
+{% endblock %}
+{% block footer %}Your account. Your space.{% endblock %}

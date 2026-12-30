@@ -13,6 +13,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ### Added
 
+- Connect a configurable OpenID provider with a new guide and runnable example.
 - Register and manage discoverable passkeys in a new passwordless FastAPI example and guide.
 - Add password recovery with Resend in a new guide and FastAPI example.
 - Refresh and revoke bearer tokens in a new FastAPI guide with a live API client.

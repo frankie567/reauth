@@ -1,0 +1,94 @@
+import collections.abc
+import pathlib
+import sqlite3
+import urllib.parse
+from unittest.mock import AsyncMock
+
+import pytest
+from fastapi.testclient import TestClient
+from reauth.factors.oauth2.base import TokenResponse
+from reauth.integrations.sqlalchemy.oauth2 import SQLAlchemyOIDCFactor
+
+from main import app
+
+ORIGIN = "https://testserver.local"
+
+
+@pytest.fixture
+def database(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pathlib.Path:
+    path = tmp_path / "test.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{path}")
+    monkeypatch.setenv("TOKEN_KEY", "ab" * 32)
+    monkeypatch.setenv("APP_ORIGIN", ORIGIN)
+    monkeypatch.setenv("COOKIE_SECURE", "true")
+    monkeypatch.setenv("OIDC_CLIENT_ID", "client")
+    monkeypatch.setenv("OIDC_CLIENT_SECRET", "example")
+    monkeypatch.setenv("OIDC_DISCOVERY_ENDPOINT", "https://example.com/discovery")
+    monkeypatch.setattr(
+        SQLAlchemyOIDCFactor,
+        "_get_discovery_document",
+        AsyncMock(
+            return_value={"authorization_endpoint": "https://example.com/authorize"}
+        ),
+    )
+    return path
+
+
+@pytest.fixture
+def client(database: pathlib.Path) -> collections.abc.Iterator[TestClient]:
+    with TestClient(app, base_url=ORIGIN) as client:
+        yield client
+
+
+def start(client: TestClient) -> str:
+    response = client.post(
+        "/sign-in", headers={"origin": ORIGIN}, follow_redirects=False
+    )
+    params = urllib.parse.parse_qs(
+        urllib.parse.urlsplit(response.headers["location"]).query
+    )
+    assert params["redirect_uri"] == [ORIGIN + "/callback"]
+    assert params["state"] == [client.cookies["oauth_state"]]
+    assert params["code_challenge_method"] == ["S256"]
+    assert params["nonce"]
+    return params["state"][0]
+
+
+def test_sign_in(
+    client: TestClient, database: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exchange = AsyncMock(
+        return_value=TokenResponse(
+            account_id="123",
+            access_token="provider-token",
+            expires_at=None,
+            refresh_token="refresh",
+            refresh_token_expires_at=None,
+            id_token="id",
+        )
+    )
+    monkeypatch.setattr(SQLAlchemyOIDCFactor, "exchange_code", exchange)
+    for _ in range(2):
+        state = start(client)
+        response = client.get("/callback", params={"state": state, "code": "code"})
+        assert "Identity 1" in response.text
+        assert "oauth_state" not in client.cookies
+        client.post("/sign-out", headers={"origin": ORIGIN})
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT id FROM users").fetchall() == [(1,)]
+        assert db.execute(
+            "SELECT account_id,access_token,refresh_token,id_token FROM oauth2_enrollments"
+        ).fetchall() == [("123", "", None, None)]
+
+
+def test_rejected_callback(client: TestClient, database: pathlib.Path) -> None:
+    assert client.post("/sign-in").status_code == 403
+    state = start(client)
+    for value in ["wrong", state]:
+        response = client.get(
+            "/callback", params={"state": value, "error": "access_denied"}
+        )
+        assert "Sign-in failed" in response.text
+        assert "access_token" not in client.cookies
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT id FROM oauth2_states").fetchone() is None
