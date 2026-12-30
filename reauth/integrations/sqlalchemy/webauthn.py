@@ -198,7 +198,7 @@ class SQLAlchemyWebAuthnFactor(TransactionMixin, WebAuthnFactor):
             sqlalchemy.exc.IntegrityError: If the insert violates a constraint, including
                 when a concurrent registration inserts the same credential for the RP.
                 The caller must roll back the transaction.
-        """  # noqa: DOC502
+        """  # ruff: ignore[extraneous-docstring-exception]
         self._require_transaction()
         values = dataclasses.asdict(enrollment)
         if enrollment.id is None:

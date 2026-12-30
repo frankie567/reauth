@@ -202,7 +202,7 @@ class IdentitySessionService(abc.ABC):
             InvalidSessionTokenException: If the token is malformed, unknown,
                 revoked, or belongs to a replaced session.
             ExpiredSessionException: If the access token has expired.
-        """  # noqa: DOC502
+        """  # ruff: ignore[extraneous-docstring-exception]
         logger.debug("Identity session validation attempted")
         try:
             parts = self.token_provider.parse(token)
@@ -301,7 +301,7 @@ class IdentitySessionService(abc.ABC):
                 Family revocation is pending in the caller's transaction and must
                 be committed despite this exception.
             TokenGenerationException: If credential generation repeatedly collides.
-        """  # noqa: DOC502
+        """  # ruff: ignore[extraneous-docstring-exception]
         logger.debug("Identity session refresh attempted")
         previous_session = await self._validate_refresh_token(token)
         for attempt in range(3):

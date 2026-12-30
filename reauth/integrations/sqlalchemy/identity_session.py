@@ -105,7 +105,7 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
-        """  # noqa: DOC502
+        """  # ruff: ignore[extraneous-docstring-exception]
         self.connection = connection
         self._require_transaction()
         self.table = table
@@ -128,7 +128,7 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
                 or revoked.
             TokenIdentifierCollision: If either identifier already exists.
             sqlalchemy.exc.IntegrityError: If another integrity constraint fails.
-        """  # noqa: DOC502
+        """  # ruff: ignore[extraneous-docstring-exception]
         self._require_transaction()
         if (
             identity_session.family_id is not None
@@ -217,7 +217,7 @@ class SQLAlchemyIdentitySessionService(TransactionMixin, IdentitySessionService)
         Raises:
             TokenIdentifierCollision: If either replacement identifier already exists.
             sqlalchemy.exc.IntegrityError: If another integrity constraint fails.
-        """  # noqa: DOC502
+        """  # ruff: ignore[extraneous-docstring-exception]
         self._require_transaction()
         root = await self._lock_family(previous_session.family_id)
         if root is None or root.revoked_at is not None:

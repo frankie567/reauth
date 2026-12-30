@@ -45,8 +45,8 @@ dev = [
     "aiosqlite>=0.22.1",
     "asyncpg>=0.31.0",
     "asyncmy>=0.2.10",
-    "zensical>=0.0.63",
-    "mkdocstrings-python>=2.0.8",
+    "zensical>=0.1.7",
+    "mkdocstrings-python>=2.0.12",
     "pre-commit>=4.6.2",
     "hatchling>=1.32.3",
     "keepachangelog>=2.0.0",
@@ -59,7 +59,7 @@ target-version = "py314"
 
 [tool.ruff.lint]
 preview = true
-extend-select = ["I", "TRY", "UP", "DOC", "B904", "TRY003"]
+extend-select = ["I", "TRY", "UP", "DOC", "raise-without-from-inside-except", "raise-exception-with-message"]
 per-file-ignores = { "tests/**" = ["DOC"] }
 
 [tool.pytest.ini_options]

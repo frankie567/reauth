@@ -96,7 +96,7 @@ class SQLAlchemyEmailOTPFactor(TransactionMixin, EmailOTPFactor):
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
-        """  # noqa: DOC502
+        """  # ruff: ignore[extraneous-docstring-exception]
         self.connection = connection
         self._require_transaction()
         self.table = table
