@@ -143,5 +143,4 @@ FastAPI application connects password sign-in, SQLAlchemy storage, and a session
 cookie. Then [add multi-factor authentication](mfa.md) to see how a policy
 decides when to ask for a second factor.
 
-Use the [example source](https://github.com/frankie567/reauth/tree/main/examples)
-alongside your plan to see where each piece fits in your application.
+[Browse all examples](https://github.com/frankie567/reauth/tree/main/examples){ .md-button }
