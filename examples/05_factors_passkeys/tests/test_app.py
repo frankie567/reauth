@@ -47,6 +47,12 @@ def test_discovery(client: TestClient) -> None:
     assert client.post("/finish", json={}).status_code == 400
 
 
+def test_expired_session(client: TestClient) -> None:
+    response = client.post("/add/start", headers={"origin": ORIGIN})
+    assert response.history[0].status_code == 303
+    assert response.url.path == "/sign-in"
+
+
 def test_manage_passkeys(
     client: TestClient, monkeypatch: pytest.MonkeyPatch, database: pathlib.Path
 ) -> None:

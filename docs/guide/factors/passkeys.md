@@ -7,6 +7,8 @@ The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/
 The [WebAuthn factor](../../reference/factors/webauthn.md) verifies the browser's
 responses and associates each credential with its owner.
 
+[Try the live example](https://reauth-example-05.fastapicloud.dev/sign-in).
+
 ## Run the example
 
 --8<-- "examples/05_factors_passkeys/README.md:run"
