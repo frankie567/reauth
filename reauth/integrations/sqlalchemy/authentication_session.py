@@ -84,7 +84,7 @@ class SQLAlchemyAuthenticationSessionService(
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
-        """  # ruff: ignore[DOC502]
+        """  # ruff: ignore[extraneous-docstring-exception]
         self.connection = connection
         self._require_transaction()
         self.table = table
@@ -106,7 +106,7 @@ class SQLAlchemyAuthenticationSessionService(
             TokenIdentifierCollision: If the token identifier already exists.
             MissingTransactionException: If the connection has no active transaction.
             sqlalchemy.exc.IntegrityError: If another integrity constraint fails.
-        """  # ruff: ignore[DOC502]
+        """  # ruff: ignore[extraneous-docstring-exception]
         self._require_transaction()
         values = dataclasses.asdict(authentication_session)
         if authentication_session.id is None:
@@ -144,7 +144,7 @@ class SQLAlchemyAuthenticationSessionService(
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
-        """  # ruff: ignore[DOC502]
+        """  # ruff: ignore[extraneous-docstring-exception]
         self._require_transaction()
         result = await self.connection.execute(
             sqlalchemy.select(

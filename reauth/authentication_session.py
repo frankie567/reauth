@@ -150,7 +150,7 @@ async def evaluate_policy(
     Raises:
         InvalidPolicyHistoryException: No path matches the recorded verifications.
         DuplicateFactorIdentifierException: Different factors share an identifier.
-    """  # ruff: ignore[DOC502]
+    """  # ruff: ignore[extraneous-docstring-exception]
     logger.debug("Evaluating authentication policy", extra={"session_id": session.id})
     factors_by_identifier: dict[str, FactorBase[typing.Any]] = {}
     enrolled: dict[FactorBase[typing.Any], bool] = {}
@@ -403,7 +403,7 @@ class AuthenticationSessionService(abc.ABC):
             InvalidSessionTokenException: If the token is invalid or does not correspond to any session.
             ExpiredSessionException: If the session corresponding to the token has expired.
             PolicyChangedException: If the policy invalidated the session. Commit the deletion.
-        """  # ruff: ignore[DOC502]
+        """  # ruff: ignore[extraneous-docstring-exception]
         session, _ = await self._validate(token)
         return session
 
@@ -485,7 +485,7 @@ class AuthenticationSessionService(abc.ABC):
             IdentityNotAttachedException: If no identity ID was supplied.
             IdentityMismatchException: If the session is attached to a different identity.
             UnavailableFactorException: If the factor is not available for the session.
-        """  # ruff: ignore[DOC502]
+        """  # ruff: ignore[extraneous-docstring-exception]
         authentication_session = await self.validate(token)
         if (
             authentication_session.identity_id is not None
@@ -542,7 +542,7 @@ class AuthenticationSessionService(abc.ABC):
             IdentityNotAttachedException: If no identity_id is attached to the session.
             FactorsRemainingException: If there are still available factors.
             UnsatisfiablePolicyException: If a requirement cannot be met.
-        """  # ruff: ignore[DOC502]
+        """  # ruff: ignore[extraneous-docstring-exception]
         authentication_session, result = await self._validate(token)
         logger.debug(
             "Session completion attempted",

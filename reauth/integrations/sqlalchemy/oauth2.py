@@ -90,7 +90,7 @@ class SQLAlchemyOAuth2Mixin(TransactionMixin):
 
         Raises:
             MissingTransactionException: If the connection has no active transaction.
-        """  # ruff: ignore[DOC502]
+        """  # ruff: ignore[extraneous-docstring-exception]
         self.connection = connection
         self._require_transaction()
         self.table = table
