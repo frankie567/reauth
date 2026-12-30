@@ -88,7 +88,8 @@ just used a code, wait for the display to change before trying again.
 
     ```python
     from reauth.integrations.sqlalchemy.hotp import (
-        SQLAlchemyHOTPFactor, create_hotp_enrollment_table,
+        SQLAlchemyHOTPFactor,
+        create_hotp_enrollment_table,
     )
 
     hotp_enrollments = create_hotp_enrollment_table(metadata)
