@@ -1,0 +1,21 @@
+.github/workflows/build.yml
+  s_1f30efcbce76f6::t_0049e15b6e9bad 12-15
+.github/workflows/dependency-review.yml
+  s_1f30efcbce76f6::t_0049e15b6e9bad 7-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "767960b506a17aee4cee89a7505165f0f0cae132",
+  "prompts": {},
+  "sessions": {
+    "s_1f30efcbce76f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c6ae-8f80-74c2-a5b5-55c49ce7e969",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
