@@ -1,0 +1,44 @@
+examples/03_identity_session/main.py
+  s_e70a0ac091d9d0::t_0f02c3a16585a5 88,92-93,121,134-135
+  s_e70a0ac091d9d0::t_deb1a697129646 123-125
+examples/03_identity_session/README.md
+  s_e70a0ac091d9d0::t_0f02c3a16585a5 5,13-14,18-19
+  s_e70a0ac091d9d0::t_9a4a1ebc26a091 20
+examples/03_identity_session/auth.py
+  s_e70a0ac091d9d0::t_0f02c3a16585a5 61
+docs/guide/identity-session.md
+  s_e70a0ac091d9d0::t_67375c381dfa20 3-5,7-9,11-12,18,20-28,30-31,33-36,42-43,47-69,73-84,107-109,111,114-116,126-129,132,135-140,150-154,161-162,165-166,169
+  s_e70a0ac091d9d0::t_eb8118d3674888 170
+examples/03_identity_session/tests/test_app.py
+  s_e70a0ac091d9d0::t_354c0f837d478c 78-82,90,97
+  s_e70a0ac091d9d0::t_7dba1b5c680b93 2,76-77,87-89,91-92,96,101
+  s_7b6d94bd3dc773::t_e29c1e8bbb3d37 84-85
+  s_e70a0ac091d9d0::t_deb1a697129646 83,86,93-95,98-100
+  s_7b6d94bd3dc773::t_c3a7e3d18f41e5 102-103
+examples/03_identity_session/demo.html
+  s_e70a0ac091d9d0::t_0f02c3a16585a5 25-31,42,50,64,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7bc923126742820d06a9bf2d7d6c90006214da90",
+  "prompts": {},
+  "sessions": {
+    "s_7b6d94bd3dc773": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c646-fa86-70a0-b8c8-258022d805d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}

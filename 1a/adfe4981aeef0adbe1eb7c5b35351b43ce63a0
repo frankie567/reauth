@@ -1,0 +1,19 @@
+examples/03_identity_session/tests/test_app.py
+  s_93baceb2f71bf4::t_682025486b2d77 73-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1aadfe4981aeef0adbe1eb7c5b35351b43ce63a0",
+  "prompts": {},
+  "sessions": {
+    "s_93baceb2f71bf4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c624-b184-7a71-917c-c7166f44ce96",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
