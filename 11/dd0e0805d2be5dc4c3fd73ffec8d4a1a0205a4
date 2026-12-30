@@ -1,0 +1,46 @@
+examples/03_identity_session/README.md
+  s_e70a0ac091d9d0::t_ed55321e7250c6 1-24
+examples/03_identity_session/demo.html
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-70
+examples/03_identity_session/justfile
+  s_e70a0ac091d9d0::t_b5a6d20118bc85 1-18
+zensical.toml
+  s_e70a0ac091d9d0::t_58e83568adb009 18
+examples/03_identity_session/database.py
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-63
+examples/03_identity_session/auth.py
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-4,6-14,16-70
+  s_e70a0ac091d9d0::t_288e72de00c76e 5,15
+docs/guide/identity-session.md
+  s_e70a0ac091d9d0::t_ed55321e7250c6 1-142
+examples/03_identity_session/main.py
+  s_e70a0ac091d9d0::t_288e72de00c76e 11-14,16-20,55-57,84-86,91-97,110-112,114-115,124-128,131-137,146-147
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-10,15,21-54,58-83,87-90,98-109,113,116-123,129-130,138-145,148
+examples/03_identity_session/forms.py
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-15
+CHANGELOG.md
+  s_e70a0ac091d9d0::t_58e83568adb009 16
+examples/03_identity_session/pyproject.toml
+  s_e70a0ac091d9d0::t_58e83568adb009 1-31
+examples/03_identity_session/tests/test_app.py
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-39,47,57-60,64
+  s_e70a0ac091d9d0::t_288e72de00c76e 40-46,48-56,61-63,65-72
+uv.lock
+  s_e70a0ac091d9d0::t_12ba7a42d1b7bb 21,1925-1963
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11dd0e0805d2be5dc4c3fd73ffec8d4a1a0205a4",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
