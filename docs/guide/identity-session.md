@@ -121,6 +121,7 @@ For a normal sign-out, skip the replay step or sign in again first.
 Revocation also accepts a replaced or expired token from the family.
 
 ```bash
+access=$(jq -r .access_token <<< "$pair")
 curl -i -X POST "$api/sign-out" -H "Authorization: Bearer $access"
 unset access pair previous
 ```
