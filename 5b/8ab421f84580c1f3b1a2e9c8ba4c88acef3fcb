@@ -1,0 +1,27 @@
+examples/08_factors_github/auth.py
+  s_e56ab6eb0d1ff1::t_ea0937c66df0e9 1,47-56,65-66,69-71
+examples/08_factors_github/main.py
+  s_e56ab6eb0d1ff1::t_ace5cf90788c0f 20,54-56,61-63,70
+examples/08_factors_github/static/style.css
+  s_e56ab6eb0d1ff1::t_2396141ccef5e0 92,100
+examples/08_factors_github/templates/sign_in.html
+  s_e56ab6eb0d1ff1::t_efe19e7955c47d 8-14
+examples/08_factors_github/tests/test_app.py
+  s_e56ab6eb0d1ff1::t_f8cdb81a128800 7,78-96,106-111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5b8ab421f84580c1f3b1a2e9c8ba4c88acef3fcb",
+  "prompts": {},
+  "sessions": {
+    "s_e56ab6eb0d1ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c63d-e119-7da1-ac86-90daa1eff298",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
