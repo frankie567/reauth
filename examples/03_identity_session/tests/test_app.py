@@ -70,3 +70,13 @@ def test_revoke(client: TestClient) -> None:
         ).status_code
         == 401
     )
+
+
+def test_unknown_email(client: TestClient, database: pathlib.Path) -> None:
+    with sqlite3.connect(database) as connection:
+        connection.execute("DELETE FROM users")
+    response = client.post(
+        "/sign-in", json={"email": "reauth@example.com", "password": "example-password"}
+    )
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid email or password"}
