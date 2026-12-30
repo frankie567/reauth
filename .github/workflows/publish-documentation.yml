@@ -126,8 +126,17 @@ jobs:
                   ref: gh-pages
                   persist-credentials: false
 
-            - name: Check that the production site exists
-              run: test -s index.html
+            - name: Check production and the affected preview before publishing
+              env:
+                  PR: ${{ needs.update.outputs.pr }}
+                  REMOVE: ${{ needs.update.outputs.remove }}
+              run: |
+                  test -s index.html
+                  if [[ "$REMOVE" == true ]]; then
+                      test ! -e "pr-preview/pr-$PR"
+                  elif [[ -n "$PR" ]]; then
+                      test -s "pr-preview/pr-$PR/index.html"
+                  fi
 
             - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
               with:
