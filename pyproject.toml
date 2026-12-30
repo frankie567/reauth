@@ -18,7 +18,7 @@ password = [
     "pwdlib[argon2]>=0.4.2",
 ]
 webauthn = [
-    "webauthn>=3.0.1",
+    "webauthn>=3.1.0",
 ]
 
 [project.urls]
@@ -51,7 +51,7 @@ dev = [
     "hatchling>=1.32.3",
     "keepachangelog>=2.0.0",
     "pwdlib[argon2]>=0.4.2",
-    "webauthn>=3.0.1",
+    "webauthn>=3.1.0",
 ]
 
 [tool.ruff]
