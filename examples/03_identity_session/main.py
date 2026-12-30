@@ -85,12 +85,12 @@ async def sign_in(
         token, enrollment.identity_id, password_factor
     )
     identity_id, factors = await authentication_sessions.complete(token)
-    access, refresh, session = await sessions.issue(
+    access_token, refresh_token, session = await sessions.issue(
         identity_id, verified_factors=factors, refresh_token=True
     )
     return {
-        "access_token": access,
-        "refresh_token": refresh,
+        "access_token": access_token,
+        "refresh_token": refresh_token,
         "expires_at": session.expires_at,
     }
 
@@ -118,9 +118,11 @@ async def me(bearer: Bearer, sessions: IdentitySessions):
 
 # --8<-- [start:refresh]
 @app.post("/refresh")
-async def refresh_session(form: RefreshForm, sessions: IdentitySessions):
+async def refresh(form: RefreshForm, sessions: IdentitySessions):
     try:
-        access, refresh, session = await sessions.refresh(form.refresh_token)
+        access_token, refresh_token, session = await sessions.refresh(
+            form.refresh_token
+        )
     except (
         InvalidRefreshTokenException,
         ExpiredRefreshTokenException,
@@ -129,8 +131,8 @@ async def refresh_session(form: RefreshForm, sessions: IdentitySessions):
         # Return normally so the transaction commits any family revocation.
         return JSONResponse({"detail": "Sign in again"}, status_code=401)
     return {
-        "access_token": access,
-        "refresh_token": refresh,
+        "access_token": access_token,
+        "refresh_token": refresh_token,
         "expires_at": session.expires_at,
     }
 

@@ -58,7 +58,7 @@ def get_identity_sessions(connection: Connection) -> SQLAlchemyIdentitySessionSe
         token_provider=token_provider("access_"),
         refresh_token_provider=token_provider("refresh_"),
         default_lifetime=datetime.timedelta(minutes=5),
-        default_refresh_token_lifetime=datetime.timedelta(hours=1),
+        default_refresh_token_lifetime=datetime.timedelta(days=7),
     )
 
 

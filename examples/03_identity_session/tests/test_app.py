@@ -1,4 +1,5 @@
 import collections.abc
+import datetime
 import pathlib
 import sqlite3
 
@@ -70,6 +71,34 @@ def test_revoke(client: TestClient) -> None:
         ).status_code
         == 401
     )
+
+
+def test_refresh_deadline(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    now = datetime.datetime(2026, 1, 5, tzinfo=datetime.UTC)
+
+    def timestamp() -> int:
+        return int(now.timestamp())
+
+    monkeypatch.setattr("reauth.identity_session.get_current_timestamp", timestamp)
+    monkeypatch.setattr(
+        "reauth.integrations.sqlalchemy.identity_session.get_current_timestamp",
+        timestamp,
+    )
+    pair = client.post(
+        "/sign-in", json={"email": "reauth@example.com", "password": "example-password"}
+    ).json()
+    assert pair["expires_at"] == timestamp() + 300
+
+    now += datetime.timedelta(days=7, minutes=-2)
+    replacement = client.post(
+        "/refresh", json={"refresh_token": pair["refresh_token"]}
+    ).json()
+    now += datetime.timedelta(minutes=2)
+    assert replacement["expires_at"] == timestamp()
+    response = client.post(
+        "/refresh", json={"refresh_token": replacement["refresh_token"]}
+    )
+    assert response.status_code == 401
 
 
 def test_unknown_email(client: TestClient, database: pathlib.Path) -> None:

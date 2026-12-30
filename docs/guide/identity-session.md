@@ -1,48 +1,87 @@
 # Refresh an API session
 
-Alice signs in to a command-line client. Five minutes later her access token expires.
-Can the client keep working without storing her password?
+Alice signs in to a command-line client on Monday. When she runs another
+command on Tuesday, her five-minute access token has expired. How can the
+client keep working without storing her password?
 
-Give it **two tokens**. The client presents the access token to the API and saves
-the refresh token for the moment it needs a new pair. Both belong to the same
-[identity session](../reference/identity_session.md).
+Give it **two tokens**. The client sends the **access token** with API
+requests. It keeps the **refresh token** to get a new pair when the access
+token expires. Alice can keep doing this for seven days from her first sign-in.
 
-The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/03_identity_session) supplies the snippets below.
-Open [Swagger UI](https://reauth-example-03.fastapicloud.dev/docs) or use the client below.
+The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/03_identity_session)
+shows how to implement this with an [identity session](../reference/identity_session.md).
 
 ## Try it here
 
 Choose **Sign in**, then **GET /me**. Choose **Refresh** and call **GET /me** again.
 You should see the same identity. Now try **Reuse old token**. The API rejects
-the request and revokes the whole session family. Sign in again to start over.
+the request and revokes every token issued since that sign-in.
 
-<iframe src="https://reauth-example-03.fastapicloud.dev/demo" title="Try API token rotation with a disposable account" loading="lazy" style="border:0;width:100%;height:21rem"></iframe>
+<iframe id="session-demo" src="https://reauth-example-03.fastapicloud.dev/demo" title="Try API token rotation with a disposable account" loading="lazy" style="display:block;border:0;width:100%"></iframe>
+<script>
+  const demo = document.getElementById("session-demo")
+  window.addEventListener("message", event => {
+    if (event.source !== demo.contentWindow || event.origin !== new URL(demo.src).origin) return
+    const height = event.data?.demoHeight
+    if (Number.isInteger(height) && height > 0) demo.height = height
+  })
+</script>
 
-The client generates disposable credentials and holds tokens only in memory.
-Reloading the page forgets them. Use **Sign out** to revoke them on the server.
+The client creates a disposable account and keeps the tokens in memory.
+Choose **Sign out** to revoke them before closing the page.
 
-## Run the example
+You can also open the hosted [interactive client](https://reauth-example-03.fastapicloud.dev/demo)
+or [Swagger UI](https://reauth-example-03.fastapicloud.dev/docs) in a separate tab.
+
+## Run locally
 
 --8<-- "examples/03_identity_session/README.md:run"
 
 ## Follow along with curl
 
-Run the blocks in order in the same shell with `curl`, `jq` and `openssl`.
-For a local server, change `api` to `http://localhost:8000`.
-
-### Create an account and sign in
+The commands below use the hosted API. Run them in the same terminal.
+If you started the server locally, set `api=http://localhost:8000` instead.
 
 ```bash
 api=https://reauth-example-03.fastapicloud.dev
-credentials=$(jq -n --arg email "$(openssl rand -hex 12)@example.com" \
-  --arg password "$(openssl rand -hex 24)" '{email: $email, password: $password}')
-curl -fsS "$api/sign-up" --json "$credentials"
-pair=$(curl -fsS "$api/sign-in" --json "$credentials")
-unset credentials
+```
+
+### Create a test account
+
+Choose a unique address at `example.com` and a throwaway password. Save the
+JSON in a variable so you can send the same details when you sign in.
+
+```bash
+credentials='{
+  "email": "alice-42@example.com",
+  "password": "only-for-this-demo"
+}'
+
+curl "$api/sign-up" --json "$credentials"
+```
+
+The API returns the registered address. If you see **Email already registered**,
+change `alice-42` and run the block again.
+
+### Sign in
+
+```bash
+curl "$api/sign-in" --json "$credentials"
 ```
 
 The [first sign-in flow](first-sign-in.md) used a cookie. Here the API returns
-JSON. Give each token its own prefix and set the two lifetimes independently.
+JSON with two tokens and the time when the access token expires. Keep this
+response handy for the next two requests.
+
+```json
+{
+  "access_token": "access_…",
+  "refresh_token": "refresh_…",
+  "expires_at": 1800000000
+}
+```
+
+Give each token its own prefix and set the two lifetimes independently.
 
 <!-- fmt: off -->
 
@@ -65,13 +104,16 @@ and verified factors come from the completed sign-in.
 
 ### Call a protected endpoint
 
+Replace `YOUR_ACCESS_TOKEN` with the full `access_token` value from sign-in.
+Keep the word `Bearer` and the space after it.
+
 ```bash
-access=$(jq -r .access_token <<< "$pair")
-curl -fsS "$api/me" -H "Authorization: Bearer $access"
+curl "$api/me" --header "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
-In Swagger UI, paste just the access token into **Authorize**. FastAPI's
-`HTTPBearer` extracts the credential. Reauth verifies it and checks expiry.
+You should see your account ID and `"factors": ["password"]`. In Swagger UI,
+paste only the token into **Authorize**. FastAPI's `HTTPBearer` extracts the
+credential. Reauth verifies it and checks expiry.
 
 <!-- fmt: off -->
 
@@ -81,19 +123,21 @@ In Swagger UI, paste just the access token into **Authorize**. FastAPI's
 
 <!-- fmt: on -->
 
-### Rotate the pair
+### Refresh the session
+
+Use the `refresh_token` from sign-in in the JSON body. You can try this
+immediately or wait five minutes for the access token to expire.
 
 ```bash
-previous=$(jq -c '{refresh_token}' <<< "$pair")
-pair=$(curl -fsS "$api/refresh" --json "$previous")
-curl -i "$api/me" -H "Authorization: Bearer $access"
-access=$(jq -r .access_token <<< "$pair")
-curl -fsS "$api/me" -H "Authorization: Bearer $access"
+curl "$api/refresh" --json '{"refresh_token": "YOUR_REFRESH_TOKEN"}'
 ```
 
-Expect a **401** for the old access token, then the original identity.
-Refresh works even after access expires. Each rotation preserves the original
-one-hour deadline. Refreshing after 58 minutes buys at most two more minutes.
+The response contains a **new pair**. Repeat the request to `/me` with the
+old access token to see **401 Unauthorized**. Then use the new access token.
+You should see the same account ID as before.
+
+Each refresh preserves the original seven-day deadline. If Alice refreshes
+two minutes before that deadline, her new access token lasts only two minutes.
 
 <!-- fmt: off -->
 
@@ -103,28 +147,26 @@ one-hour deadline. Refreshing after 58 minutes buys at most two more minutes.
 
 <!-- fmt: on -->
 
-!!! warning "Commit even when reuse fails"
+!!! warning "What if someone reuses a refresh token?"
+    Repeat the refresh request with the **original** refresh token. Reauth
+    revokes the whole session family, including the newest pair. Both the
+    refresh request and the next call to `/me` return **401 Unauthorized**.
+
     Reauth marks the family revoked before raising `ReusedRefreshTokenException`.
     Returning a response lets the function-scoped transaction commit that change.
     Raising an HTTP exception here would roll it back.
 
-Try replaying the previous refresh token. Both requests should now return **401**.
-
-```bash
-curl -i "$api/refresh" --json "$previous"
-curl -i "$api/me" -H "Authorization: Bearer $access"
-```
-
 ### Sign out
 
-For a normal sign-out, skip the replay step or sign in again first.
-Revocation also accepts a replaced or expired token from the family.
+Use the latest access token. If you tried reusing a refresh token, sign in
+again first and use the access token from that response.
 
 ```bash
-access=$(jq -r .access_token <<< "$pair")
-curl -i -X POST "$api/sign-out" -H "Authorization: Bearer $access"
-unset access pair previous
+curl --include --request POST "$api/sign-out" \
+  --header "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
+
+A successful sign-out returns **204 No Content**. Neither token can be used again.
 
 <!-- fmt: off -->
 
@@ -133,11 +175,3 @@ unset access pair previous
 ```
 
 <!-- fmt: on -->
-
-## What to change for production
-
-Use TLS and a platform credential store. Serialize refresh requests so two
-workers cannot accidentally replay a token. Replace both credentials together
-and require a fresh sign-in if renewal fails. Keep replaced rows until the
-family deadline so Reauth can detect reuse. Plan cleanup of expired accounts
-and sessions, and limit sign-in attempts.

@@ -22,7 +22,13 @@
 <script>
 const buttons = document.querySelectorAll("button")
 const log = document.querySelector("output")
-let pair, previous
+let pair, previousRefreshToken
+
+if (window.parent !== window) {
+  new ResizeObserver(() => {
+    window.parent.postMessage({demoHeight: document.body.offsetHeight}, "*")
+  }).observe(document.body)
+}
 
 async function request(path, data) {
   const response = await fetch(path, {
@@ -33,7 +39,7 @@ async function request(path, data) {
   const result = response.status === 204 ? {} : await response.json()
   let message = result.detail || "Signed out"
   if (result.access_token) {
-    previous = pair?.refresh_token
+    previousRefreshToken = pair?.refresh_token
     pair = result
     message = "Access expires at " + new Date(pair.expires_at * 1000).toLocaleTimeString()
   } else if (result.factors) {
@@ -41,7 +47,7 @@ async function request(path, data) {
   } else if (result.email) {
     message = "Account created"
   }
-  if (path === "/sign-out" || (path === "/refresh" && response.status === 401)) pair = previous = null
+  if (path === "/sign-out" || (path === "/refresh" && response.status === 401)) pair = previousRefreshToken = null
   log.textContent = [path + " · " + response.status + " · " + message, ...log.textContent.split("\n").slice(0, 3)].join("\n")
   return response.ok
 }
@@ -55,14 +61,14 @@ buttons.forEach((button, index) => {
         log.textContent = ""
         if (await request("/sign-up", credentials)) await request("/sign-in", credentials)
       } else if (index === 2 || index === 3) {
-        await request("/refresh", {refresh_token: index === 2 ? pair.refresh_token : previous})
+        await request("/refresh", {refresh_token: index === 2 ? pair.refresh_token : previousRefreshToken})
       } else {
         await request(index === 1 ? "/me" : "/sign-out")
       }
     } catch {
       log.textContent = "Could not reach the demo API. Try again."
     } finally {
-      buttons.forEach((b, i) => b.disabled = i === 0 ? !!pair : !pair || (i === 3 && !previous))
+      buttons.forEach((b, i) => b.disabled = i === 0 ? !!pair : !pair || (i === 3 && !previousRefreshToken))
     }
   }
 })
