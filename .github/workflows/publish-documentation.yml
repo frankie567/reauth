@@ -1,0 +1,142 @@
+name: Publish documentation
+
+on:
+    workflow_run:
+        workflows: [Build documentation]
+        types: [completed]
+    pull_request_target:
+        types: [closed]
+
+permissions: {}
+
+concurrency:
+    group: publish-documentation
+    queue: max
+
+jobs:
+    deploy:
+        if: >-
+            (github.event_name == 'pull_request_target' &&
+             github.event.pull_request.head.repo.full_name == github.repository &&
+             github.event.pull_request.user.login != 'dependabot[bot]') ||
+            (github.event.workflow_run.conclusion == 'success' &&
+             github.event.workflow_run.path == '.github/workflows/documentation.yml' &&
+             github.event.workflow_run.head_repository.full_name == github.repository &&
+             (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' ||
+              github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0].number))
+        runs-on: ubuntu-latest
+        permissions:
+            actions: read
+            contents: write
+            pull-requests: write
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        env:
+            PR: ${{ github.event.number || github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0].number || '' }}
+        steps:
+            - name: Harden the runner (Audit all outbound calls)
+              uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+              with:
+                  egress-policy: audit
+
+            - name: Check that the build is current
+              id: check
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  SHA: ${{ github.event.workflow_run.head_sha }}
+              run: |
+                  if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
+                      state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)
+                      [[ "$state" == closed ]] || exit 0
+                  elif [[ -z "$PR" ]]; then
+                      current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+                      [[ "$current" == "$SHA" ]] || exit 0
+                  else
+                      pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+                      jq -e --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" '
+                          .state == "open" and .head.sha == $sha and .head.repo.full_name == $repo
+                          and .user.login != "dependabot[bot]"
+                      ' <<< "$pr" || exit 0
+                  fi
+                  echo "current=true" >> "$GITHUB_OUTPUT"
+
+            - name: Download the built site
+              if: steps.check.outputs.current && github.event_name == 'workflow_run'
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  github-token: ${{ github.token }}
+                  run-id: ${{ github.event.workflow_run.id }}
+                  name: documentation
+                  path: site
+
+            - name: Update the published site
+              id: site
+              if: steps.check.outputs.current
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh auth setup-git
+                  git init -b gh-pages pages
+                  cd pages
+                  git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+                  branch=$(git ls-remote --heads origin gh-pages)
+                  if [[ -n "$branch" ]]; then
+                      git fetch --depth=1 origin gh-pages
+                      git checkout -B gh-pages FETCH_HEAD
+                  fi
+
+                  preview="pr-preview/pr-$PR"
+                  if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
+                      [[ -d "$preview" ]] || exit 0
+                      git rm -qr -- "$preview"
+                  elif [[ -n "$PR" ]]; then
+                      grep -q 'name="robots" content="noindex"' ../site/index.html
+                      grep -Fq "/$preview/" ../site/index.html
+                      mkdir -p "$preview"
+                      rsync -r --delete ../site/ "$preview/"
+                  else
+                      rsync -r --delete --exclude=/.git --exclude=/pr-preview ../site/ ./
+                  fi
+                  test -s index.html
+                  git add -A
+                  if ! git diff --cached --quiet; then
+                      git config user.name "github-actions[bot]"
+                      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                      git commit -qm "docs: Update ${PR:-main} (run $GITHUB_RUN_ID)"
+                      git push origin gh-pages
+                  fi
+                  echo "deploy=true" >> "$GITHUB_OUTPUT"
+
+            - name: Upload the combined site
+              if: steps.site.outputs.deploy
+              uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+              with:
+                  path: pages
+
+            - name: Deploy to GitHub Pages
+              if: steps.site.outputs.deploy
+              id: deployment
+              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+            - name: Update the preview comment
+              if: steps.site.outputs.deploy && env.PR
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+              run: |
+                  comments="repos/$GITHUB_REPOSITORY/issues/$PR/comments"
+                  id=$(gh api "$comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- reauth-docs-preview -->"))) | .id')
+                  if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
+                      message="Documentation preview removed."
+                  else
+                      message="[Preview documentation](${PAGE_URL%/}/pr-preview/pr-$PR/)"
+                  fi
+                  body=$'<!-- reauth-docs-preview -->\n'"$message"
+                  if [[ -n "$id" ]]; then
+                      gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body"
+                  else
+                      gh api --silent "$comments" -f body="$body"
+                  fi
