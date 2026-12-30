@@ -2025,6 +2025,8 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "cbor2" },
+    { name = "cryptography" },
     { name = "httpx2" },
     { name = "pytest" },
     { name = "ruff" },
@@ -2045,6 +2047,8 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "cbor2" },
+    { name = "cryptography" },
     { name = "httpx2" },
     { name = "pytest" },
     { name = "ruff" },

@@ -6,18 +6,13 @@ import typing
 
 import sqlalchemy
 import sqlalchemy.exc
-import webauthn
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from reauth.authentication_session import AuthenticationSessionException
-from reauth.factors.webauthn.state import WebAuthnException
+from reauth.factors.webauthn import WebAuthnException
 from reauth.logging import configure_logger
-from webauthn.helpers.structs import (
-    PublicKeyCredentialCreationOptions,
-    PublicKeyCredentialRequestOptions,
-)
 
 from auth import (
     ACCESS_COOKIE,
@@ -62,14 +57,8 @@ async def sign_in(request: Request):
     return templates.TemplateResponse(request, "sign_in.html")
 
 
-def challenge(
-    options: PublicKeyCredentialCreationOptions | PublicKeyCredentialRequestOptions,
-    token: str,
-    state: str,
-):
-    response = Response(
-        webauthn.options_to_json(options), media_type="application/json"
-    )
+def challenge(options: dict[str, typing.Any], token: str, state: str) -> JSONResponse:
+    response = JSONResponse(options)
     for name, value in (("authentication", token), ("state", state)):
         response.set_cookie(
             name,

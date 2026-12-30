@@ -22,7 +22,6 @@ from reauth.integrations.sqlalchemy.webauthn import (
 )
 from reauth.timestamp import get_current_timestamp
 from reauth.tokens import ChecksummedTokenProvider, HMACTokenVerifier
-from webauthn.helpers.structs import ResidentKeyRequirement
 
 from database import (
     Connection,
@@ -60,7 +59,7 @@ def get_passkeys(connection: Connection) -> PasskeyFactor:
         rp_id=urllib.parse.urlsplit(origin).hostname,
         rp_name="Reauth",
         allowed_origins=[origin],
-        resident_key=ResidentKeyRequirement.REQUIRED,
+        resident_key="required",
         state_service=SQLAlchemyWebAuthnStateService(
             connection, states, token_provider=token_provider("state_")
         ),

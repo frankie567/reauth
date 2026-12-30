@@ -1,8 +1,14 @@
+import base64
 import collections.abc
+import hashlib
+import json
 import pathlib
 import sqlite3
+import typing
 
+import cbor2
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
 from main import app
@@ -53,77 +59,80 @@ def test_expired_session(client: TestClient) -> None:
     assert response.url.path == "/sign-in"
 
 
-def test_manage_passkeys(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch, database: pathlib.Path
-) -> None:
-    import types
-    from unittest.mock import Mock
+def encode(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).decode().rstrip("=")
 
-    import webauthn
 
+def credential(
+    options: dict[str, typing.Any],
+    key: Ed25519PrivateKey,
+    *,
+    user_handle: str | None = None,
+) -> dict[str, typing.Any]:
+    registration = user_handle is None
+    client_data = json.dumps(
+        {
+            "type": "webauthn.create" if registration else "webauthn.get",
+            "challenge": options["challenge"],
+            "origin": ORIGIN,
+        }
+    ).encode()
+    public_key = key.public_key().public_bytes_raw()
+    credential_id = hashlib.sha256(public_key).digest()
+    rp_id = options["rp"]["id"] if registration else options["rpId"]
+    auth_data = hashlib.sha256(rp_id.encode()).digest()
+    fields = {"clientDataJSON": encode(client_data)}
+    if user_handle is None:
+        auth_data += bytes([0x45]) + bytes(4) + bytes(16)
+        auth_data += len(credential_id).to_bytes(2) + credential_id
+        auth_data += cbor2.dumps({1: 1, 3: -8, -1: 6, -2: public_key})
+        fields["attestationObject"] = encode(
+            cbor2.dumps({"fmt": "none", "authData": auth_data, "attStmt": {}})
+        )
+    else:
+        auth_data += bytes([0x05]) + (1).to_bytes(4)
+        fields["authenticatorData"] = encode(auth_data)
+        fields["userHandle"] = user_handle
+        fields["signature"] = encode(
+            key.sign(auth_data + hashlib.sha256(client_data).digest())
+        )
+    return {
+        "id": encode(credential_id),
+        "rawId": encode(credential_id),
+        "type": "public-key",
+        "response": fields,
+    }
+
+
+def test_manage_passkeys(client: TestClient) -> None:
     client.headers["origin"] = ORIGIN
-    monkeypatch.setattr(
-        webauthn,
-        "verify_registration_response",
-        Mock(
-            side_effect=[
-                types.SimpleNamespace(
-                    credential_id=key, credential_public_key=b"public", sign_count=0
-                )
-                for key in [b"first", b"second"]
-            ]
-        ),
-    )
-    client.post("/register/start", data={"username": "alice"})
-    assert client.post("/finish", json={}).json() == {"next": "/sign-in"}
-    with sqlite3.connect(database) as db:
-        handle = bytes.fromhex(db.execute("SELECT id FROM users").fetchone()[0])
-    monkeypatch.setattr(
-        "reauth.factors.webauthn.parse_authentication_credential_json",
-        Mock(
-            return_value=types.SimpleNamespace(
-                raw_id=b"first", response=types.SimpleNamespace(user_handle=handle)
-            )
-        ),
-    )
-    monkeypatch.setattr(
-        webauthn,
-        "verify_authentication_response",
-        Mock(return_value=types.SimpleNamespace(new_sign_count=1)),
-    )
-    client.post("/sign-in/start")
-    assert client.post("/finish", json={}).json() == {"next": "/"}
+    key = Ed25519PrivateKey.generate()
+    creation = client.post("/register/start", data={"username": "alice"}).json()
+    first = credential(creation, key)
+    assert client.post("/finish", json=first).json() == {"next": "/sign-in"}
+    request = client.post("/sign-in/start").json()
+    assertion = credential(request, key, user_handle=creation["user"]["id"])
+    assert client.post("/finish", json=assertion).json() == {"next": "/"}
     assert client.post("/keys/1/remove").status_code == 409
-    assert len(client.post("/add/start").json()["excludeCredentials"]) == 1
-    assert client.post("/finish", json={}).status_code == 200
+    addition = client.post("/add/start").json()
+    assert addition["excludeCredentials"] == [{"id": first["id"], "type": "public-key"}]
+    second = credential(addition, Ed25519PrivateKey.generate())
+    assert client.post("/finish", json=second).status_code == 200
     assert "Laptop" in client.post("/keys/2/rename", data={"label": "Laptop"}).text
     response = client.post("/keys/1/remove")
     assert "Laptop" in response.text and "My passkey" not in response.text
 
 
 def test_username_taken_during_registration(
-    client: TestClient, database: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+    client: TestClient, database: pathlib.Path
 ) -> None:
-    import types
-    from unittest.mock import Mock
-
-    import webauthn
-
     client.headers["origin"] = ORIGIN
-    client.post("/register/start", data={"username": "alice"})
+    creation = client.post("/register/start", data={"username": "alice"}).json()
     with sqlite3.connect(database) as db:
         db.execute("INSERT INTO users VALUES ('other','alice')")
-    monkeypatch.setattr(
-        webauthn,
-        "verify_registration_response",
-        Mock(
-            return_value=types.SimpleNamespace(
-                credential_id=b"first", credential_public_key=b"public", sign_count=0
-            )
-        ),
-    )
-    assert client.post("/finish", json={}).status_code == 409
-    assert client.post("/finish", json={}).status_code == 400
+    response = credential(creation, Ed25519PrivateKey.generate())
+    assert client.post("/finish", json=response).status_code == 409
+    assert client.post("/finish", json=response).status_code == 400
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id FROM webauthn_enrollments").fetchone() is None
         assert db.execute("SELECT id FROM webauthn_states").fetchone() is None

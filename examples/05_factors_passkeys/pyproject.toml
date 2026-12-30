@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ruff", "ty", "pytest", "httpx2"]
+dev = ["ruff", "ty", "pytest", "httpx2", "cbor2", "cryptography"]
 
 [tool.uv.sources]
 reauth = { workspace = true }

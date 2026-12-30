@@ -44,7 +44,9 @@ real credentials.
 
 The server remembers the requested username in an authentication session.
 Reauth stores the random identity ID and challenge in a separate, single-use
-state record bound to that session. The browser receives the options and two
+state record bound to that session. Both start methods return a state token
+and a dictionary. The `challenge()` helper sends the dictionary directly with
+`JSONResponse(options)` and keeps the session and state tokens in separate
 short-lived HTTP-only cookies. Cancelling leaves the username available.
 
 The [browser code](https://github.com/frankie567/reauth/blob/main/examples/05_factors_passkeys/static/passkeys.js)
@@ -69,7 +71,7 @@ credentials. The browser uses `parseRequestOptionsFromJSON()` and
 !!! note "Discoverable and non-discoverable credentials"
     A [discoverable credential](https://www.w3.org/TR/webauthn-2/#client-side-discoverable-credential)
     was formerly called a **resident key**. This example requires one.
-    For a username-first flow, set `resident_key=ResidentKeyRequirement.DISCOURAGED`
+    For a username-first flow, set `resident_key="discouraged"`
     during enrollment. This expresses a preference, not a guarantee. Look up the
     username before sign-in and call
     `await passkeys.start_authentication(session_id=session.id, identity_id=user.id)`.
