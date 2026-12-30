@@ -52,6 +52,9 @@ def create_engine():
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
+    for name in ("RESEND_API_KEY", "EMAIL_FROM"):
+        if not os.environ.get(name):
+            raise RuntimeError(f"Set {name} to enable email delivery")
     engine = create_engine()
     app.state.engine = engine
     try:

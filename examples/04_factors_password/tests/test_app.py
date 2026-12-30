@@ -21,6 +21,8 @@ def database(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pathlib
     monkeypatch.setenv("TOKEN_KEY", "ab" * 32)
     monkeypatch.setenv("APP_ORIGIN", ORIGIN)
     monkeypatch.setenv("COOKIE_SECURE", "true")
+    monkeypatch.setenv("RESEND_API_KEY", "test")
+    monkeypatch.setenv("EMAIL_FROM", "reauth@example.com")
     return path
 
 
