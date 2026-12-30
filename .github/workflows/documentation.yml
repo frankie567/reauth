@@ -100,11 +100,12 @@ jobs:
               with:
                   name: documentation
                   path: site
-            - name: Check the built site and disable Jekyll
+            - name: Check the built site
               if: github.event.action != 'closed'
-              run: |
-                  test -s site/index.html
-                  touch site/.nojekyll
+              run: test -s site/index.html
+            - name: Disable Jekyll at the Pages root
+              if: github.event_name == 'push'
+              run: touch site/.nojekyll
             - name: Update production and keep active previews
               if: github.event_name == 'push'
               uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
