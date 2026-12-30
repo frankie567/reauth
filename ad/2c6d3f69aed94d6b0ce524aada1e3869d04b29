@@ -1,0 +1,415 @@
+examples/03_identity_session/README.md
+  s_e70a0ac091d9d0::t_ed55321e7250c6 1-4,6-12,15-17,21-26
+  s_e70a0ac091d9d0::t_0f02c3a16585a5 5,13-14,18-19
+  s_e70a0ac091d9d0::t_9a4a1ebc26a091 20
+examples/03_identity_session/demo.html
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-24,32-41,43-49,50,52-60,70,72-75,78-82
+  s_e70a0ac091d9d0::t_0f02c3a16585a5 25-31,42,77
+  s_e70a0ac091d9d0::t_f1f80b576a5b41 51,61-69,71,76
+examples/03_identity_session/justfile
+  s_e70a0ac091d9d0::t_b5a6d20118bc85 1-18
+zensical.toml
+  s_e70a0ac091d9d0::t_58e83568adb009 18
+  s_e70a0ac091d9d0::t_52061987b356c1 19-20,27
+  s_e70a0ac091d9d0::t_21de7d526c4b4c 21
+  s_e70a0ac091d9d0::t_382fd6fc896608 22
+  s_e70a0ac091d9d0::t_ebcc1ed2cb1f42 23
+  s_e70a0ac091d9d0::t_2f335a2eb4ed1b 24
+  s_e70a0ac091d9d0::t_7992cf866cef51 25
+  s_e70a0ac091d9d0::t_6aaf8d42990562 26
+examples/03_identity_session/database.py
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-63
+examples/03_identity_session/auth.py
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-4,6-14,16-60,62-70
+  s_e70a0ac091d9d0::t_288e72de00c76e 5,15
+  s_e70a0ac091d9d0::t_0f02c3a16585a5 61
+docs/guide/identity-session.md
+  s_e70a0ac091d9d0::t_ed55321e7250c6 1-2,6,10,13-16,20,30,33,38-42,45-47,71-73,86-107,111,113-114,118-126,131-132,134-135,142-150,156-159,160-161,164-165,168-169,172-178
+  s_e70a0ac091d9d0::t_67375c381dfa20 3-5,7-9,11-12,21-29,31-32,34-37,43-44,48-70,74-85,108-110,112,115-117,127-130,133,136-141,151-155,162-163,166-167,170
+  s_e70a0ac091d9d0::t_eb8118d3674888 171
+  s_e70a0ac091d9d0::t_f1f80b576a5b41 17-19
+examples/03_identity_session/main.py
+  s_e70a0ac091d9d0::t_288e72de00c76e 11-14,16-20,55-57,84-86,91,94-97,110-112,114-115,126-130,133,136-139,148-149
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-10,15,21-54,58-83,87,89-90,98-109,113,116-120,122,131-132,140-147,150
+  s_e70a0ac091d9d0::t_0f02c3a16585a5 88,92-93,121,134-135
+  s_e70a0ac091d9d0::t_deb1a697129646 123-125
+examples/03_identity_session/forms.py
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1-15
+CHANGELOG.md
+  s_e70a0ac091d9d0::t_58e83568adb009 23
+  s_e70a0ac091d9d0::t_52061987b356c1 22
+  s_e70a0ac091d9d0::t_21de7d526c4b4c 21
+  s_e70a0ac091d9d0::t_382fd6fc896608 20
+  s_e70a0ac091d9d0::t_ebcc1ed2cb1f42 19
+  s_e70a0ac091d9d0::t_2f335a2eb4ed1b 18
+  s_e70a0ac091d9d0::t_7992cf866cef51 17
+  s_e70a0ac091d9d0::t_6aaf8d42990562 16
+examples/03_identity_session/pyproject.toml
+  s_e70a0ac091d9d0::t_58e83568adb009 1-31
+examples/03_identity_session/tests/test_app.py
+  s_e70a0ac091d9d0::t_09fe421cae0dec 1,3-40,48,58-61,65
+  s_e70a0ac091d9d0::t_288e72de00c76e 41-47,49-57,62-64,66-73
+  s_93baceb2f71bf4::t_682025486b2d77 74-75,104-111
+  s_e70a0ac091d9d0::t_354c0f837d478c 78-82,90,97
+  s_e70a0ac091d9d0::t_7dba1b5c680b93 2,76-77,87-89,91-92,96,101
+  s_7b6d94bd3dc773::t_e29c1e8bbb3d37 84-85
+  s_e70a0ac091d9d0::t_deb1a697129646 83,86,93-95,98-100
+  s_7b6d94bd3dc773::t_c3a7e3d18f41e5 102-103
+uv.lock
+  s_e70a0ac091d9d0::t_12ba7a42d1b7bb 24,2067-2105
+  s_e70a0ac091d9d0::t_db91c36b229028 28,2141-2150,2239-2273
+  s_e70a0ac091d9d0::t_0f48eb212f2dbc 27,2196-2238
+  s_e70a0ac091d9d0::t_dc429a14f07e0a 26,2151-2195
+  s_e70a0ac091d9d0::t_45abf658639e6d 23,1969-1976,2022-2058
+  s_e70a0ac091d9d0::t_d0f56554b6b8cf 22,1977-2021
+  s_e70a0ac091d9d0::t_c73ea5f9a8e7f1 20,1889-1933
+  s_e70a0ac091d9d0::t_6bc41094c2c2ae 29,2274-2318
+examples/04_factors_password/README.md
+  s_e70a0ac091d9d0::t_3c33559f6b6616 1-16,20-31
+examples/04_factors_password/database.py
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-54,58-80
+  s_e70a0ac091d9d0::t_a13ab2e12a191c 55-57
+examples/04_factors_password/templates/sign_in.html
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-18
+examples/04_factors_password/templates/forgot.html
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-17
+examples/04_factors_password/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_eeff6e383d5fcd 1-12
+examples/04_factors_password/static/style.css
+  s_e70a0ac091d9d0::t_eeff6e383d5fcd 1-91,93-99,101-104
+  s_e56ab6eb0d1ff1::t_474b8f6f6afce1 92,100
+examples/04_factors_password/templates/base.html
+  s_e70a0ac091d9d0::t_52061987b356c1 1-38
+examples/04_factors_password/forms.py
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-23
+examples/04_factors_password/justfile
+  s_e70a0ac091d9d0::t_eeff6e383d5fcd 1-4,6-18
+examples/04_factors_password/pyproject.toml
+  s_e70a0ac091d9d0::t_52061987b356c1 1-34
+examples/04_factors_password/main.py
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-8,10-15,17-19,22-31,33,36-67,74-202,210,229-231,233,238-239,240-249,256,259,263-266,269
+  s_e70a0ac091d9d0::t_fbb61aed2ca189 9,16,20,32,34,68-73,203-205,227-228,250-255,257-258,260-262,267-268
+examples/04_factors_password/exceptions.py
+  s_e70a0ac091d9d0::t_eeff6e383d5fcd 1-2
+examples/04_factors_password/static/logo.svg
+  s_e70a0ac091d9d0::t_eeff6e383d5fcd 1-12
+examples/04_factors_password/static/logomark.svg
+  s_e70a0ac091d9d0::t_eeff6e383d5fcd 1-3
+examples/04_factors_password/tests/test_app.py
+  s_e70a0ac091d9d0::t_fbb61aed2ca189 85-86,88,92-93,95-96,100,102,110-122,137-141
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-4,7-25,28-84,87,89-91,94,101,132,142
+  s_e70a0ac091d9d0::t_a13ab2e12a191c 26-27
+examples/04_factors_password/templates/sign_up.html
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-16
+examples/04_factors_password/auth.py
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-134
+examples/04_factors_password/templates/reset.html
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-7,9-12,13-14
+examples/04_factors_password/notifications/email.py
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-15,22-25,28
+  s_e70a0ac091d9d0::t_fbb61aed2ca189 16-21,26-27
+docs/guide/factors/password.md
+  s_e70a0ac091d9d0::t_3c33559f6b6616 1-10,13-29,33,37,43-51,54-71,75-76,79-83
+  s_e56ab6eb0d1ff1::t_868068cba6b52a 11-12,77-78
+examples/04_factors_password/templates/account.html
+  s_e70a0ac091d9d0::t_15a187dd9b2805 1-11
+examples/05_factors_passkeys/pyproject.toml
+  s_e70a0ac091d9d0::t_21de7d526c4b4c 1-33
+examples/05_factors_passkeys/README.md
+  s_e70a0ac091d9d0::t_2a4c69274e7b04 1-30
+docs/guide/factors/passkeys.md
+  s_e70a0ac091d9d0::t_2a4c69274e7b04 1-9,12-117
+  s_e56ab6eb0d1ff1::t_405f9a9acba099 10-11
+examples/05_factors_passkeys/justfile
+  s_e70a0ac091d9d0::t_4f73c27a942409 1-18
+examples/05_factors_passkeys/templates/base.html
+  s_e70a0ac091d9d0::t_21de7d526c4b4c 1-38
+examples/05_factors_passkeys/database.py
+  s_e70a0ac091d9d0::t_13ad7a9cc8e28f 1-92
+examples/05_factors_passkeys/tests/test_app.py
+  s_e70a0ac091d9d0::t_13ad7a9cc8e28f 1-49,56-101
+  s_e70a0ac091d9d0::t_d37281796b7299 102-117
+  s_e70a0ac091d9d0::t_a728d368b8a689 118-129
+  s_e56ab6eb0d1ff1::t_4fdd800eb78c08 50-55
+examples/05_factors_passkeys/static/logomark.svg
+  s_e70a0ac091d9d0::t_4f73c27a942409 1-3
+examples/05_factors_passkeys/static/style.css
+  s_e70a0ac091d9d0::t_4f73c27a942409 1-91,93-99,101-104
+  s_e56ab6eb0d1ff1::t_b1270c0b8204f5 92,100
+examples/05_factors_passkeys/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_4f73c27a942409 1-12
+examples/05_factors_passkeys/exceptions.py
+  s_e70a0ac091d9d0::t_4f73c27a942409 1-2
+examples/05_factors_passkeys/static/logo.svg
+  s_e70a0ac091d9d0::t_4f73c27a942409 1-12
+examples/05_factors_passkeys/auth.py
+  s_e70a0ac091d9d0::t_13ad7a9cc8e28f 1-155
+examples/05_factors_passkeys/main.py
+  s_e70a0ac091d9d0::t_13ad7a9cc8e28f 1-150,157,158,164-232
+  s_e70a0ac091d9d0::t_d37281796b7299 151-156,159-160
+  s_e70a0ac091d9d0::t_0885c475432a94 161-163
+examples/05_factors_passkeys/static/passkeys.js
+  s_e70a0ac091d9d0::t_f456b8960e3860 3-5,8-11,13-23,25-29,32-34
+  s_e56ab6eb0d1ff1::t_a6aaf1e1d00dec 1-2,6-7,12,24,30-31
+examples/05_factors_passkeys/templates/account.html
+  s_e70a0ac091d9d0::t_efdfa69aa69604 1-22
+examples/05_factors_passkeys/templates/sign_in.html
+  s_e70a0ac091d9d0::t_62034a8a3ad76e 1-19
+examples/06_factors_oidc/pyproject.toml
+  s_e70a0ac091d9d0::t_382fd6fc896608 1-34
+examples/06_factors_oidc/tests/test_app.py
+  s_e70a0ac091d9d0::t_39811a0a00c8df 1-6,8-84,104-112,119-120
+  s_e56ab6eb0d1ff1::t_f18a4a6eebacc4 7,85-103,113-118
+examples/06_factors_oidc/justfile
+  s_e70a0ac091d9d0::t_a60e01d60b9bc3 1-4,6-18
+  s_e70a0ac091d9d0::t_1af23177d3ce27 5
+examples/06_factors_oidc/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_a60e01d60b9bc3 1-12
+examples/06_factors_oidc/static/style.css
+  s_e70a0ac091d9d0::t_a60e01d60b9bc3 1-91,93-99,101-104
+  s_e56ab6eb0d1ff1::t_68a1667702b4de 92,100
+examples/06_factors_oidc/exceptions.py
+  s_e70a0ac091d9d0::t_a60e01d60b9bc3 1-2
+examples/06_factors_oidc/static/logo.svg
+  s_e70a0ac091d9d0::t_a60e01d60b9bc3 1-12
+examples/06_factors_oidc/main.py
+  s_e70a0ac091d9d0::t_39811a0a00c8df 1-20,22-54,58-61,65-72,74-157
+  s_e56ab6eb0d1ff1::t_7b822850a4b1f2 21,55-57,62-64,73
+examples/06_factors_oidc/database.py
+  s_e70a0ac091d9d0::t_39811a0a00c8df 1-77
+examples/06_factors_oidc/auth.py
+  s_e70a0ac091d9d0::t_39811a0a00c8df 2-46,60-69,72-73,77-159
+  s_e56ab6eb0d1ff1::t_c08db9543b3b29 1,47-59,70-71,74-76
+docs/guide/factors/oidc.md
+  s_e70a0ac091d9d0::t_fc7885815d7f5e 1-73
+examples/06_factors_oidc/static/logomark.svg
+  s_e70a0ac091d9d0::t_a60e01d60b9bc3 1-3
+examples/06_factors_oidc/templates/base.html
+  s_e70a0ac091d9d0::t_382fd6fc896608 1-38
+examples/06_factors_oidc/README.md
+  s_e70a0ac091d9d0::t_fc7885815d7f5e 1-31
+examples/06_factors_oidc/templates/account.html
+  s_e70a0ac091d9d0::t_83ef497009362d 1-11
+examples/06_factors_oidc/templates/sign_in.html
+  s_e70a0ac091d9d0::t_24305296f19203 1-7,15-16
+  s_e56ab6eb0d1ff1::t_42c060eb6926f2 8-14
+examples/07_factors_google/static/logomark.svg
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-3
+examples/07_factors_google/templates/base.html
+  s_e70a0ac091d9d0::t_ebcc1ed2cb1f42 1-38
+examples/07_factors_google/auth.py
+  s_e70a0ac091d9d0::t_72a95c221dddfe 2-46,57-64,67-68,72-154
+  s_e56ab6eb0d1ff1::t_9538641ac5a15b 1,47-56,65-66,69-71
+examples/07_factors_google/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-12
+examples/07_factors_google/main.py
+  s_e70a0ac091d9d0::t_72a95c221dddfe 1-20,22-54,58-61,65-72,74-157
+  s_e56ab6eb0d1ff1::t_272544624529e0 21,55-57,62-64,73
+examples/07_factors_google/tests/test_app.py
+  s_e70a0ac091d9d0::t_72a95c221dddfe 1-6,8-84,104-112,119-120
+  s_e56ab6eb0d1ff1::t_58af6a64bd0749 7,85-103,113-118
+examples/07_factors_google/pyproject.toml
+  s_e70a0ac091d9d0::t_ebcc1ed2cb1f42 1-34
+examples/07_factors_google/exceptions.py
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-2
+examples/07_factors_google/justfile
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-18
+examples/07_factors_google/database.py
+  s_e70a0ac091d9d0::t_72a95c221dddfe 1-77
+examples/07_factors_google/static/logo.svg
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-12
+examples/07_factors_google/static/style.css
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-91,93-99,101-104
+  s_e56ab6eb0d1ff1::t_cacd4a411a73aa 92,100
+docs/guide/factors/google.md
+  s_e70a0ac091d9d0::t_15abe9cf9f8da0 1-73
+examples/07_factors_google/README.md
+  s_e70a0ac091d9d0::t_4112b3147b25cb 1-30
+examples/07_factors_google/templates/account.html
+  s_e70a0ac091d9d0::t_b48422f1e0985a 1-11
+examples/07_factors_google/templates/sign_in.html
+  s_e70a0ac091d9d0::t_b1058f0421e374 1-7,15-16
+  s_e56ab6eb0d1ff1::t_df91c2b2dd54ef 8-14
+examples/08_factors_github/justfile
+  s_e70a0ac091d9d0::t_f88d0a675ee436 5
+  s_e70a0ac091d9d0::t_c9161813fef05f 1-4,6-18
+examples/08_factors_github/pyproject.toml
+  s_e70a0ac091d9d0::t_2f335a2eb4ed1b 1-34
+examples/08_factors_github/templates/account.html
+  s_e70a0ac091d9d0::t_f88d0a675ee436 1-11
+examples/08_factors_github/exceptions.py
+  s_e70a0ac091d9d0::t_c9161813fef05f 1-2
+examples/08_factors_github/static/logomark.svg
+  s_e70a0ac091d9d0::t_c9161813fef05f 1-3
+examples/08_factors_github/auth.py
+  s_e70a0ac091d9d0::t_2911f2ed62b83c 19-20,24-32,57-58,61-63,74,142
+  s_e70a0ac091d9d0::t_f88d0a675ee436 2-18,21-23,33-46,59-60,64,67-68,72-73,75-141,143-154
+  s_e56ab6eb0d1ff1::t_ea0937c66df0e9 1,47-56,65-66,69-71
+examples/08_factors_github/tests/test_app.py
+  s_e70a0ac091d9d0::t_f88d0a675ee436 1-3,6,8-9,12-24,27-34,36,47-50,65,68-69,71,104-105,112-113
+  s_e70a0ac091d9d0::t_2911f2ed62b83c 4-5,10-11,25-26,35,37-46,51-64,66-67,70,72-77,97-103
+  s_e56ab6eb0d1ff1::t_f8cdb81a128800 7,78-96,106-111
+docs/guide/factors/github.md
+  s_e70a0ac091d9d0::t_732de775b141d3 1-73
+examples/08_factors_github/templates/base.html
+  s_e70a0ac091d9d0::t_2f335a2eb4ed1b 1-38
+examples/08_factors_github/main.py
+  s_e70a0ac091d9d0::t_2911f2ed62b83c 2,4-6,10-11,53,60,65,71-85,87-88,94-102,105-109,112-116,120,122,125-127,129-134,136,138-139
+  s_e70a0ac091d9d0::t_f88d0a675ee436 1,3,7-9,12-19,21-52,57-59,64,66-69,86,89-93,103-104,110-111,117-119,121,123-124,128,135,137,140-154
+  s_e56ab6eb0d1ff1::t_ace5cf90788c0f 20,54-56,61-63,70
+examples/08_factors_github/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_c9161813fef05f 1-12
+examples/08_factors_github/static/style.css
+  s_e70a0ac091d9d0::t_c9161813fef05f 1-91,93-99,101-104
+  s_e56ab6eb0d1ff1::t_2396141ccef5e0 92,100
+examples/08_factors_github/database.py
+  s_e70a0ac091d9d0::t_f88d0a675ee436 1-13,16-27,32-77
+  s_e70a0ac091d9d0::t_2911f2ed62b83c 14-15,28-31
+examples/08_factors_github/README.md
+  s_e70a0ac091d9d0::t_732de775b141d3 1-30
+examples/08_factors_github/static/logo.svg
+  s_e70a0ac091d9d0::t_c9161813fef05f 1-12
+examples/08_factors_github/templates/sign_in.html
+  s_e70a0ac091d9d0::t_f88d0a675ee436 1-7,15-16
+  s_e56ab6eb0d1ff1::t_efe19e7955c47d 8-14
+examples/09_factors_apple/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-12
+examples/09_factors_apple/static/logo.svg
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-12
+examples/09_factors_apple/pyproject.toml
+  s_e70a0ac091d9d0::t_7992cf866cef51 1-34
+examples/09_factors_apple/auth.py
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 2-18,21-23,33-46,67-70,74,77-78,82-83,85-151,153-164
+  s_e70a0ac091d9d0::t_154cf99a656e4f 19-20,24-32,65-66,71-73,84,152
+  s_e56ab6eb0d1ff1::t_9cd41410c85335 1,47-64,75-76,79-81
+examples/09_factors_apple/exceptions.py
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-2
+examples/09_factors_apple/main.py
+  s_e70a0ac091d9d0::t_154cf99a656e4f 2,4,7,12-13,55,62,67,69,74-81,83,85-86,110-118,121-125,128-132,136,138,141-143,145-150,152,154-155
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1,3,5-6,8-11,14-21,23-54,59-61,66,68,70-72,84,87-91,119-120,126-127,133-135,137,139-140,144,151,153,156-170
+  s_95626e64e76087::t_7fe8b724170d8a 82,92-109
+  s_e56ab6eb0d1ff1::t_5de10d5fce797e 22,56-58,63-65,73
+examples/09_factors_apple/templates/account.html
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1-11
+examples/09_factors_apple/database.py
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1-13,16-27,32-77
+  s_e70a0ac091d9d0::t_154cf99a656e4f 14-15,28-31
+examples/09_factors_apple/justfile
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 5
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-4,6-18
+examples/09_factors_apple/templates/sign_in.html
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1-7,15-16
+  s_e56ab6eb0d1ff1::t_75f28a450744f1 8-14
+examples/09_factors_apple/static/style.css
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-91,93-99,101-104
+  s_e56ab6eb0d1ff1::t_0fd7e5d95042ed 92,100
+docs/guide/factors/apple.md
+  s_e70a0ac091d9d0::t_b14161da783bcf 1-35,43-79
+  s_e70a0ac091d9d0::t_373bc75d201bd4 36-42
+examples/09_factors_apple/tests/test_app.py
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1-3,6,8-9,12-24,37-45,60-63,78,87-88,90,125-126,133-134
+  s_e70a0ac091d9d0::t_154cf99a656e4f 4-5,10-11,25-36,46-56,58-59,64-77,79,89,91-96,116-120,124
+  s_95626e64e76087::t_fe0ecc9f6ad80c 57,80-86,121-123
+  s_e56ab6eb0d1ff1::t_f90fcba2952588 7,97-115,127-132
+examples/09_factors_apple/static/logomark.svg
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-3
+examples/09_factors_apple/templates/base.html
+  s_e70a0ac091d9d0::t_7992cf866cef51 1-38
+examples/09_factors_apple/README.md
+  s_e70a0ac091d9d0::t_b14161da783bcf 1-9,11-17,19-31
+  s_e70a0ac091d9d0::t_cbabeaac1a46d6 10
+  s_e56ab6eb0d1ff1::t_9d96bba267c738 18
+examples/09_factors_apple/templates/continue.html
+  s_e70a0ac091d9d0::t_6cd099b129a3ac 1-14
+examples/10_factors_totp/database.py
+  s_e70a0ac091d9d0::t_1cb95630ba8fc3 1-87
+examples/10_factors_totp/tests/test_app.py
+  s_e70a0ac091d9d0::t_1cb95630ba8fc3 1-147
+examples/10_factors_totp/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-12
+examples/10_factors_totp/templates/base.html
+  s_e70a0ac091d9d0::t_6aaf8d42990562 1-38
+examples/10_factors_totp/static/logomark.svg
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-3
+examples/10_factors_totp/pyproject.toml
+  s_e70a0ac091d9d0::t_6aaf8d42990562 1-34
+examples/10_factors_totp/static/style.css
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-104
+  s_e70a0ac091d9d0::t_385b2e6d9f0049 105-113
+examples/10_factors_totp/main.py
+  s_e70a0ac091d9d0::t_1cb95630ba8fc3 1-358
+examples/10_factors_totp/exceptions.py
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-2
+examples/10_factors_totp/justfile
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-18
+examples/10_factors_totp/static/logo.svg
+  s_e70a0ac091d9d0::t_c2a79d4b243769 1-12
+examples/10_factors_totp/auth.py
+  s_e70a0ac091d9d0::t_1cb95630ba8fc3 1-160
+docs/guide/factors/totp.md
+  s_e70a0ac091d9d0::t_fe076c3646deac 1-121
+docs/guide/mfa.md
+  s_e70a0ac091d9d0::t_e0151b5fe09eec 69-70,124-126,189
+examples/10_factors_totp/README.md
+  s_e70a0ac091d9d0::t_ab6a04fb4a8939 1-29
+examples/10_factors_totp/forms.py
+  s_e70a0ac091d9d0::t_27f0be27d3e9d7 1-19
+examples/10_factors_totp/templates/account.html
+  s_e70a0ac091d9d0::t_cf08895519ffcc 1-28
+examples/10_factors_totp/templates/enroll.html
+  s_e70a0ac091d9d0::t_63e2c4caf2b041 1-22
+examples/10_factors_totp/templates/sign_in.html
+  s_e70a0ac091d9d0::t_72a62ab63fc95b 1-17
+examples/10_factors_totp/templates/sign_up.html
+  s_e70a0ac091d9d0::t_4842b2f8cf3ffb 1-16
+examples/10_factors_totp/templates/verify.html
+  s_e70a0ac091d9d0::t_04b5de29cab596 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ad2c6d3f69aed94d6b0ce524aada1e3869d04b29",
+  "prompts": {},
+  "sessions": {
+    "s_7b6d94bd3dc773": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c646-fa86-70a0-b8c8-258022d805d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_93baceb2f71bf4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c624-b184-7a71-917c-c7166f44ce96",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_95626e64e76087": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c638-b140-7b73-ab2f-0df185c886bd",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_e56ab6eb0d1ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c63d-e119-7da1-ac86-90daa1eff298",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
