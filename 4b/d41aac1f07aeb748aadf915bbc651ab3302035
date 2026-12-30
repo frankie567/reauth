@@ -1,0 +1,19 @@
+.github/workflows/documentation.yml
+  s_7b6d94bd3dc773::t_8a34bcb2164217 1,13-15,17,69-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4bd41aac1f07aeb748aadf915bbc651ab3302035",
+  "prompts": {},
+  "sessions": {
+    "s_7b6d94bd3dc773": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c646-fa86-70a0-b8c8-258022d805d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
