@@ -65,7 +65,7 @@ def app_code(secret: str = SECRET, offset: int = 0) -> str:
 def test_sign_up_opens_account(client: TestClient, database: pathlib.Path) -> None:
     with sqlite3.connect(database) as connection:
         connection.execute("DELETE FROM users")
-    response = client.post("/sign-up", data=CREDENTIALS)
+    response = client.post("/sign-up", data={**CREDENTIALS, "password": "p" * 1024})
     assert response.status_code == 303
     assert response.headers["location"] == "/"
     assert list(client.cookies) == [ACCESS_COOKIE]
@@ -99,7 +99,9 @@ def test_enable_totp(client: TestClient, database: pathlib.Path) -> None:
             "SELECT secret, enabled FROM totp_enrollments"
         ).fetchone()
     assert secret in setup.text and not enabled
-    assert client.post("/totp/enable", data={"code": "bad"}).status_code == 401
+    retry = client.post("/totp/enable", data={"code": "bad"})
+    assert retry.status_code == 401
+    assert secret not in retry.text and "data:image/png" not in retry.text
     client.post("/sign-out")
     assert client.post("/sign-in", data=CREDENTIALS).headers["location"] == "/"
     code = app_code(secret)

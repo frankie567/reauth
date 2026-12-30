@@ -7,6 +7,8 @@ from a shared secret and the time. This is a [time-based one-time password](http
 The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/10_factors_totp) supplies the snippets below. Start with the [first sign-in flow](../first-sign-in.md) and add
 `segno` with `uv add segno` to generate QR codes locally.
 
+[Try the live example](https://reauth-example-10.fastapicloud.dev/sign-up).
+
 ## Run the example
 
 --8<-- "examples/10_factors_totp/README.md:run"
@@ -19,6 +21,8 @@ to the application's metadata and use the same connection as the session.
 <!-- fmt: off -->
 
 ```python title="database.py"
+from reauth.integrations.sqlalchemy.totp import create_totp_enrollment_table
+
 --8<-- "examples/10_factors_totp/database.py:enrollments"
 ```
 
@@ -27,6 +31,11 @@ to the application's metadata and use the same connection as the session.
 <!-- fmt: off -->
 
 ```python title="auth.py"
+from reauth.authentication_session import IfEnrolled, Sequence
+from reauth.integrations.sqlalchemy.totp import SQLAlchemyTOTPFactor
+
+from database import totp_enrollments
+
 --8<-- "examples/10_factors_totp/auth.py:factors"
 ```
 
