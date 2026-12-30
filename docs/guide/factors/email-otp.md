@@ -7,6 +7,8 @@ without creating an account.
 The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/11_factors_email_otp) supplies the snippets below. The application treats control of the mailbox as its single sign-in
 factor. Use the [MFA guide](../mfa.md) to require a second factor.
 
+[Try the live example](https://reauth-example-11.fastapicloud.dev/sign-in).
+
 ## Run the example
 
 --8<-- "examples/11_factors_email_otp/README.md:run"
