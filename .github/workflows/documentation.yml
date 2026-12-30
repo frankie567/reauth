@@ -1,4 +1,4 @@
-name: Build documentation
+name: Documentation
 
 on:
     push:
@@ -10,30 +10,13 @@ on:
 permissions:
     contents: read
 
-jobs:
-    close:
-        if: >-
-            github.event.action == 'closed' &&
-            github.event.pull_request.head.repo.full_name == github.repository &&
-            github.event.pull_request.user.type == 'User'
-        runs-on: ubuntu-latest
-        permissions: {}
-        steps:
-            - name: Identify the closed PR without checking out its code
-              env:
-                  PR: ${{ github.event.number }}
-              run: echo "$PR" > closed-pr
-            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              with:
-                  name: closed-pr-${{ github.event.number }}
-                  path: closed-pr
-                  retention-days: 1
+concurrency:
+    group: documentation-${{ github.event.number || github.ref }}
+    cancel-in-progress: true
 
+jobs:
     build:
         if: github.event.action != 'closed'
-        concurrency:
-            group: documentation-${{ github.ref }}
-            cancel-in-progress: true
         runs-on: ubuntu-latest
 
         steps:
@@ -83,3 +66,56 @@ jobs:
                   path: ./site
                   if-no-files-found: error
                   retention-days: 3
+
+    publish:
+        needs: build
+        if: >-
+            !cancelled() &&
+            (needs.build.result == 'success' || github.event.action == 'closed') &&
+            (github.event_name == 'push' ||
+             (github.event.pull_request.head.repo.full_name == github.repository &&
+              github.event.pull_request.user.type == 'User' &&
+              (github.event.action == 'closed' ||
+               contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association))))
+        runs-on: ubuntu-latest
+        concurrency:
+            group: publish-documentation
+            queue: max
+        permissions:
+            contents: write
+            pull-requests: write
+            pages: read
+        steps:
+            - name: Harden the runner (Audit all outbound calls)
+              uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+              with:
+                  egress-policy: audit
+
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: main
+                  persist-credentials: false
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              if: github.event.action != 'closed'
+              with:
+                  name: documentation
+                  path: site
+            - name: Check the built site and disable Jekyll
+              if: github.event.action != 'closed'
+              run: |
+                  test -s site/index.html
+                  touch site/.nojekyll
+            - name: Update production and keep active previews
+              if: github.event_name == 'push'
+              uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+              with:
+                  branch: gh-pages
+                  folder: site
+                  clean-exclude: pr-preview/
+                  force: false
+            - name: Publish or remove the preview
+              if: github.event_name == 'pull_request'
+              uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
+              with:
+                  source-dir: site
+                  wait-for-pages-deployment: true
