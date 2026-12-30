@@ -981,28 +981,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#browser-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Browser options
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#attestation-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Attestation policies
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#reauth.factors.webauthn" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2758,28 +2736,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#browser-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Browser options
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#attestation-policies" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Attestation policies
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#reauth.factors.webauthn" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3770,62 +3726,6 @@
 
 
 <h1 id="webauthn">WebAuthn</h1>
-<p>Install <code>reauth[webauthn]</code> and subclass <code>WebAuthnFactor</code> to supply storage and
-a stable, opaque user handle through <code>get_user_handle()</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Setting</th>
-<th>Accepted values</th>
-<th>Default</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>resident_key</code></td>
-<td><code>"required"</code>, <code>"preferred"</code>, <code>"discouraged"</code></td>
-<td><code>"preferred"</code></td>
-</tr>
-<tr>
-<td><code>user_verification</code></td>
-<td><code>"required"</code>, <code>"preferred"</code>, <code>"discouraged"</code></td>
-<td><code>"required"</code></td>
-</tr>
-<tr>
-<td><code>authenticator_attachment</code></td>
-<td><code>"platform"</code>, <code>"cross-platform"</code>, <code>None</code></td>
-<td><code>None</code></td>
-</tr>
-<tr>
-<td><code>attestation</code></td>
-<td><code>"none"</code>, <code>"indirect"</code>, <code>"direct"</code>, <code>"enterprise"</code></td>
-<td><code>"none"</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="browser-options">Browser options</h2>
-<p>Both start methods return a state token and a JSON-compatible dictionary.
-Keep the token with the initiating session or in a separate HTTP-only cookie.
-Send the dictionary directly as the JSON response body.</p>
-<div class="highlight"><pre><span></span><code><span class="n">state_token</span><span class="p">,</span> <span class="n">options</span> <span class="o">=</span> <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">start_authentication</span><span class="p">(</span><span class="n">session_id</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
-<span class="n">response</span> <span class="o">=</span> <span class="n">JSONResponse</span><span class="p">(</span><span class="n">options</span><span class="p">)</span>
-</code></pre></div>
-<p>Challenges, user handles and credential IDs are already base64url-encoded.
-Enrollment lists existing credentials in <code>options["excludeCredentials"]</code>.
-Pass <code>identity_id</code> to <code>start_authentication()</code> to restrict sign-in to the
-account's <code>allowCredentials</code>. Omit it for discoverable sign-in, which leaves
-that key out. Pass the browser's JSON response and the saved state token to
-the matching finish method.</p>
-<h2 id="attestation-policies">Attestation policies</h2>
-<p>Use format names for trust anchors, for example
-<code>attestation_roots={"packed": [root_pem_bytes]}</code>. To decide which verified
-registrations to accept, override <code>accept_attestation()</code>. The hook receives
-a frozen <code>VerifiedRegistration</code> from <code>reauth.factors.webauthn</code>.</p>
-<p>Compare <code>registration.fmt</code>, <code>registration.credential_type</code> and
-<code>registration.credential_device_type</code> with strings such as <code>"packed"</code>,
-<code>"public-key"</code> and <code>"multi_device"</code>. The raw <code>attestation_object</code> is available
-as bytes. A format check alone cannot distinguish packed self-attestation
-from manufacturer attestation.</p>
 
 
 <div class="doc doc-object doc-module">
@@ -4014,7 +3914,7 @@ from manufacturer attestation.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">token_provider</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">token_provider</span> <span class="o">=</span> <span class="n">token_provider</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -4036,7 +3936,7 @@ from manufacturer attestation.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">lifetime</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">lifetime</span> <span class="o">=</span> <span class="n">lifetime</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5574,7 +5474,7 @@ missing or self-attestation when manufacturer evidence is required.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">rp_id</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">rp_id</span> <span class="o">=</span> <span class="n">rp_id</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5596,7 +5496,7 @@ missing or self-attestation when manufacturer evidence is required.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">rp_name</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">rp_name</span> <span class="o">=</span> <span class="n">rp_name</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5618,7 +5518,7 @@ missing or self-attestation when manufacturer evidence is required.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">allowed_origins</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">allowed_origins</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">allowed_origins</span><span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5640,7 +5540,7 @@ missing or self-attestation when manufacturer evidence is required.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">state_service</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">state_service</span> <span class="o">=</span> <span class="n">state_service</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5662,7 +5562,9 @@ missing or self-attestation when manufacturer evidence is required.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">resident_key</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">resident_key</span> <span class="o">=</span> <span class="n">_structs</span><span class="o">.</span><span class="n">ResidentKeyRequirement</span><span class="p">(</span>
+    <span class="n">resident_key</span>
+<span class="p">)</span><span class="o">.</span><span class="n">value</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5684,7 +5586,13 @@ missing or self-attestation when manufacturer evidence is required.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">authenticator_attachment</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">authenticator_attachment</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">_structs</span><span class="o">.</span><span class="n">AuthenticatorAttachment</span><span class="p">(</span>
+        <span class="n">authenticator_attachment</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">value</span>
+    <span class="k">if</span> <span class="n">authenticator_attachment</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="k">else</span> <span class="kc">None</span>
+<span class="p">)</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5706,7 +5614,9 @@ missing or self-attestation when manufacturer evidence is required.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">user_verification</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">user_verification</span> <span class="o">=</span> <span class="n">_structs</span><span class="o">.</span><span class="n">UserVerificationRequirement</span><span class="p">(</span>
+    <span class="n">user_verification</span>
+<span class="p">)</span><span class="o">.</span><span class="n">value</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5728,7 +5638,9 @@ missing or self-attestation when manufacturer evidence is required.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">attestation</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">attestation</span> <span class="o">=</span> <span class="n">_structs</span><span class="o">.</span><span class="n">AttestationConveyancePreference</span><span class="p">(</span>
+    <span class="n">attestation</span>
+<span class="p">)</span><span class="o">.</span><span class="n">value</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5750,7 +5662,7 @@ missing or self-attestation when manufacturer evidence is required.</p>
   </span>
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="n">attestation_roots</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">attestation_roots</span> <span class="o">=</span> <span class="n">attestation_roots</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
