@@ -1,0 +1,29 @@
+examples/04_factors_password/database.py
+  s_e70a0ac091d9d0::t_a13ab2e12a191c 55-57
+examples/04_factors_password/tests/test_app.py
+  s_e70a0ac091d9d0::t_a13ab2e12a191c 24-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f37dc663afc4204e44a4b0f0f8a70670c17c5d59",
+  "prompts": {},
+  "sessions": {
+    "s_e56ab6eb0d1ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c63d-e119-7da1-ac86-90daa1eff298",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
