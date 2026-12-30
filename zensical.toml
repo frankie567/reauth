@@ -21,6 +21,7 @@ nav = [
             { "Passkeys" = "guide/factors/passkeys.md" },
             { "OpenID Connect" = "guide/factors/oidc.md" },
             { "Google" = "guide/factors/google.md" },
+            { "GitHub" = "guide/factors/github.md" },
         ] },
     ] },
     { "API Reference" = [
