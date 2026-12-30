@@ -14,8 +14,9 @@ shows how to implement this with an [identity session](../reference/identity_ses
 ## Try it here
 
 Choose **Sign in**, then **GET /me**. Choose **Refresh** and call **GET /me** again.
-You should see the same identity. Now try **Reuse old token**. The API rejects
-the request and revokes every token issued since that sign-in.
+You should see the same identity. Now try **Reuse old token**. The client
+automatically calls **GET /me** again with the newest access token. Both
+requests return **401** because reuse revokes every token from that sign-in.
 
 <iframe id="session-demo" src="https://reauth-example-03.fastapicloud.dev/demo" title="Try API token rotation with a disposable account" loading="lazy" style="display:block;border:0;width:100%"></iframe>
 <script>

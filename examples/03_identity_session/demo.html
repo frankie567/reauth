@@ -47,9 +47,8 @@ async function request(path, data) {
   } else if (result.email) {
     message = "Account created"
   }
-  if (path === "/sign-out" || (path === "/refresh" && response.status === 401)) pair = previousRefreshToken = null
   log.textContent = [path + " · " + response.status + " · " + message, ...log.textContent.split("\n").slice(0, 3)].join("\n")
-  return response.ok
+  return response.status
 }
 
 buttons.forEach((button, index) => {
@@ -59,15 +58,22 @@ buttons.forEach((button, index) => {
       if (index === 0) {
         const credentials = {email: crypto.randomUUID() + "@example.com", password: crypto.randomUUID()}
         log.textContent = ""
-        if (await request("/sign-up", credentials)) await request("/sign-in", credentials)
-      } else if (index === 2 || index === 3) {
-        await request("/refresh", {refresh_token: index === 2 ? pair.refresh_token : previousRefreshToken})
+        if (await request("/sign-up", credentials) === 201) await request("/sign-in", credentials)
+      } else if (index === 1) {
+        await request("/me")
+      } else if (index === 2) {
+        if (await request("/refresh", {refresh_token: pair.refresh_token}) === 401) pair = null
+      } else if (index === 3) {
+        if (await request("/refresh", {refresh_token: previousRefreshToken}) === 401) {
+          if (await request("/me") === 401) pair = null
+        }
       } else {
-        await request(index === 1 ? "/me" : "/sign-out")
+        if (await request("/sign-out") === 204) pair = null
       }
     } catch {
       log.textContent = "Could not reach the demo API. Try again."
     } finally {
+      if (!pair) previousRefreshToken = null
       buttons.forEach((b, i) => b.disabled = i === 0 ? !!pair : !pair || (i === 3 && !previousRefreshToken))
     }
   }
