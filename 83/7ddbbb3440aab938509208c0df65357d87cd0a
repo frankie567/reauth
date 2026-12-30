@@ -1,0 +1,35 @@
+examples/05_factors_passkeys/tests/test_app.py
+  s_e70a0ac091d9d0::t_d37281796b7299 96-111
+  s_e70a0ac091d9d0::t_a728d368b8a689 112-123
+examples/05_factors_passkeys/main.py
+  s_e70a0ac091d9d0::t_d37281796b7299 151-156,159-160
+  s_e70a0ac091d9d0::t_0885c475432a94 161-163
+docs/guide/factors/password.md
+  s_e56ab6eb0d1ff1::t_868068cba6b52a 11-12,77-78
+examples/04_factors_password/static/style.css
+  s_e56ab6eb0d1ff1::t_474b8f6f6afce1 92,100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "837ddbbb3440aab938509208c0df65357d87cd0a",
+  "prompts": {},
+  "sessions": {
+    "s_e56ab6eb0d1ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c63d-e119-7da1-ac86-90daa1eff298",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
