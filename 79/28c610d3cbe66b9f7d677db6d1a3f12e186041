@@ -1,0 +1,61 @@
+examples/09_factors_apple/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-12
+CHANGELOG.md
+  s_e70a0ac091d9d0::t_7992cf866cef51 16
+examples/09_factors_apple/static/logo.svg
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-12
+examples/09_factors_apple/pyproject.toml
+  s_e70a0ac091d9d0::t_7992cf866cef51 1-34
+examples/09_factors_apple/auth.py
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1-17,20-22,32-45,47,50-53,57-59,61-62,64-130,132-143
+  s_e70a0ac091d9d0::t_154cf99a656e4f 18-19,23-31,46,48-49,54-56,60,63,131
+examples/09_factors_apple/exceptions.py
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-2
+examples/09_factors_apple/main.py
+  s_e70a0ac091d9d0::t_154cf99a656e4f 2,4,7,12-13,54-55,59-60,62,64,68-77,79-80,86-94,97-101,104-108,112,114,117-119,121-126,128,130-131
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1,3,5-6,8-11,14-53,56-58,61,63,65-67,78,81-85,95-96,102-103,109-111,113,115-116,120,127,129,132-146
+examples/09_factors_apple/templates/account.html
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1-11
+examples/09_factors_apple/database.py
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1-13,16-27,32-77
+  s_e70a0ac091d9d0::t_154cf99a656e4f 14-15,28-31
+examples/09_factors_apple/justfile
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 5
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-4,6-18
+examples/09_factors_apple/templates/sign_in.html
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1-12
+examples/09_factors_apple/static/style.css
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-104
+docs/guide/factors/apple.md
+  s_e70a0ac091d9d0::t_b14161da783bcf 1-73
+zensical.toml
+  s_e70a0ac091d9d0::t_7992cf866cef51 25
+examples/09_factors_apple/tests/test_app.py
+  s_e70a0ac091d9d0::t_2f605f0553b6dd 1-3,6-8,11-23,36-44,59-62,77,80-81,83,97-100
+  s_e70a0ac091d9d0::t_154cf99a656e4f 4-5,9-10,24-35,45-58,63-76,78-79,82,84-96
+examples/09_factors_apple/static/logomark.svg
+  s_e70a0ac091d9d0::t_4ba1b944b6290d 1-3
+examples/09_factors_apple/templates/base.html
+  s_e70a0ac091d9d0::t_7992cf866cef51 1-38
+examples/09_factors_apple/README.md
+  s_e70a0ac091d9d0::t_b14161da783bcf 1-9,11-31
+  s_e70a0ac091d9d0::t_cbabeaac1a46d6 10
+uv.lock
+  s_e70a0ac091d9d0::t_c73ea5f9a8e7f1 20,1888-1932
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7928c610d3cbe66b9f7d677db6d1a3f12e186041",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
