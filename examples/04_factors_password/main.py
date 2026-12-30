@@ -18,6 +18,7 @@ from reauth.factors.password import (
 )
 from reauth.logging import configure_logger
 from reauth.timestamp import get_current_timestamp
+from starlette.datastructures import URL
 
 from auth import (
     ACCESS_COOKIE,
@@ -29,9 +30,9 @@ from auth import (
     set_session_cookie,
 )
 from database import Connection, identity_sessions, lifespan, users
-from delivery import send_email
 from exceptions import SignInRequired
 from forms import CredentialsForm, EmailForm, ResetForm, SignInForm
+from notifications.email import send_email
 
 # --8<-- [start:logging]
 configure_logger(level=logging.INFO)
@@ -202,27 +203,40 @@ async def forgot_password(
     user_id = await connection.scalar(
         sqlalchemy.select(users.c.id).where(users.c.email == form.email)
     )
-    if user_id is not None:
+    response = templates.TemplateResponse(request, "forgot.html", {"sent": True})
+    if user_id is None:
+        return response
+    try:
         token = await password_factor.forgot_password(user_id)
-        link = f"{os.environ['APP_ORIGIN']}/reset-password#{token}"
-        background.add_task(
-            send_email,
-            form.email,
-            "Reset your password",
-            f"Choose a new password within 30 minutes:\n{link}\n\nIf you didn't request this, ignore this email.",
-        )
-    return templates.TemplateResponse(request, "forgot.html", {"sent": True})
+    except NotEnrolledPasswordException:
+        return response
+
+    reset_path = request.url_for("reset_form").path
+    link = (
+        URL(os.environ["APP_ORIGIN"])
+        .replace(path=reset_path)
+        .include_query_params(token=token)
+    )
+    background.add_task(
+        send_email,
+        form.email,
+        "Reset your password",
+        f"Choose a new password within 30 minutes:\n{link}\n\nIf you didn't request this, ignore this email.",
+    )
+    return response
 
 
 # --8<-- [end:forgot]
 
 
-@app.get("/reset-password")
-async def reset_form(request: Request):
-    return templates.TemplateResponse(request, "reset.html")
-
-
 # --8<-- [start:reset]
+@app.get("/reset-password")
+async def reset_form(request: Request, token: str):
+    return templates.TemplateResponse(
+        request, "reset.html", {"token": token}, headers={"Referrer-Policy": "origin"}
+    )
+
+
 @app.post("/reset-password", dependencies=[Depends(require_same_origin)])
 async def reset_password(
     request: Request,

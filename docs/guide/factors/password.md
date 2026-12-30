@@ -27,15 +27,19 @@ already has all the columns needed for recovery on the users table.
 Look up the normalized email and pass the identity ID to
 [`forgot_password()`](../../reference/factors/password.md). Reauth replaces any
 pending reset and stores an identifier, a verifier and an expiry. Only the
-caller receives the complete token. Show everyone the same confirmation, even
-when the address is unknown.
+caller receives the complete token. Show the same confirmation when the
+address is unknown or the account has no password. In the latter case,
+`forgot_password()` raises `NotEnrolledPasswordException`.
 
-Build the link from the configured origin. Putting the token after `#` keeps
-it out of the initial HTTP request and access logs. The reset page copies it
-into a hidden field and clears the fragment from browser history. Opening the
-link is harmless, including when a mail scanner opens it first.
+Use `request.url_for()` to find the reset form's path and `APP_ORIGIN` to
+choose the trusted host. The link carries the token in the query string.
+Keep query strings out of access logs, including those at your proxy.
 
-## Connect Resend
+## Email sending
+
+Reauth generates the reset token. Your application sends the email.
+This example uses [Resend](https://resend.com/). To use another provider,
+replace `send_email()` and configure its credentials at startup.
 
 Create a [sending key](https://resend.com/api-keys) restricted to a verified
 domain and use an address on that domain as `EMAIL_FROM`. Disable link and
@@ -45,8 +49,8 @@ can deliver to your own Resend account address.
 
 <!-- fmt: off -->
 
-```python title="delivery.py"
---8<-- "examples/04_factors_password/delivery.py:send"
+```python title="notifications/email.py"
+--8<-- "examples/04_factors_password/notifications/email.py:send"
 ```
 
 <!-- fmt: on -->
@@ -65,7 +69,9 @@ message. The example logs failures without recording the address or message.
 
 <!-- fmt: on -->
 
-The browser posts the new password and token together. Reauth verifies expiry,
+Opening the link only renders a form with the token in a hidden field.
+A mail scanner can open the link without consuming it. The browser posts
+the new password and token together. Reauth verifies expiry,
 changes the password hash and clears the pending reset. The application revokes
 all of Alice's sessions in the same transaction. She signs in again using her
 new password. Open the original link again and submit another password. The
@@ -75,9 +81,3 @@ server rejects the used token when you submit the form.
     When Alice knows her current password, call
     `await password_factor.update_password(user.id, current_password, new_password)`
     from her signed-in account. This verifies the old password and also clears pending resets.
-
-## What to change for production
-
-Verify addresses at registration. Add per-address and per-client limits and
-monitor delivery failures. A provider quota can be exhausted by one caller.
-Use a durable delivery queue if messages must survive application restarts.

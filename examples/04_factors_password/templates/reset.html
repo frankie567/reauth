@@ -5,15 +5,10 @@
   <h1 id="page-title">Choose a new password</h1>
   {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
   <form method="post" action="/reset-password">
-    <input type="hidden" name="token" id="token">
+    <input type="hidden" name="token" value="{{ token }}">
     <label for="password">New password</label>
     <input id="password" name="password" type="password" autocomplete="new-password" maxlength="1024" required>
     <button>Reset password →</button>
   </form>
-  <noscript>Enable JavaScript to read your reset link.</noscript>
-  <script>
-    document.getElementById("token").value = location.hash.slice(1)
-    history.replaceState(null, "", location.pathname)
-  </script>
 {% endblock %}
 {% block footer %}<a href="/sign-in">Back to sign in</a>{% endblock %}

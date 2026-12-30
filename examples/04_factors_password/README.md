@@ -14,9 +14,9 @@ export EMAIL_FROM="Reauth <no-reply@your-verified-domain.com>"
 just run
 ```
 
-Open <http://localhost:8000/sign-up> and create an account with an address you control.
-Choose **Forgot your password?** on the sign-in page. Follow the newest email
-link in a JavaScript-enabled browser and sign in with the replacement password.
+Open `http://localhost:8000/sign-up` and create an account with an address you control.
+Choose **Forgot your password?** on the sign-in page. Follow the newest link
+in your inbox, choose a new password and sign in again.
 Use a verified Resend sender and disable email tracking.
 
 <!-- --8<-- [end:run] -->

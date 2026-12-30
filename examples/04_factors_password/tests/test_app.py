@@ -2,6 +2,8 @@ import collections.abc
 import json
 import pathlib
 import sqlite3
+import urllib.parse
+from unittest.mock import AsyncMock
 
 import httpx2
 import pytest
@@ -92,13 +94,19 @@ def test_reset_password(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> 
     sign_in(client)
     old = client.cookies[ACCESS_COOKIE]
     response = client.post(
-        "/forgot-password", data={"email": "reauth@example.com"}, headers=headers
+        "/forgot-password",
+        data={"email": "reauth@example.com"},
+        headers={**headers, "host": "other.example.com"},
     )
     assert "check your inbox" in response.text
     link = messages[0].splitlines()[1]
-    assert link.startswith(ORIGIN + "/reset-password#")
-    assert client.get(link).status_code == 200
-    data = {"token": link.split("#")[1], "password": "replacement"}
+    assert link.startswith(ORIGIN + "/reset-password?token=")
+    token = urllib.parse.parse_qs(urllib.parse.urlsplit(link).query)["token"][0]
+    page = client.get(link)
+    assert page.status_code == 200
+    assert page.headers["referrer-policy"] == "origin"
+    assert f'name="token" value="{token}"' in page.text
+    data = {"token": token, "password": "replacement"}
     assert (
         client.post(
             "/reset-password", headers=headers, data=data, follow_redirects=False
@@ -112,12 +120,24 @@ def test_reset_password(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> 
     assert sign_in(client, password="replacement").status_code == 303
 
 
-def test_missing_account(client: TestClient, database: pathlib.Path) -> None:
+@pytest.mark.parametrize("existing", [False, True])
+def test_missing_password(
+    client: TestClient,
+    database: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    existing: bool,
+) -> None:
+    send_email = AsyncMock()
+    monkeypatch.setattr("main.send_email", send_email)
     with sqlite3.connect(database) as db:
-        db.execute("DELETE FROM users")
+        if existing:
+            db.execute("UPDATE users SET password_hash = NULL")
+        else:
+            db.execute("DELETE FROM users")
     response = client.post(
         "/forgot-password",
         headers={"origin": ORIGIN},
         data={"email": "reauth@example.com"},
     )
     assert "check your inbox" in response.text
+    send_email.assert_not_awaited()
