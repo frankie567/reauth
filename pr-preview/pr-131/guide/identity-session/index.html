@@ -641,10 +641,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#run-locally" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Run locally
       </span>
     </span>
   </a>
@@ -664,10 +664,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#create-an-account-and-sign-in" class="md-nav__link">
+  <a href="#create-a-test-account" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Create an account and sign in
+        Create a test account
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sign in
       </span>
     </span>
   </a>
@@ -686,10 +697,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#rotate-the-pair" class="md-nav__link">
+  <a href="#refresh-the-session" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Rotate the pair
+        Refresh the session
       </span>
     </span>
   </a>
@@ -709,17 +720,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
   
 </li>
       
@@ -2218,10 +2218,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-the-example" class="md-nav__link">
+  <a href="#run-locally" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Run the example
+        Run locally
       </span>
     </span>
   </a>
@@ -2241,10 +2241,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#create-an-account-and-sign-in" class="md-nav__link">
+  <a href="#create-a-test-account" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Create an account and sign in
+        Create a test account
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sign-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sign in
       </span>
     </span>
   </a>
@@ -2263,10 +2274,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#rotate-the-pair" class="md-nav__link">
+  <a href="#refresh-the-session" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Rotate the pair
+        Refresh the session
       </span>
     </span>
   </a>
@@ -2286,17 +2297,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
   
 </li>
       
@@ -2374,43 +2374,71 @@
 
 
 <h1 id="refresh-an-api-session">Refresh an API session</h1>
-<p>Alice signs in to a command-line client. Five minutes later her access token expires.
-Can the client keep working without storing her password?</p>
-<p>Give it <strong>two tokens</strong>. The client presents the access token to the API and saves
-the refresh token for the moment it needs a new pair. Both belong to the same
-<a href="../../reference/identity_session/">identity session</a>.</p>
-<p>The <a href="https://github.com/frankie567/reauth/tree/main/examples/03_identity_session">standalone FastAPI example</a> supplies the snippets below.
-Open <a href="https://reauth-example-03.fastapicloud.dev/docs">Swagger UI</a> or use the client below.</p>
+<p>Alice signs in to a command-line client on Monday. When she runs another
+command on Tuesday, her five-minute access token has expired. How can the
+client keep working without storing her password?</p>
+<p>Give it <strong>two tokens</strong>. The client sends the <strong>access token</strong> with API
+requests. It keeps the <strong>refresh token</strong> to get a new pair when the access
+token expires. Alice can keep doing this for seven days from her first sign-in.</p>
+<p>The <a href="https://github.com/frankie567/reauth/tree/main/examples/03_identity_session">standalone FastAPI example</a>
+shows how to implement this with an <a href="../../reference/identity_session/">identity session</a>.</p>
 <h2 id="try-it-here">Try it here</h2>
 <p>Choose <strong>Sign in</strong>, then <strong>GET /me</strong>. Choose <strong>Refresh</strong> and call <strong>GET /me</strong> again.
-You should see the same identity. Now try <strong>Reuse old token</strong>. The API rejects
-the request and revokes the whole session family. Sign in again to start over.</p>
-<iframe src="https://reauth-example-03.fastapicloud.dev/demo" title="Try API token rotation with a disposable account" loading="lazy" style="border:0;width:100%;height:21rem"></iframe>
+You should see the same identity. Now try <strong>Reuse old token</strong>. The client
+automatically calls <strong>GET /me</strong> again with the newest access token. Both
+requests return <strong>401</strong> because reuse revokes every token from that sign-in.</p>
+<iframe id="session-demo" src="https://reauth-example-03.fastapicloud.dev/demo" title="Try API token rotation with a disposable account" loading="lazy" style="display:block;border:0;width:100%"></iframe>
+<script>
+  const demo = document.getElementById("session-demo")
+  window.addEventListener("message", event => {
+    if (event.source !== demo.contentWindow || event.origin !== new URL(demo.src).origin) return
+    const height = event.data?.demoHeight
+    if (Number.isInteger(height) && height > 0) demo.height = height
+  })
+</script>
 
-<p>The client generates disposable credentials and holds tokens only in memory.
-Reloading the page forgets them. Use <strong>Sign out</strong> to revoke them on the server.</p>
-<h2 id="run-the-example">Run the example</h2>
-<p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/03_identity_session/</code>:</p>
+<p>The client creates a disposable account and keeps the tokens in memory.
+Choose <strong>Sign out</strong> to revoke them before closing the page.</p>
+<p>You can also open the hosted <a href="https://reauth-example-03.fastapicloud.dev/demo">interactive client</a>
+or <a href="https://reauth-example-03.fastapicloud.dev/docs">Swagger UI</a> in a separate tab.</p>
+<h2 id="run-locally">Run locally</h2>
+<p>With Python 3.14+, uv and just installed, run these commands from <code>examples/03_identity_session/</code>.</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
 <span class="nb">export</span><span class="w"> </span><span class="nv">TOKEN_KEY</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import secrets; print(secrets.token_hex(32))'</span><span class="k">)</span><span class="s2">"</span>
 just<span class="w"> </span>run
 </code></pre></div>
-<p>Open <a href="http://localhost:8000/docs">Swagger UI</a> or the <a href="http://localhost:8000/demo">interactive client</a>.
-Create a test account, sign in, and use the access token with <strong>Authorize</strong>.
-Post the refresh token to <code>/refresh</code> and authorize again with the replacement.</p>
+<p>Once the server starts, open <code>http://localhost:8000/docs</code> for Swagger UI
+or <code>http://localhost:8000/demo</code> for the interactive client.</p>
 <h2 id="follow-along-with-curl">Follow along with curl</h2>
-<p>Run the blocks in order in the same shell with <code>curl</code>, <code>jq</code> and <code>openssl</code>.
-For a local server, change <code>api</code> to <code>http://localhost:8000</code>.</p>
-<h3 id="create-an-account-and-sign-in">Create an account and sign in</h3>
+<p>The commands below use the hosted API. Run them in the same terminal.
+If you started the server locally, set <code>api=http://localhost:8000</code> instead.</p>
 <div class="highlight"><pre><span></span><code><span class="nv">api</span><span class="o">=</span>https://reauth-example-03.fastapicloud.dev
-<span class="nv">credentials</span><span class="o">=</span><span class="k">$(</span>jq<span class="w"> </span>-n<span class="w"> </span>--arg<span class="w"> </span>email<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">12</span><span class="k">)</span><span class="s2">@example.com"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--arg<span class="w"> </span>password<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">24</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="s1">'{email: $email, password: $password}'</span><span class="k">)</span>
-curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/sign-up"</span><span class="w"> </span>--json<span class="w"> </span><span class="s2">"</span><span class="nv">$credentials</span><span class="s2">"</span>
-<span class="nv">pair</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/sign-in"</span><span class="w"> </span>--json<span class="w"> </span><span class="s2">"</span><span class="nv">$credentials</span><span class="s2">"</span><span class="k">)</span>
-<span class="nb">unset</span><span class="w"> </span>credentials
+</code></pre></div>
+<h3 id="create-a-test-account">Create a test account</h3>
+<p>Choose a unique address at <code>example.com</code> and a throwaway password. Save the
+JSON in a variable so you can send the same details when you sign in.</p>
+<div class="highlight"><pre><span></span><code><span class="nv">credentials</span><span class="o">=</span><span class="s1">'{</span>
+<span class="s1">  "email": "alice-42@example.com",</span>
+<span class="s1">  "password": "only-for-this-demo"</span>
+<span class="s1">}'</span>
+
+curl<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/sign-up"</span><span class="w"> </span>--json<span class="w"> </span><span class="s2">"</span><span class="nv">$credentials</span><span class="s2">"</span>
+</code></pre></div>
+<p>The API returns the registered address. If you see <strong>Email already registered</strong>,
+change <code>alice-42</code> and run the block again.</p>
+<h3 id="sign-in">Sign in</h3>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/sign-in"</span><span class="w"> </span>--json<span class="w"> </span><span class="s2">"</span><span class="nv">$credentials</span><span class="s2">"</span>
 </code></pre></div>
 <p>The <a href="../first-sign-in/">first sign-in flow</a> used a cookie. Here the API returns
-JSON. Give each token its own prefix and set the two lifetimes independently.</p>
+JSON with two tokens and the time when the access token expires. Keep this
+response handy for the next two requests.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"access_token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"access_…"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"refresh_token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"refresh_…"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"expires_at"</span><span class="p">:</span><span class="w"> </span><span class="mi">1800000000</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Give each token its own prefix and set the two lifetimes independently.</p>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_identity_sessions</span><span class="p">(</span><span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLAlchemyIdentitySessionService</span><span class="p">:</span>
@@ -2420,7 +2448,7 @@ JSON. Give each token its own prefix and set the two lifetimes independently.</p
         <span class="n">token_provider</span><span class="o">=</span><span class="n">token_provider</span><span class="p">(</span><span class="s2">"access_"</span><span class="p">),</span>
         <span class="n">refresh_token_provider</span><span class="o">=</span><span class="n">token_provider</span><span class="p">(</span><span class="s2">"refresh_"</span><span class="p">),</span>
         <span class="n">default_lifetime</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span>
-        <span class="n">default_refresh_token_lifetime</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+        <span class="n">default_refresh_token_lifetime</span><span class="o">=</span><span class="n">datetime</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">7</span><span class="p">),</span>
     <span class="p">)</span>
 
 
@@ -2454,23 +2482,25 @@ and verified factors come from the completed sign-in.</p>
         <span class="n">token</span><span class="p">,</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">password_factor</span>
     <span class="p">)</span>
     <span class="n">identity_id</span><span class="p">,</span> <span class="n">factors</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
-    <span class="n">access</span><span class="p">,</span> <span class="n">refresh</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">issue</span><span class="p">(</span>
+    <span class="n">access_token</span><span class="p">,</span> <span class="n">refresh_token</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">issue</span><span class="p">(</span>
         <span class="n">identity_id</span><span class="p">,</span> <span class="n">verified_factors</span><span class="o">=</span><span class="n">factors</span><span class="p">,</span> <span class="n">refresh_token</span><span class="o">=</span><span class="kc">True</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"access_token"</span><span class="p">:</span> <span class="n">access</span><span class="p">,</span>
-        <span class="s2">"refresh_token"</span><span class="p">:</span> <span class="n">refresh</span><span class="p">,</span>
+        <span class="s2">"access_token"</span><span class="p">:</span> <span class="n">access_token</span><span class="p">,</span>
+        <span class="s2">"refresh_token"</span><span class="p">:</span> <span class="n">refresh_token</span><span class="p">,</span>
         <span class="s2">"expires_at"</span><span class="p">:</span> <span class="n">session</span><span class="o">.</span><span class="n">expires_at</span><span class="p">,</span>
     <span class="p">}</span>
 </code></pre></div>
 <!-- fmt: on -->
 
 <h3 id="call-a-protected-endpoint">Call a protected endpoint</h3>
-<div class="highlight"><pre><span></span><code><span class="nv">access</span><span class="o">=</span><span class="k">$(</span>jq<span class="w"> </span>-r<span class="w"> </span>.access_token<span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$pair</span><span class="s2">"</span><span class="k">)</span>
-curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/me"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$access</span><span class="s2">"</span>
+<p>Replace <code>YOUR_ACCESS_TOKEN</code> with the full <code>access_token</code> value from sign-in.
+Keep the word <code>Bearer</code> and the space after it.</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/me"</span><span class="w"> </span>--header<span class="w"> </span><span class="s2">"Authorization: Bearer YOUR_ACCESS_TOKEN"</span>
 </code></pre></div>
-<p>In Swagger UI, paste just the access token into <strong>Authorize</strong>. FastAPI's
-<code>HTTPBearer</code> extracts the credential. Reauth verifies it and checks expiry.</p>
+<p>You should see your account ID and <code>"factors": ["password"]</code>. In Swagger UI,
+paste only the token into <strong>Authorize</strong>. FastAPI's <code>HTTPBearer</code> extracts the
+credential. Reauth verifies it and checks expiry.</p>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="n">Bearer</span> <span class="o">=</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="n">HTTPAuthorizationCredentials</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">HTTPBearer</span><span class="p">())]</span>
@@ -2488,22 +2518,24 @@ curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">"</span
 </code></pre></div>
 <!-- fmt: on -->
 
-<h3 id="rotate-the-pair">Rotate the pair</h3>
-<div class="highlight"><pre><span></span><code><span class="nv">previous</span><span class="o">=</span><span class="k">$(</span>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'{refresh_token}'</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$pair</span><span class="s2">"</span><span class="k">)</span>
-<span class="nv">pair</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/refresh"</span><span class="w"> </span>--json<span class="w"> </span><span class="s2">"</span><span class="nv">$previous</span><span class="s2">"</span><span class="k">)</span>
-curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/me"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$access</span><span class="s2">"</span>
-<span class="nv">access</span><span class="o">=</span><span class="k">$(</span>jq<span class="w"> </span>-r<span class="w"> </span>.access_token<span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$pair</span><span class="s2">"</span><span class="k">)</span>
-curl<span class="w"> </span>-fsS<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/me"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$access</span><span class="s2">"</span>
+<h3 id="refresh-the-session">Refresh the session</h3>
+<p>Use the <code>refresh_token</code> from sign-in in the JSON body. You can try this
+immediately or wait five minutes for the access token to expire.</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/refresh"</span><span class="w"> </span>--json<span class="w"> </span><span class="s1">'{"refresh_token": "YOUR_REFRESH_TOKEN"}'</span>
 </code></pre></div>
-<p>Expect a <strong>401</strong> for the old access token, then the original identity.
-Refresh works even after access expires. Each rotation preserves the original
-one-hour deadline. Refreshing after 58 minutes buys at most two more minutes.</p>
+<p>The response contains a <strong>new pair</strong>. Repeat the request to <code>/me</code> with the
+old access token to see <strong>401 Unauthorized</strong>. Then use the new access token.
+You should see the same account ID as before.</p>
+<p>Each refresh preserves the original seven-day deadline. If Alice refreshes
+two minutes before that deadline, her new access token lasts only two minutes.</p>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/refresh"</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">refresh_session</span><span class="p">(</span><span class="n">form</span><span class="p">:</span> <span class="n">RefreshForm</span><span class="p">,</span> <span class="n">sessions</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">):</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">refresh</span><span class="p">(</span><span class="n">form</span><span class="p">:</span> <span class="n">RefreshForm</span><span class="p">,</span> <span class="n">sessions</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">access</span><span class="p">,</span> <span class="n">refresh</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">refresh</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">refresh_token</span><span class="p">)</span>
+        <span class="n">access_token</span><span class="p">,</span> <span class="n">refresh_token</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">refresh</span><span class="p">(</span>
+            <span class="n">form</span><span class="o">.</span><span class="n">refresh_token</span>
+        <span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span>
         <span class="n">InvalidRefreshTokenException</span><span class="p">,</span>
         <span class="n">ExpiredRefreshTokenException</span><span class="p">,</span>
@@ -2512,30 +2544,29 @@ one-hour deadline. Refreshing after 58 minutes buys at most two more minutes.</p
         <span class="c1"># Return normally so the transaction commits any family revocation.</span>
         <span class="k">return</span> <span class="n">JSONResponse</span><span class="p">({</span><span class="s2">"detail"</span><span class="p">:</span> <span class="s2">"Sign in again"</span><span class="p">},</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">401</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"access_token"</span><span class="p">:</span> <span class="n">access</span><span class="p">,</span>
-        <span class="s2">"refresh_token"</span><span class="p">:</span> <span class="n">refresh</span><span class="p">,</span>
+        <span class="s2">"access_token"</span><span class="p">:</span> <span class="n">access_token</span><span class="p">,</span>
+        <span class="s2">"refresh_token"</span><span class="p">:</span> <span class="n">refresh_token</span><span class="p">,</span>
         <span class="s2">"expires_at"</span><span class="p">:</span> <span class="n">session</span><span class="o">.</span><span class="n">expires_at</span><span class="p">,</span>
     <span class="p">}</span>
 </code></pre></div>
 <!-- fmt: on -->
 
 <div class="admonition warning">
-<p class="admonition-title">Commit even when reuse fails</p>
+<p class="admonition-title">What if someone reuses a refresh token?</p>
+<p>Repeat the refresh request with the <strong>original</strong> refresh token. Reauth
+revokes the whole session family, including the newest pair. Both the
+refresh request and the next call to <code>/me</code> return <strong>401 Unauthorized</strong>.</p>
 <p>Reauth marks the family revoked before raising <code>ReusedRefreshTokenException</code>.
 Returning a response lets the function-scoped transaction commit that change.
 Raising an HTTP exception here would roll it back.</p>
 </div>
-<p>Try replaying the previous refresh token. Both requests should now return <strong>401</strong>.</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/refresh"</span><span class="w"> </span>--json<span class="w"> </span><span class="s2">"</span><span class="nv">$previous</span><span class="s2">"</span>
-curl<span class="w"> </span>-i<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/me"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$access</span><span class="s2">"</span>
-</code></pre></div>
 <h3 id="sign-out">Sign out</h3>
-<p>For a normal sign-out, skip the replay step or sign in again first.
-Revocation also accepts a replaced or expired token from the family.</p>
-<div class="highlight"><pre><span></span><code><span class="nv">access</span><span class="o">=</span><span class="k">$(</span>jq<span class="w"> </span>-r<span class="w"> </span>.access_token<span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="w"> </span><span class="s2">"</span><span class="nv">$pair</span><span class="s2">"</span><span class="k">)</span>
-curl<span class="w"> </span>-i<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/sign-out"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$access</span><span class="s2">"</span>
-<span class="nb">unset</span><span class="w"> </span>access<span class="w"> </span>pair<span class="w"> </span>previous
+<p>Use the latest access token. If you tried reusing a refresh token, sign in
+again first and use the access token from that response.</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>--include<span class="w"> </span>--request<span class="w"> </span>POST<span class="w"> </span><span class="s2">"</span><span class="nv">$api</span><span class="s2">/sign-out"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--header<span class="w"> </span><span class="s2">"Authorization: Bearer YOUR_ACCESS_TOKEN"</span>
 </code></pre></div>
+<p>A successful sign-out returns <strong>204 No Content</strong>. Neither token can be used again.</p>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sign-out"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">204</span><span class="p">)</span>
@@ -2544,13 +2575,6 @@ curl<span class="w"> </span>-i<span class="w"> </span>-X<span class="w"> </span>
     <span class="k">return</span> <span class="n">Response</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">204</span><span class="p">)</span>
 </code></pre></div>
 <!-- fmt: on -->
-
-<h2 id="what-to-change-for-production">What to change for production</h2>
-<p>Use TLS and a platform credential store. Serialize refresh requests so two
-workers cannot accidentally replay a token. Replace both credentials together
-and require a fresh sign-in if renewal fails. Keep replaced rows until the
-family deadline so Reauth can detect reuse. Plan cleanup of expired accounts
-and sessions, and limit sign-in attempts.</p>
 
 
 
