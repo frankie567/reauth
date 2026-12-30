@@ -2,6 +2,7 @@ import dataclasses
 import hashlib
 import json
 from collections.abc import AsyncIterator
+from typing import Any
 
 import cbor2
 import pytest
@@ -10,10 +11,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 from webauthn.helpers import bytes_to_base64url
 
-from reauth.factors.webauthn import (
-    ResidentKeyRequirement,
-    WebAuthnEnrollment,
-)
+from reauth.factors.webauthn import WebAuthnEnrollment
 from reauth.factors.webauthn.state import Ceremony, WebAuthnState
 from reauth.integrations.sqlalchemy.webauthn import (
     SQLAlchemyWebAuthnFactor,
@@ -59,7 +57,7 @@ async def webauthn_tables(
 
 
 def make_factor(
-    connection: AsyncConnection, tables: tuple[sa.Table, sa.Table]
+    connection: AsyncConnection, tables: tuple[sa.Table, sa.Table], **settings: Any
 ) -> Factor:
     enrollments, states = tables
     provider = ChecksummedTokenProvider(
@@ -75,8 +73,8 @@ def make_factor(
         rp_id=RP,
         rp_name="Example",
         allowed_origins=[ORIGIN],
-        resident_key=ResidentKeyRequirement.REQUIRED,
         state_service=service,
+        **settings,
     )
 
 
