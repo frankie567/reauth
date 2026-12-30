@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block label %}Reauth{% endblock %}
+{% block content %}
+  <h1 id="page-title">Sign in</h1>
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  {% if request.query_params.get("failed") %}<p role="alert" class="error">Sign-in failed. Please try again.</p>{% endif %}
+  <form method="post" action="/sign-in">
+    <button>Sign in with Google <span aria-hidden="true">→</span></button>
+  </form>
+{% endblock %}
+{% block footer %}Your first sign-in creates a local account.{% endblock %}

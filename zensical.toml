@@ -20,6 +20,7 @@ nav = [
             { "Password recovery" = "guide/factors/password.md" },
             { "Passkeys" = "guide/factors/passkeys.md" },
             { "OpenID Connect" = "guide/factors/oidc.md" },
+            { "Google" = "guide/factors/google.md" },
         ] },
     ] },
     { "API Reference" = [
