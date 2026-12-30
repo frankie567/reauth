@@ -8,6 +8,8 @@ The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/
 The [SQLAlchemy password adapter](../../reference/integrations/sqlalchemy/password.md)
 already has all the columns needed for recovery on the users table.
 
+[Try the live example](https://reauth-example-04.fastapicloud.dev/sign-up).
+
 ## Run the example
 
 --8<-- "examples/04_factors_password/README.md:run"
@@ -66,7 +68,8 @@ message. The example logs failures without recording the address or message.
 The browser posts the new password and token together. Reauth verifies expiry,
 changes the password hash and clears the pending reset. The application revokes
 all of Alice's sessions in the same transaction. She signs in again using her
-new password. Try opening the original email again to see the rejection.
+new password. Open the original link again and submit another password. The
+server rejects the used token when you submit the form.
 
 !!! tip "Changing a known password"
     When Alice knows her current password, call
