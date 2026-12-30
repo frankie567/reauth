@@ -41,6 +41,8 @@ jobs:
               run: sed -i "/^site_url = /s|\"$|pr-preview/pr-$PR/\"|" zensical.toml
             - name: Build
               run: just docs-build
+            - name: Check preview publishing and cleanup
+              run: just test-docs-publish
             - name: Lint, typecheck, and test examples
               run: |
                   for project in examples/*/pyproject.toml; do

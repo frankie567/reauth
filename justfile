@@ -65,6 +65,9 @@ docs-serve:
 docs-build:
     uv run --locked zensical build --strict
 
+test-docs-publish:
+    bash .github/scripts/test-publish-docs.sh
+
 build:
     uv sync --locked --all-extras
     uv build --no-build-isolation

@@ -42,73 +42,22 @@ jobs:
               with:
                   egress-policy: audit
 
-            - name: Check that the build is current
-              id: check
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  SHA: ${{ github.event.workflow_run.head_sha }}
-              run: |
-                  if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
-                      state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)
-                      [[ "$state" == closed ]] || exit 0
-                  elif [[ -z "$PR" ]]; then
-                      current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-                      [[ "$current" == "$SHA" ]] || exit 0
-                  else
-                      pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
-                      jq -e --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" '
-                          .state == "open" and .head.sha == $sha and .head.repo.full_name == $repo
-                          and .user.login != "dependabot[bot]"
-                      ' <<< "$pr" || exit 0
-                  fi
-                  echo "current=true" >> "$GITHUB_OUTPUT"
-
-            - name: Download the built site
-              if: steps.check.outputs.current && github.event_name == 'workflow_run'
-              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+            - name: Check out the publisher from the default branch
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  github-token: ${{ github.token }}
-                  run-id: ${{ github.event.workflow_run.id }}
-                  name: documentation
-                  path: site
+                  ref: ${{ github.sha }}
+                  persist-credentials: false
+                  sparse-checkout: .github/scripts
 
             - name: Update the published site
               id: site
-              if: steps.check.outputs.current
               env:
                   GH_TOKEN: ${{ github.token }}
+                  SHA: ${{ github.event.workflow_run.head_sha }}
+                  BUILD_ID: ${{ github.event.workflow_run.id }}
               run: |
                   gh auth setup-git
-                  git init -b gh-pages pages
-                  cd pages
-                  git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-                  branch=$(git ls-remote --heads origin gh-pages)
-                  if [[ -n "$branch" ]]; then
-                      git fetch --depth=1 origin gh-pages
-                      git checkout -B gh-pages FETCH_HEAD
-                  fi
-
-                  preview="pr-preview/pr-$PR"
-                  if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
-                      [[ -d "$preview" ]] || exit 0
-                      git rm -qr -- "$preview"
-                  elif [[ -n "$PR" ]]; then
-                      grep -q 'name="robots" content="noindex"' ../site/index.html
-                      grep -Fq "/$preview/" ../site/index.html
-                      mkdir -p "$preview"
-                      rsync -r --delete ../site/ "$preview/"
-                  else
-                      rsync -r --delete --exclude=/.git --exclude=/pr-preview ../site/ ./
-                  fi
-                  test -s index.html
-                  git add -A
-                  if ! git diff --cached --quiet; then
-                      git config user.name "github-actions[bot]"
-                      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                      git commit -qm "docs: Update ${PR:-main} (run $GITHUB_RUN_ID)"
-                      git push origin gh-pages
-                  fi
-                  echo "deploy=true" >> "$GITHUB_OUTPUT"
+                  bash .github/scripts/publish-docs.sh "https://github.com/$GITHUB_REPOSITORY.git"
 
             - name: Upload the combined site
               if: steps.site.outputs.deploy
