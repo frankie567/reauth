@@ -15,6 +15,7 @@ nav = [
         { "Plan your integration" = "guide/plan-your-integration.md" },
         { "Build your first sign-in flow" = "guide/first-sign-in.md" },
         { "Add multi-factor authentication" = "guide/mfa.md" },
+        { "Refresh an API session" = "guide/identity-session.md" },
     ] },
     { "API Reference" = [
         { "Overview" = "reference/index.md" },

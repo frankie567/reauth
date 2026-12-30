@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try an API session</title>
+<style>
+  :root {color-scheme:light dark}
+  body {margin:0; font: 1rem/1.5 system-ui; padding:1rem; border:1px solid #8888; border-radius:6px}
+  button {padding:.45rem .7rem; margin:.2rem 0; font:inherit; cursor:pointer}
+  button:first-child {background:#d66b36; color:#211d17; border:2px solid transparent; border-radius:4px}
+  output {display:block; white-space:pre-wrap; font: .9rem/1.6 monospace; margin-top:.75rem; overflow-wrap:anywhere}
+</style>
+<body>
+<div>
+  <button>Sign in</button>
+  <button disabled>GET /me</button>
+  <button disabled>Refresh</button>
+  <button disabled>Reuse old token</button>
+  <button disabled>Sign out</button>
+</div>
+<output>Sign in to create a disposable test account.</output>
+<script>
+const buttons = document.querySelectorAll("button")
+const log = document.querySelector("output")
+let pair, previous
+
+async function request(path, data) {
+  const response = await fetch(path, {
+    method: path === "/me" ? "GET" : "POST",
+    headers: data ? {"Content-Type": "application/json"} : {Authorization: "Bearer " + pair.access_token},
+    body: JSON.stringify(data)
+  })
+  const result = response.status === 204 ? {} : await response.json()
+  let message = result.detail || "Signed out"
+  if (result.access_token) {
+    previous = pair?.refresh_token
+    pair = result
+    message = "Access expires at " + new Date(pair.expires_at * 1000).toLocaleTimeString()
+  } else if (result.factors) {
+    message = "Identity " + result.id + " · " + result.factors.join(", ")
+  } else if (result.email) {
+    message = "Account created"
+  }
+  if (path === "/sign-out" || (path === "/refresh" && response.status === 401)) pair = previous = null
+  log.textContent = [path + " · " + response.status + " · " + message, ...log.textContent.split("\n").slice(0, 3)].join("\n")
+  return response.ok
+}
+
+buttons.forEach((button, index) => {
+  button.onclick = async () => {
+    buttons.forEach(b => b.disabled = true)
+    try {
+      if (index === 0) {
+        const credentials = {email: crypto.randomUUID() + "@example.com", password: crypto.randomUUID()}
+        log.textContent = ""
+        if (await request("/sign-up", credentials)) await request("/sign-in", credentials)
+      } else if (index === 2 || index === 3) {
+        await request("/refresh", {refresh_token: index === 2 ? pair.refresh_token : previous})
+      } else {
+        await request(index === 1 ? "/me" : "/sign-out")
+      }
+    } catch {
+      log.textContent = "Could not reach the demo API. Try again."
+    } finally {
+      buttons.forEach((b, i) => b.disabled = i === 0 ? !!pair : !pair || (i === 3 && !previous))
+    }
+  }
+})
+</script>
+</body></html>
