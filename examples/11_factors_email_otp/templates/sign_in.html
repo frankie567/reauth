@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in by email{% endblock %}
+{% block label %}Reauth{% endblock %}
+{% block content %}
+  <h1 id="page-title">Sign in by email</h1>
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  <p>We’ll create an account after you verify your first code.</p>
+  <form method="post" action="/sign-in">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="320" required>
+    <button>Send sign-in code →</button>
+  </form>
+{% endblock %}
+{% block footer %}Use an email address you control.{% endblock %}
