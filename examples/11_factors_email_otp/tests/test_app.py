@@ -73,6 +73,33 @@ def test_sign_in(
         assert ACCESS_COOKIE not in client.cookies
 
 
+def test_concurrent_sign_up(
+    client: TestClient, codes: list[str], database: pathlib.Path
+) -> None:
+    client.post("/sign-in", data={"email": "reauth@example.com"})
+    with sqlite3.connect(database) as db:
+        db.execute("INSERT INTO users (email) VALUES ('reauth@example.com')")
+        db.commit()
+        response = client.post("/verify", data={"code": codes[0]})
+        assert response.status_code == 409
+        assert "Request a new code" in response.text
+        assert not client.cookies
+        assert db.execute("SELECT id FROM email_otps").fetchone() is None
+        assert db.execute("SELECT id FROM authentication_sessions").fetchone() is None
+
+
+@pytest.mark.parametrize("email", ["invalid", "a" * 321 + "@example.com"])
+def test_invalid_email(
+    client: TestClient, codes: list[str], database: pathlib.Path, email: str
+) -> None:
+    response = client.post("/sign-in", data={"email": email})
+    assert response.status_code == 422
+    assert "Check your details" in response.text
+    assert not codes and AUTH_COOKIE not in client.cookies
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT id FROM email_otps").fetchone() is None
+
+
 def test_attempt_limit(
     client: TestClient, codes: list[str], database: pathlib.Path
 ) -> None:

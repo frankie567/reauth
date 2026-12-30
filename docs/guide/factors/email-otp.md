@@ -83,6 +83,10 @@ A valid code is consumed once. If there is no associated identity yet, insert
 one with the verified address. Record that factor and complete authentication
 before replacing the temporary cookie with an identity session.
 
+If another browser created the account first, the savepoint rolls back
+only the failed insert. The code stays consumed and Alice must request
+a fresh code for the existing account.
+
 Try a wrong code first. The server counts failed guesses in the authentication
 session. Five failures discard the attempt. A fresh request sends another
 message.

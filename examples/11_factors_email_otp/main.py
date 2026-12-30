@@ -5,7 +5,7 @@ import typing
 
 import sqlalchemy
 import sqlalchemy.exc
-from fastapi import BackgroundTasks, Depends, FastAPI, Form, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Form, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -138,11 +138,18 @@ async def verify(
 
     if user_id is None:
         try:
-            result = await connection.execute(users.insert().values(email=email))
+            async with connection.begin_nested():
+                result = await connection.execute(users.insert().values(email=email))
         except sqlalchemy.exc.IntegrityError:
-            raise HTTPException(
-                409, "Account already created. Request a new code."
-            ) from None
+            await sessions.delete(session)
+            response = templates.TemplateResponse(
+                request,
+                "sign_in.html",
+                {"error": "Account already created. Request a new code."},
+                status_code=409,
+            )
+            response.delete_cookie(AUTH_COOKIE)
+            return response
         assert result.inserted_primary_key is not None
         user_id = result.inserted_primary_key[0]
     await sessions.advance(token, user_id, email_factor)
