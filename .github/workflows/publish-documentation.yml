@@ -4,8 +4,6 @@ on:
     workflow_run:
         workflows: [Build documentation]
         types: [completed]
-    pull_request_target:
-        types: [closed]
 
 permissions: {}
 
@@ -13,20 +11,14 @@ concurrency:
     group: publish-documentation
     queue: max
 
-env:
-    PR: ${{ github.event.number || github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0].number || '' }}
-
 jobs:
     update:
         if: >-
-            (github.event_name == 'pull_request_target' &&
-             github.event.pull_request.head.repo.full_name == github.repository &&
-             github.event.pull_request.user.type == 'User') ||
-            (github.event.workflow_run.conclusion == 'success' &&
-             github.event.workflow_run.path == '.github/workflows/documentation.yml' &&
-             github.event.workflow_run.head_repository.full_name == github.repository &&
-             (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' ||
-              github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0].number))
+            github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.path == '.github/workflows/documentation.yml' &&
+            github.event.workflow_run.head_repository.full_name == github.repository &&
+            (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' ||
+             github.event.workflow_run.event == 'pull_request')
         runs-on: ubuntu-latest
         permissions:
             actions: read
@@ -34,6 +26,8 @@ jobs:
             pull-requests: read
         outputs:
             current: ${{ steps.check.outputs.current }}
+            pr: ${{ steps.check.outputs.pr }}
+            remove: ${{ steps.check.outputs.remove }}
             preview: ${{ steps.preview.outputs.preview-url }}
         steps:
             - name: Harden the runner (Audit all outbound calls)
@@ -46,21 +40,32 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
                   SHA: ${{ github.event.workflow_run.head_sha }}
+                  EVENT: ${{ github.event.workflow_run.event }}
+                  RUN_ID: ${{ github.event.workflow_run.id }}
+                  PR: ${{ github.event.workflow_run.pull_requests[0].number }}
               run: |
                   repo="repos/$GITHUB_REPOSITORY"
-                  if [[ -z "$PR" ]]; then
+                  if [[ "$EVENT" == push ]]; then
                       current=$(gh api "$repo/commits/main" --jq .sha)
                       [[ "$current" == "$SHA" ]] || exit 0
-                  elif [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
-                      state=$(gh api "$repo/pulls/$PR" --jq .state)
-                      [[ "$state" == closed ]] || exit 0
-                      gh api --silent "$repo/contents/pr-preview/pr-$PR/index.html?ref=gh-pages" || exit 0
                   else
+                      # Closed PRs can be absent from workflow_run.pull_requests.
+                      marker=$(gh api "$repo/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[].name | select(startswith("closed-pr-"))')
+                      if [[ -n "$marker" ]]; then
+                          PR=${marker#closed-pr-}
+                      fi
+                      [[ "$PR" =~ ^[1-9][0-9]*$ ]] || exit 0
                       pr=$(gh api "$repo/pulls/$PR")
-                      jq -e --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" '
-                          .state == "open" and .head.sha == $sha and .head.repo.full_name == $repo
-                          and .user.type == "User" and (.author_association | IN("OWNER","MEMBER","COLLABORATOR"))
-                      ' <<< "$pr" || exit 0
+                      if [[ -n "$marker" ]]; then
+                          jq -e '.state == "closed"' <<< "$pr" || exit 0
+                          echo "remove=true" >> "$GITHUB_OUTPUT"
+                      else
+                          jq -e --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" '
+                              .state == "open" and .head.sha == $sha and .head.repo.full_name == $repo
+                              and .user.type == "User" and (.author_association | IN("OWNER","MEMBER","COLLABORATOR"))
+                          ' <<< "$pr" || exit 0
+                      fi
+                      echo "pr=$PR" >> "$GITHUB_OUTPUT"
                   fi
                   echo "current=true" >> "$GITHUB_OUTPUT"
 
@@ -70,7 +75,7 @@ jobs:
                   persist-credentials: false
 
             - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-              if: steps.check.outputs.current && github.event_name == 'workflow_run'
+              if: steps.check.outputs.current && !steps.check.outputs.remove
               with:
                   github-token: ${{ github.token }}
                   run-id: ${{ github.event.workflow_run.id }}
@@ -78,7 +83,7 @@ jobs:
                   path: site
 
             - name: Update production and keep active previews
-              if: steps.check.outputs.current && !env.PR
+              if: steps.check.outputs.current && !steps.check.outputs.pr
               uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
               with:
                   branch: gh-pages
@@ -88,14 +93,15 @@ jobs:
 
             - name: Publish or remove the preview
               id: preview
-              if: steps.check.outputs.current && env.PR
+              if: steps.check.outputs.current && steps.check.outputs.pr
               uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
               with:
-                  action: ${{ github.event_name == 'pull_request_target' && 'remove' || 'deploy' }}
-                  pr-number: ${{ env.PR }}
+                  action: ${{ steps.check.outputs.remove && 'remove' || 'deploy' }}
+                  pr-number: ${{ steps.check.outputs.pr }}
                   source-dir: site
                   comment: false
-                  deploy-commit-message: "docs: Update preview for PR #${{ env.PR }}"
+                  deploy-commit-message: "docs: Update preview for PR #${{ steps.check.outputs.pr }}"
+                  remove-commit-message: "docs: Remove preview for PR #${{ steps.check.outputs.pr }}"
 
     deploy:
         needs: update
@@ -120,8 +126,17 @@ jobs:
                   ref: gh-pages
                   persist-credentials: false
 
-            - name: Check that the production site exists
-              run: test -s index.html
+            - name: Check production and the affected preview before publishing
+              env:
+                  PR: ${{ needs.update.outputs.pr }}
+                  REMOVE: ${{ needs.update.outputs.remove }}
+              run: |
+                  test -s index.html
+                  if [[ "$REMOVE" == true ]]; then
+                      test ! -e "pr-preview/pr-$PR"
+                  elif [[ -n "$PR" ]]; then
+                      test -s "pr-preview/pr-$PR/index.html"
+                  fi
 
             - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
               with:
@@ -132,10 +147,10 @@ jobs:
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
             - name: Update the PR after Pages goes live
-              if: env.PR
+              if: needs.update.outputs.pr
               uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
               with:
-                  number: ${{ env.PR }}
+                  number: ${{ needs.update.outputs.pr }}
                   header: docs-preview
-                  delete: ${{ github.event_name == 'pull_request_target' }}
+                  delete: ${{ needs.update.outputs.remove == 'true' }}
                   message: "[Preview documentation](${{ needs.update.outputs.preview }})"
