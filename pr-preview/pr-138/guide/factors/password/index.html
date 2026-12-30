@@ -2332,7 +2332,7 @@ that lets her choose a new password. Anyone holding that link can use it.</p>
 The <a href="../../../reference/integrations/sqlalchemy/password/">SQLAlchemy password adapter</a>
 already has all the columns needed for recovery on the users table.</p>
 <p><a class="md-button md-button--primary" href="https://reauth-example-04.fastapicloud.dev/sign-up">Try the live example</a>
-<a class="md-button" href="https://github.com/frankie567/reauth/tree/73a7bf8ec2b32532102955f59fb2f9bf2d09be1a/examples/04_factors_password">View source</a></p>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/c7d6948d76645f8fa1acfc72004c6705b5b478f1/examples/04_factors_password">View source</a></p>
 <h2 id="run-the-example">Run the example</h2>
 <p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/04_factors_password/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
@@ -2392,9 +2392,7 @@ caller receives the complete token. Show the same confirmation when the
 address is unknown or the account has no password. In the latter case,
 <code>forgot_password()</code> raises <code>NotEnrolledPasswordException</code>.</p>
 <p>Use <code>request.url_for()</code> to find the reset form's path and <code>APP_ORIGIN</code> to
-choose the trusted host. The link carries the token in the query string.
-The example disables Uvicorn's access log to keep the token out of it.
-If you run a proxy, omit query strings from its logs too.</p>
+choose the trusted host. The link carries the token in the query string.</p>
 <h2 id="email-sending">Email sending</h2>
 <p>Reauth generates the reset token. Your application sends the email.
 This example uses <a href="https://resend.com/">Resend</a>. To use another provider,

@@ -2370,7 +2370,7 @@
 
 <h1 id="sign-in-with-openid-connect">Sign in with OpenID Connect</h1>
 <p>Alice chooses <strong>Sign in with OpenID Connect</strong>. An identity provider verifies her and sends a short-lived authorization code back to the application. The server exchanges that code for tokens, verifies the ID token and opens a local session.</p>
-<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/73a7bf8ec2b32532102955f59fb2f9bf2d09be1a/examples/06_factors_oidc">View source</a></p>
+<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/c7d6948d76645f8fa1acfc72004c6705b5b478f1/examples/06_factors_oidc">View source</a></p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Register a confidential web client with an OpenID provider that supports authorization code flow, S256 PKCE and a client secret. For the Google configuration below, <a href="https://developers.google.com/identity/openid-connect/openid-connect">create a web client</a> and register the exact redirect URI. Use the discovery document from the provider's documentation.</p>
 <p>For local development register <code>http://localhost:8000/callback</code>. For FastAPI Cloud register the HTTPS origin followed by <code>/callback</code>.</p>
