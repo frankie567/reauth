@@ -1,30 +1,36 @@
-"""WebAuthn registration and authentication using Duo's optional webauthn package."""
+"""WebAuthn registration and authentication."""
 
 import abc
 import collections.abc
 import dataclasses
+import enum
 import typing
 
-import webauthn
-from webauthn.helpers import bytes_to_base64url, parse_authentication_credential_json
-from webauthn.helpers.structs import (
-    AttestationConveyancePreference,
-    AttestationFormat,
-    AuthenticatorAttachment,
-    AuthenticatorSelectionCriteria,
-    PublicKeyCredentialCreationOptions,
-    PublicKeyCredentialDescriptor,
-    PublicKeyCredentialRequestOptions,
-    ResidentKeyRequirement,
-    UserVerificationRequirement,
-)
-from webauthn.registration.verify_registration_response import VerifiedRegistration
+import webauthn as _webauthn
+import webauthn.helpers as _helpers
+import webauthn.helpers.structs as _structs
 
 from reauth.factors.base import FactorBase
 from reauth.factors.webauthn.state import WebAuthnException, WebAuthnStateService
 from reauth.logging import get_logger
 
 logger = get_logger(__name__)
+
+
+@dataclasses.dataclass(frozen=True)
+class VerifiedRegistration:
+    """Verified credential and authenticator evidence for an attestation policy."""
+
+    credential_id: bytes
+    credential_public_key: bytes
+    sign_count: int
+    aaguid: str
+    fmt: str
+    credential_type: str
+    user_verified: bool
+    attestation_object: bytes
+    credential_device_type: str
+    credential_backed_up: bool
 
 
 @dataclasses.dataclass
@@ -60,12 +66,18 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
         rp_name: str,
         allowed_origins: list[str],
         state_service: WebAuthnStateService,
-        resident_key: ResidentKeyRequirement = ResidentKeyRequirement.PREFERRED,
-        authenticator_attachment: AuthenticatorAttachment | None = None,
-        user_verification: UserVerificationRequirement = UserVerificationRequirement.REQUIRED,
-        attestation: AttestationConveyancePreference = AttestationConveyancePreference.NONE,
-        attestation_roots: collections.abc.Mapping[AttestationFormat, list[bytes]]
+        resident_key: typing.Literal[
+            "required", "preferred", "discouraged"
+        ] = "preferred",
+        authenticator_attachment: typing.Literal["platform", "cross-platform"]
         | None = None,
+        user_verification: typing.Literal[
+            "required", "preferred", "discouraged"
+        ] = "required",
+        attestation: typing.Literal[
+            "none", "indirect", "direct", "enterprise"
+        ] = "none",
+        attestation_roots: collections.abc.Mapping[str, list[bytes]] | None = None,
         identifier: str = "webauthn",
     ) -> None:
         """Configure the RP and its credential selection and verification settings.
@@ -79,7 +91,7 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
             authenticator_attachment: Optional platform or cross-platform selection.
             user_verification: Local user verification preference for both ceremonies.
             attestation: Attestation conveyance preference at registration.
-            attestation_roots: PEM trust anchors by format, forwarded to Duo. Override
+            attestation_roots: PEM trust anchors by format name, such as `"packed"`. Override
                 accept_attestation to require specific evidence, including rejecting
                 missing or self-attestation when manufacturer evidence is required.
             identifier: Factor identifier used to scope state and enrollments.
@@ -95,14 +107,19 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
         self.rp_name = rp_name
         self.allowed_origins = list(allowed_origins)
         self.state_service = state_service
-        self.resident_key = ResidentKeyRequirement(resident_key)
+        self.resident_key = _structs.ResidentKeyRequirement(resident_key).value
         self.authenticator_attachment = (
-            AuthenticatorAttachment(authenticator_attachment)
+            _structs.AuthenticatorAttachment(authenticator_attachment).value
             if authenticator_attachment is not None
             else None
         )
-        self.user_verification = UserVerificationRequirement(user_verification)
-        self.attestation = AttestationConveyancePreference(attestation)
+        self.user_verification = _structs.UserVerificationRequirement(
+            user_verification
+        ).value
+        self.attestation = _structs.AttestationConveyancePreference(attestation).value
+        if attestation_roots is not None:
+            for fmt in attestation_roots:
+                _structs.AttestationFormat(fmt)
         self.attestation_roots = attestation_roots
 
     @abc.abstractmethod
@@ -119,10 +136,10 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
         ...
 
     async def accept_attestation(self, registration: VerifiedRegistration) -> bool:
-        """Decide whether to enroll a registration after Duo's verification succeeds.
+        """Decide whether to enroll a registration after verification succeeds.
 
         Args:
-            registration: The verified registration to evaluate against the attestation policy.
+            registration: Verified evidence with string format, credential type and device type.
 
         Returns:
             True to admit the credential. Override to enforce an attestation policy.
@@ -136,7 +153,7 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
         session_id: typing.Any,
         user_name: str,
         display_name: str | None = None,
-    ) -> tuple[str, PublicKeyCredentialCreationOptions]:
+    ) -> tuple[str, dict[str, typing.Any]]:
         """Start registration for the account authorized by the initiating session.
 
         Args:
@@ -146,7 +163,8 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
             display_name: An optional human-readable name for the account.
 
         Returns:
-            The opaque state token and browser creation options.
+            The opaque state token and a JSON-compatible dictionary of browser
+            creation options. Send only the dictionary in the response body.
 
         Raises:
             ValueError: If the identity is missing or its user handle is invalid.
@@ -160,20 +178,27 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
             message = "WebAuthn user handle must contain 1 to 64 bytes"
             raise ValueError(message)
         enrollments = await self.get_enrollments(identity_id)
-        options = webauthn.generate_registration_options(
+        options = _webauthn.generate_registration_options(
             rp_id=self.rp_id,
             rp_name=self.rp_name,
             user_name=user_name,
             user_id=handle,
             user_display_name=display_name,
-            attestation=self.attestation,
-            authenticator_selection=AuthenticatorSelectionCriteria(
-                resident_key=self.resident_key,
-                user_verification=self.user_verification,
-                authenticator_attachment=self.authenticator_attachment,
+            attestation=_structs.AttestationConveyancePreference(self.attestation),
+            authenticator_selection=_structs.AuthenticatorSelectionCriteria(
+                resident_key=_structs.ResidentKeyRequirement(self.resident_key),
+                user_verification=_structs.UserVerificationRequirement(
+                    self.user_verification
+                ),
+                authenticator_attachment=_structs.AuthenticatorAttachment(
+                    self.authenticator_attachment
+                )
+                if self.authenticator_attachment is not None
+                else None,
             ),
             exclude_credentials=[
-                PublicKeyCredentialDescriptor(id=e.credential_id) for e in enrollments
+                _structs.PublicKeyCredentialDescriptor(id=e.credential_id)
+                for e in enrollments
             ],
         )
         token, _ = await self.state_service.create(
@@ -184,7 +209,12 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
             identity_id=identity_id,
             challenge=options.challenge,
         )
-        return token, options
+        payload = _helpers.options_to_json_dict(options)
+        for parameter in payload["pubKeyCredParams"]:
+            for key, value in parameter.items():
+                if isinstance(value, enum.Enum):
+                    parameter[key] = value.value
+        return token, payload
 
     async def finish_enrollment(
         self,
@@ -226,14 +256,18 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
             session_id=session_id,
         )
         try:
-            registration = webauthn.verify_registration_response(
+            verified = _webauthn.verify_registration_response(
                 credential=credential,
                 expected_challenge=state.challenge,
                 expected_rp_id=self.rp_id,
                 expected_origin=self.allowed_origins,
-                require_user_verification=self.user_verification
-                == UserVerificationRequirement.REQUIRED,
-                pem_root_certs_bytes_by_fmt=self.attestation_roots,
+                require_user_verification=self.user_verification == "required",
+                pem_root_certs_bytes_by_fmt={
+                    _structs.AttestationFormat(fmt): roots
+                    for fmt, roots in self.attestation_roots.items()
+                }
+                if self.attestation_roots is not None
+                else None,
             )
         except Exception as error:
             logger.warning(
@@ -241,6 +275,18 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
                 extra={"identity_id": state.identity_id},
             )
             raise InvalidRegistrationException() from error
+        registration = VerifiedRegistration(
+            credential_id=verified.credential_id,
+            credential_public_key=verified.credential_public_key,
+            sign_count=verified.sign_count,
+            aaguid=verified.aaguid,
+            fmt=_structs.AttestationFormat(verified.fmt).value,
+            credential_type=verified.credential_type.value,
+            user_verified=verified.user_verified,
+            attestation_object=verified.attestation_object,
+            credential_device_type=verified.credential_device_type.value,
+            credential_backed_up=verified.credential_backed_up,
+        )
         if len(registration.credential_id) > 1023 or await self.credential_exists(
             registration.credential_id
         ):
@@ -279,7 +325,7 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
         *,
         session_id: typing.Any,
         identity_id: typing.Any | None = None,
-    ) -> tuple[str, PublicKeyCredentialRequestOptions]:
+    ) -> tuple[str, dict[str, typing.Any]]:
         """Start an account-bound or discoverable authentication ceremony.
 
         Args:
@@ -288,7 +334,8 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
                 discoverable credential.
 
         Returns:
-            The opaque state token and browser request options.
+            The opaque state token and a JSON-compatible dictionary of browser
+            request options. Send only the dictionary in the response body.
 
         Raises:
             InvalidAuthenticationException: If the known identity has no eligible credential.
@@ -306,12 +353,15 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
                 )
                 raise InvalidAuthenticationException()
             allowed = [
-                PublicKeyCredentialDescriptor(id=e.credential_id) for e in enrollments
+                _structs.PublicKeyCredentialDescriptor(id=e.credential_id)
+                for e in enrollments
             ]
-        options = webauthn.generate_authentication_options(
+        options = _webauthn.generate_authentication_options(
             rp_id=self.rp_id,
             allow_credentials=allowed,
-            user_verification=self.user_verification,
+            user_verification=_structs.UserVerificationRequirement(
+                self.user_verification
+            ),
         )
         options.allow_credentials = allowed
         token, _ = await self.state_service.create(
@@ -321,11 +371,11 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
             session_id=session_id,
             identity_id=identity_id,
             challenge=options.challenge,
-            allowed_credential_ids=[bytes_to_base64url(c.id) for c in allowed]
+            allowed_credential_ids=[_helpers.bytes_to_base64url(c.id) for c in allowed]
             if allowed
             else None,
         )
-        return token, options
+        return token, _helpers.options_to_json_dict(options)
 
     async def finish_authentication(
         self,
@@ -360,7 +410,7 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
             session_id=session_id,
         )
         try:
-            assertion = parse_authentication_credential_json(credential)
+            assertion = _helpers.parse_authentication_credential_json(credential)
         except Exception as error:
             logger.warning(
                 "Malformed WebAuthn assertion", extra={"identity_id": state.identity_id}
@@ -397,13 +447,12 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
             )
             raise InvalidAuthenticationException()
         try:
-            verified = webauthn.verify_authentication_response(
+            verified = _webauthn.verify_authentication_response(
                 credential=assertion,
                 expected_challenge=state.challenge,
                 expected_rp_id=self.rp_id,
                 expected_origin=self.allowed_origins,
-                require_user_verification=self.user_verification
-                == UserVerificationRequirement.REQUIRED,
+                require_user_verification=self.user_verification == "required",
                 credential_public_key=enrollment.public_key,
                 credential_current_sign_count=enrollment.sign_count,
             )
@@ -497,18 +546,9 @@ class WebAuthnFactor(FactorBase[WebAuthnEnrollment]):
 
 
 __all__ = [
-    "AttestationConveyancePreference",
-    "AttestationFormat",
     "AttestationRejectedException",
-    "AuthenticatorAttachment",
-    "AuthenticatorSelectionCriteria",
     "InvalidAuthenticationException",
     "InvalidRegistrationException",
-    "PublicKeyCredentialCreationOptions",
-    "PublicKeyCredentialDescriptor",
-    "PublicKeyCredentialRequestOptions",
-    "ResidentKeyRequirement",
-    "UserVerificationRequirement",
     "VerifiedRegistration",
     "WebAuthnEnrollment",
     "WebAuthnException",

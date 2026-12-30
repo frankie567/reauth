@@ -1,5 +1,7 @@
+import base64
 import datetime
 import hashlib
+import json
 from typing import TypedDict
 
 import cbor2
@@ -9,13 +11,12 @@ from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding
 from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
-from webauthn.registration.verify_registration_response import VerifiedRegistration
 
 from reauth.factors.webauthn import (
-    AttestationFormat,
     AttestationRejectedException,
     InvalidAuthenticationException,
     InvalidRegistrationException,
+    VerifiedRegistration,
     WebAuthnEnrollment,
 )
 from reauth.factors.webauthn.state import InvalidStateException
@@ -24,6 +25,7 @@ from tests.webauthn import (
     PUBLIC_KEY,
     RP,
     Factor,
+    make_factor,
     response,
     seed_enrollment,
     seed_state,
@@ -39,25 +41,96 @@ class AssertionResponseOptions(TypedDict, total=False):
     credential_id: bytes
 
 
+@pytest.mark.parametrize(
+    "settings",
+    [
+        {"resident_key": "invalid"},
+        {"user_verification": "invalid"},
+        {"authenticator_attachment": "invalid"},
+        {"attestation": "invalid"},
+        {"attestation_roots": {"invalid": [b"pem"]}},
+    ],
+)
+@pytest.mark.anyio
+async def test_invalid_setting(
+    webauthn_factor: Factor,
+    webauthn_tables: tuple[sa.Table, sa.Table],
+    settings: dict[str, object],
+) -> None:
+    with pytest.raises(ValueError):
+        make_factor(webauthn_factor.connection, webauthn_tables, **settings)
+
+
+@pytest.mark.parametrize(
+    ("resident_key", "verification", "attachment", "attestation"),
+    [
+        ("required", "preferred", "platform", "indirect"),
+        ("discouraged", "discouraged", "cross-platform", "direct"),
+        ("preferred", "required", None, "enterprise"),
+    ],
+)
+@pytest.mark.anyio
+async def test_configured_options(
+    webauthn_factor: Factor,
+    webauthn_tables: tuple[sa.Table, sa.Table],
+    resident_key: str,
+    verification: str,
+    attachment: str | None,
+    attestation: str,
+) -> None:
+    factor = make_factor(
+        webauthn_factor.connection,
+        webauthn_tables,
+        resident_key=resident_key,
+        user_verification=verification,
+        authenticator_attachment=attachment,
+        attestation=attestation,
+    )
+    _, creation = await factor.start_enrollment(
+        identity_id=42, session_id=5, user_name="account"
+    )
+    selection = creation["authenticatorSelection"]
+    assert selection["residentKey"] == resident_key
+    assert selection["requireResidentKey"] is (resident_key == "required")
+    assert selection["userVerification"] == verification
+    assert selection.get("authenticatorAttachment") == attachment
+    assert creation["attestation"] == attestation
+    _, request = await factor.start_authentication(session_id=5)
+    assert request["userVerification"] == verification
+
+
 @pytest.mark.anyio
 async def test_start_options_and_storage(
     webauthn_factor: Factor, webauthn_tables: tuple[sa.Table, sa.Table]
 ) -> None:
-    for credential_id in (CREDENTIAL_ID, b"spare"):
+    for credential_id in (CREDENTIAL_ID, b"\xfb\xff"):
         await seed_enrollment(webauthn_factor, webauthn_tables, credential_id)
-    token, creation = await webauthn_factor.start_enrollment(
+    enrollment = await webauthn_factor.start_enrollment(
         identity_id=42, session_id=5, user_name="account"
     )
-    assert creation.user.id == (42).to_bytes(16)
-    assert creation.authenticator_selection is not None
-    assert creation.authenticator_selection.require_resident_key
-    assert creation.exclude_credentials is not None
-    assert [c.id for c in creation.exclude_credentials] == [CREDENTIAL_ID, b"spare"]
-    _, known = await webauthn_factor.start_authentication(identity_id=42, session_id=5)
-    _, discoverable = await webauthn_factor.start_authentication(session_id=5)
-    assert known.allow_credentials is not None
-    assert [c.id for c in known.allow_credentials] == [CREDENTIAL_ID, b"spare"]
-    assert discoverable.allow_credentials is None
+    bound = await webauthn_factor.start_authentication(identity_id=42, session_id=5)
+    discovery = await webauthn_factor.start_authentication(session_id=5)
+    creation = enrollment[1]
+    descriptors = [
+        {"id": "bGFwdG9w", "type": "public-key"},
+        {"id": "-_8", "type": "public-key"},
+    ]
+    assert creation["user"]["id"] == bytes_to_base64url((42).to_bytes(16))
+    assert creation["authenticatorSelection"] == {
+        "residentKey": "preferred",
+        "requireResidentKey": False,
+        "userVerification": "required",
+    }
+    assert creation["attestation"] == "none"
+    assert creation["excludeCredentials"] == descriptors
+    for parameter in creation["pubKeyCredParams"]:
+        assert type(parameter["alg"]) is int
+        assert type(parameter["type"]) is str
+    assert bound[1]["allowCredentials"] == descriptors
+    assert "allowCredentials" not in discovery[1]
+    for _, request in (bound, discovery):
+        assert request["rpId"] == RP
+        assert request["userVerification"] == "required"
     with pytest.raises(InvalidAuthenticationException):
         await webauthn_factor.start_authentication(identity_id=7, session_id=5)
     rows = (
@@ -69,16 +142,22 @@ async def test_start_options_and_storage(
         .mappings()
         .all()
     )
-    assert [r["challenge"] for r in rows] == [
-        creation.challenge,
-        known.challenge,
-        discoverable.challenge,
-    ]
     assert len({r["challenge"] for r in rows}) == 3
-    assert (
-        rows[0]["token_identifier"]
-        == webauthn_factor.state_service.token_provider.parse(token).identifier
-    )
+    assert [r["allowed_credential_ids"] for r in rows] == [
+        None,
+        ["bGFwdG9w", "-_8"],
+        None,
+    ]
+    for (token, options), row in zip((enrollment, bound, discovery), rows, strict=True):
+        encoded = json.dumps(options)
+        assert token not in encoded
+        assert json.loads(encoded)["challenge"] == base64.urlsafe_b64encode(
+            row["challenge"]
+        ).decode().rstrip("=")
+        assert (
+            row["token_identifier"]
+            == webauthn_factor.state_service.token_provider.parse(token).identifier
+        )
 
 
 @pytest.mark.parametrize("reject", [False, True])
@@ -90,6 +169,18 @@ async def test_finish_enrollment(
     if reject:
 
         async def reject_none(registration: VerifiedRegistration) -> bool:
+            assert isinstance(registration, VerifiedRegistration)
+            assert type(registration.fmt) is str
+            assert type(registration.credential_type) is str
+            assert registration.credential_type == "public-key"
+            assert type(registration.credential_device_type) is str
+            assert registration.credential_device_type == "single_device"
+            assert registration.user_verified
+            assert not registration.credential_backed_up
+            assert registration.aaguid == "00000000-0000-0000-0000-000000000000"
+            assert (
+                cbor2.loads(registration.attestation_object)["fmt"] == registration.fmt
+            )
             return registration.fmt != "none"
 
         webauthn_factor.accept_attestation = reject_none
@@ -164,6 +255,10 @@ async def test_invalid_registration(
             credential=response(registration=True, flags=1),
         )
     assert await webauthn_factor.get_enrollments(42) == []
+    assert (
+        await webauthn_factor.connection.scalar(sa.select(webauthn_tables[1].c.id))
+        is None
+    )
 
 
 @pytest.mark.parametrize(
@@ -223,6 +318,10 @@ async def test_rejected_assertions(
         await webauthn_factor.finish_authentication(
             state_token=token, session_id=5, credential=response(**args)
         )
+    assert (
+        await webauthn_factor.connection.scalar(sa.select(webauthn_tables[1].c.id))
+        is None
+    )
     assert (
         await webauthn_factor.connection.scalar(
             sa.select(webauthn_tables[0].c.sign_count)
@@ -305,9 +404,11 @@ async def test_packed_attestation_roots(
     leaf = certificate(leaf_name, signer, root_name, root_key, False)
     trusted_key = root_key if trusted else Ed25519PrivateKey.generate()
     root = certificate(root_name, trusted_key, root_name, trusted_key, True)
-    webauthn_factor.attestation_roots = {
-        AttestationFormat.PACKED: [root.public_bytes(Encoding.PEM)]
-    }
+    factor = make_factor(
+        webauthn_factor.connection,
+        webauthn_tables,
+        attestation_roots={"packed": [root.public_bytes(Encoding.PEM)]},
+    )
     client_hash = hashlib.sha256(base64url_to_bytes(fields["clientDataJSON"])).digest()
     attestation.update(
         fmt="packed",
@@ -319,12 +420,12 @@ async def test_packed_attestation_roots(
     )
     fields["attestationObject"] = bytes_to_base64url(cbor2.dumps(attestation))
     if trusted:
-        enrollment = await webauthn_factor.finish_enrollment(
+        enrollment = await factor.finish_enrollment(
             state_token=token, session_id=5, credential=credential
         )
         assert enrollment.credential_id == CREDENTIAL_ID
     else:
         with pytest.raises(InvalidRegistrationException):
-            await webauthn_factor.finish_enrollment(
+            await factor.finish_enrollment(
                 state_token=token, session_id=5, credential=credential
             )
