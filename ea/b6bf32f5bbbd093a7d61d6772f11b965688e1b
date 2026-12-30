@@ -1,0 +1,35 @@
+examples/04_factors_password/main.py
+  s_e70a0ac091d9d0::t_1007c930b45d08 21,35,206-209,211-214,216-217,219-226,232,234-237
+  s_e70a0ac091d9d0::t_c72fb48be48d35 215,218
+docs/guide/factors/password.md
+  s_e70a0ac091d9d0::t_1007c930b45d08 30-32,34-36,72-74
+  s_e70a0ac091d9d0::t_e2b7e022f4c700 38-42,52-53
+examples/04_factors_password/justfile
+  s_e70a0ac091d9d0::t_1007c930b45d08 5
+reauth/factors/password/__init__.py
+  s_e70a0ac091d9d0::t_01834bcc78bfe0 202-203
+  s_e70a0ac091d9d0::t_1007c930b45d08 200-201
+examples/04_factors_password/README.md
+  s_e70a0ac091d9d0::t_1007c930b45d08 17-19
+examples/04_factors_password/templates/reset.html
+  s_e70a0ac091d9d0::t_1007c930b45d08 8
+examples/04_factors_password/tests/test_app.py
+  s_e70a0ac091d9d0::t_2864447796b97c 5-6,97-99,103-109,123-127,129-131,133-136,143
+  s_e70a0ac091d9d0::t_2bb479cd0d93a0 128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eab6bf32f5bbbd093a7d61d6772f11b965688e1b",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
