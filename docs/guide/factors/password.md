@@ -1,0 +1,80 @@
+# Recover a forgotten password
+
+Alice forgot the password she chose in the [first sign-in flow](../first-sign-in.md).
+She can still read email at the address on her account. Send her a single-use link
+that lets her choose a new password. Anyone holding that link can use it.
+
+The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/04_factors_password) supplies the snippets below. It keeps the original sign-up, password verification and cookie flow.
+The [SQLAlchemy password adapter](../../reference/integrations/sqlalchemy/password.md)
+already has all the columns needed for recovery on the users table.
+
+## Run the example
+
+--8<-- "examples/04_factors_password/README.md:run"
+
+## Request a link
+
+<!-- fmt: off -->
+
+```python title="main.py"
+--8<-- "examples/04_factors_password/main.py:forgot"
+```
+
+<!-- fmt: on -->
+
+Look up the normalized email and pass the identity ID to
+[`forgot_password()`](../../reference/factors/password.md). Reauth replaces any
+pending reset and stores an identifier, a verifier and an expiry. Only the
+caller receives the complete token. Show everyone the same confirmation, even
+when the address is unknown.
+
+Build the link from the configured origin. Putting the token after `#` keeps
+it out of the initial HTTP request and access logs. The reset page copies it
+into a hidden field and clears the fragment from browser history. Opening the
+link is harmless, including when a mail scanner opens it first.
+
+## Connect Resend
+
+Create a [sending key](https://resend.com/api-keys) restricted to a verified
+domain and use an address on that domain as `EMAIL_FROM`. Disable link and
+open tracking for authentication emails. For a first local test, Resend's
+[test sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)
+can deliver to your own Resend account address.
+
+<!-- fmt: off -->
+
+```python title="delivery.py"
+--8<-- "examples/04_factors_password/delivery.py:send"
+```
+
+<!-- fmt: on -->
+
+FastAPI runs the background task after the function-scoped transaction commits.
+A delivery failure leaves the credential to expire. The user can request another
+message. The example logs failures without recording the address or message.
+
+## Consume the link and sign out existing sessions
+
+<!-- fmt: off -->
+
+```python title="main.py"
+--8<-- "examples/04_factors_password/main.py:reset"
+```
+
+<!-- fmt: on -->
+
+The browser posts the new password and token together. Reauth verifies expiry,
+changes the password hash and clears the pending reset. The application revokes
+all of Alice's sessions in the same transaction. She signs in again using her
+new password. Try opening the original email again to see the rejection.
+
+!!! tip "Changing a known password"
+    When Alice knows her current password, call
+    `await password_factor.update_password(user.id, current_password, new_password)`
+    from her signed-in account. This verifies the old password and also clears pending resets.
+
+## What to change for production
+
+Verify addresses at registration. Add per-address and per-client limits and
+monitor delivery failures. A provider quota can be exhausted by one caller.
+Use a durable delivery queue if messages must survive application restarts.
