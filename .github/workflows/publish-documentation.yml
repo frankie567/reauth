@@ -13,12 +13,15 @@ concurrency:
     group: publish-documentation
     queue: max
 
+env:
+    PR: ${{ github.event.number || github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0].number || '' }}
+
 jobs:
-    deploy:
+    update:
         if: >-
             (github.event_name == 'pull_request_target' &&
              github.event.pull_request.head.repo.full_name == github.repository &&
-             github.event.pull_request.user.login != 'dependabot[bot]') ||
+             github.event.pull_request.user.type == 'User') ||
             (github.event.workflow_run.conclusion == 'success' &&
              github.event.workflow_run.path == '.github/workflows/documentation.yml' &&
              github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -28,64 +31,111 @@ jobs:
         permissions:
             actions: read
             contents: write
-            pull-requests: write
-            pages: write
-            id-token: write
-        environment:
-            name: github-pages
-            url: ${{ steps.deployment.outputs.page_url }}
-        env:
-            PR: ${{ github.event.number || github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0].number || '' }}
+            pull-requests: read
+        outputs:
+            current: ${{ steps.check.outputs.current }}
+            preview: ${{ steps.preview.outputs.preview-url }}
         steps:
             - name: Harden the runner (Audit all outbound calls)
               uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
               with:
                   egress-policy: audit
 
-            - name: Check out the publisher from the default branch
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  ref: ${{ github.sha }}
-                  persist-credentials: false
-                  sparse-checkout: .github/scripts
-
-            - name: Update the published site
-              id: site
+            - name: Skip stale builds and reopened pull requests
+              id: check
               env:
                   GH_TOKEN: ${{ github.token }}
                   SHA: ${{ github.event.workflow_run.head_sha }}
-                  BUILD_ID: ${{ github.event.workflow_run.id }}
               run: |
-                  gh auth setup-git
-                  bash .github/scripts/publish-docs.sh "https://github.com/$GITHUB_REPOSITORY.git"
+                  repo="repos/$GITHUB_REPOSITORY"
+                  if [[ -z "$PR" ]]; then
+                      current=$(gh api "$repo/commits/main" --jq .sha)
+                      [[ "$current" == "$SHA" ]] || exit 0
+                  elif [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
+                      state=$(gh api "$repo/pulls/$PR" --jq .state)
+                      [[ "$state" == closed ]] || exit 0
+                      gh api --silent "$repo/contents/pr-preview/pr-$PR/index.html?ref=gh-pages" || exit 0
+                  else
+                      pr=$(gh api "$repo/pulls/$PR")
+                      jq -e --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" '
+                          .state == "open" and .head.sha == $sha and .head.repo.full_name == $repo
+                          and .user.type == "User" and (.author_association | IN("OWNER","MEMBER","COLLABORATOR"))
+                      ' <<< "$pr" || exit 0
+                  fi
+                  echo "current=true" >> "$GITHUB_OUTPUT"
 
-            - name: Upload the combined site
-              if: steps.site.outputs.deploy
-              uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              if: steps.check.outputs.current
               with:
-                  path: pages
+                  persist-credentials: false
+
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              if: steps.check.outputs.current && github.event_name == 'workflow_run'
+              with:
+                  github-token: ${{ github.token }}
+                  run-id: ${{ github.event.workflow_run.id }}
+                  name: documentation
+                  path: site
+
+            - name: Update production and keep active previews
+              if: steps.check.outputs.current && !env.PR
+              uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+              with:
+                  branch: gh-pages
+                  folder: site
+                  clean-exclude: pr-preview/
+                  force: false
+
+            - name: Publish or remove the preview
+              id: preview
+              if: steps.check.outputs.current && env.PR
+              uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
+              with:
+                  action: ${{ github.event_name == 'pull_request_target' && 'remove' || 'deploy' }}
+                  pr-number: ${{ env.PR }}
+                  source-dir: site
+                  comment: false
+                  deploy-commit-message: "docs: Update preview for PR #${{ env.PR }}"
+
+    deploy:
+        needs: update
+        if: needs.update.outputs.current == 'true'
+        permissions:
+            contents: read
+            pages: write
+            id-token: write
+            pull-requests: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        runs-on: ubuntu-latest
+        steps:
+            - name: Harden the runner (Audit all outbound calls)
+              uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+              with:
+                  egress-policy: audit
+
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: gh-pages
+                  persist-credentials: false
+
+            - name: Check that the production site exists
+              run: test -s index.html
+
+            - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+              with:
+                  path: .
 
             - name: Deploy to GitHub Pages
-              if: steps.site.outputs.deploy
               id: deployment
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-            - name: Update the preview comment
-              if: steps.site.outputs.deploy && env.PR
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-              run: |
-                  comments="repos/$GITHUB_REPOSITORY/issues/$PR/comments"
-                  id=$(gh api "$comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- reauth-docs-preview -->"))) | .id')
-                  if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
-                      message="Documentation preview removed."
-                  else
-                      message="[Preview documentation](${PAGE_URL%/}/pr-preview/pr-$PR/)"
-                  fi
-                  body=$'<!-- reauth-docs-preview -->\n'"$message"
-                  if [[ -n "$id" ]]; then
-                      gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body"
-                  else
-                      gh api --silent "$comments" -f body="$body"
-                  fi
+            - name: Update the PR after Pages goes live
+              if: env.PR
+              uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
+              with:
+                  number: ${{ env.PR }}
+                  header: docs-preview
+                  delete: ${{ github.event_name == 'pull_request_target' }}
+                  message: "[Preview documentation](${{ needs.update.outputs.preview }})"
