@@ -22,6 +22,7 @@ nav = [
             { "OpenID Connect" = "guide/factors/oidc.md" },
             { "Google" = "guide/factors/google.md" },
             { "GitHub" = "guide/factors/github.md" },
+            { "Apple" = "guide/factors/apple.md" },
         ] },
     ] },
     { "API Reference" = [

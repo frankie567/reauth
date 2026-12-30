@@ -13,6 +13,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ### Added
 
+- Implement Sign in with Apple with a new guide and FastAPI example.
 - Sign in with GitHub using the new guide and FastAPI example.
 - Sign in with Google using the new guide and FastAPI example.
 - Show how to sign in with OpenID Connect, handle email conflicts and link a provider to a password account.
