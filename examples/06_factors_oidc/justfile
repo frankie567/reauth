@@ -2,7 +2,7 @@ install:
     uv sync --locked
 
 run:
-    uv run --locked uvicorn main:app --reload
+    uv run --locked uvicorn main:app --reload --no-access-log
 
 lint:
     uv run --locked ruff format .
