@@ -2229,9 +2229,7 @@ caller receives the complete token. Show the same confirmation when the
 address is unknown or the account has no password. In the latter case,
 <code>forgot_password()</code> raises <code>NotEnrolledPasswordException</code>.</p>
 <p>Use <code>request.url_for()</code> to find the reset form's path and <code>APP_ORIGIN</code> to
-choose the trusted host. The link carries the token in the query string.
-The example disables Uvicorn's access log to keep the token out of it.
-If you run a proxy, omit query strings from its logs too.</p>
+choose the trusted host. The link carries the token in the query string.</p>
 <h2 id="email-sending">Email sending</h2>
 <p>Reauth generates the reset token. Your application sends the email.
 This example uses <a href="https://resend.com/">Resend</a>. To use another provider,
