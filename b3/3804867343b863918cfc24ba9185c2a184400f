@@ -1,0 +1,29 @@
+tests/webauthn.py
+  s_5a3470ad5849ff::t_9e21b03289647c 5,14,60,77
+docs/reference/factors/webauthn.md
+  s_5a3470ad5849ff::t_9e21b03289647c 3-43
+CHANGELOG.md
+  s_5a3470ad5849ff::t_9e21b03289647c 20-21
+tests/factors/test_webauthn.py
+  s_5a3470ad5849ff::t_9e21b03289647c 1,4,19,28,44-101,106,108,111-133,146-160,172-183,407-411,423,429
+  s_5a3470ad5849ff::t_0ec81cc530f6d9 258-261,321-324
+reauth/factors/webauthn/__init__.py
+  s_5a3470ad5849ff::t_9e21b03289647c 1,6,9-11,20-35,69-72,74-80,94,110,112,116-122,139,142,156,166-167,181,187-197,200-201,212-217,259,264-270,278-283,285-286,288-289,328,337-338,356-357,359,362-364,374,378,413,450,455
+  s_5a3470ad5849ff::t_99e4f60c9a7db1 284,287
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b33804867343b863918cfc24ba9185c2a184400f",
+  "prompts": {},
+  "sessions": {
+    "s_5a3470ad5849ff": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c6c6-00b6-7303-ac73-54d5f1de0ecc",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
