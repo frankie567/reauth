@@ -2322,7 +2322,7 @@ on both session tables and the <a href="../../../reference/integrations/sqlalche
         <span class="n">rp_id</span><span class="o">=</span><span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">urlsplit</span><span class="p">(</span><span class="n">origin</span><span class="p">)</span><span class="o">.</span><span class="n">hostname</span><span class="p">,</span>
         <span class="n">rp_name</span><span class="o">=</span><span class="s2">"Reauth"</span><span class="p">,</span>
         <span class="n">allowed_origins</span><span class="o">=</span><span class="p">[</span><span class="n">origin</span><span class="p">],</span>
-        <span class="n">resident_key</span><span class="o">=</span><span class="n">ResidentKeyRequirement</span><span class="o">.</span><span class="n">REQUIRED</span><span class="p">,</span>
+        <span class="n">resident_key</span><span class="o">=</span><span class="s2">"required"</span><span class="p">,</span>
         <span class="n">state_service</span><span class="o">=</span><span class="n">SQLAlchemyWebAuthnStateService</span><span class="p">(</span>
             <span class="n">connection</span><span class="p">,</span> <span class="n">states</span><span class="p">,</span> <span class="n">token_provider</span><span class="o">=</span><span class="n">token_provider</span><span class="p">(</span><span class="s2">"state_"</span><span class="p">)</span>
         <span class="p">),</span>
@@ -2360,7 +2360,9 @@ real credentials.</p>
 
 <p>The server remembers the requested username in an authentication session.
 Reauth stores the random identity ID and challenge in a separate, single-use
-state record bound to that session. The browser receives the options and two
+state record bound to that session. Both start methods return a state token
+and a dictionary. The <code>challenge()</code> helper sends the dictionary directly with
+<code>JSONResponse(options)</code> and keeps the session and state tokens in separate
 short-lived HTTP-only cookies. Cancelling leaves the username available.</p>
 <p>The <a href="https://github.com/frankie567/reauth/blob/main/examples/05_factors_passkeys/static/passkeys.js">browser code</a>
 converts the JSON options with <code>PublicKeyCredential.parseCreationOptionsFromJSON()</code>,
@@ -2384,7 +2386,7 @@ credentials. The browser uses <code>parseRequestOptionsFromJSON()</code> and
 <p class="admonition-title">Discoverable and non-discoverable credentials</p>
 <p>A <a href="https://www.w3.org/TR/webauthn-2/#client-side-discoverable-credential">discoverable credential</a>
 was formerly called a <strong>resident key</strong>. This example requires one.
-For a username-first flow, set <code>resident_key=ResidentKeyRequirement.DISCOURAGED</code>
+For a username-first flow, set <code>resident_key="discouraged"</code>
 during enrollment. This expresses a preference, not a guarantee. Look up the
 username before sign-in and call
 <code>await passkeys.start_authentication(session_id=session.id, identity_id=user.id)</code>.
