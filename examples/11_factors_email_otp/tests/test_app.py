@@ -88,3 +88,22 @@ def test_attempt_limit(
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id FROM email_otps").fetchone() is None
         assert db.execute("SELECT id FROM users").fetchone() is None
+
+
+@pytest.mark.parametrize("route", ["/sign-in", "/verify", "/sign-out"])
+def test_origin(client: TestClient, route: str) -> None:
+    del client.headers["origin"]
+    assert client.post(route).status_code == 403
+    assert (
+        client.post(route, headers={"origin": "https://example.com"}).status_code == 403
+    )
+
+
+def test_sign_out(client: TestClient, codes: list[str]) -> None:
+    client.post("/sign-in", data={"email": "reauth@example.com"})
+    client.post("/verify", data={"code": codes[0]})
+    access = client.cookies[ACCESS_COOKIE]
+    assert client.post("/sign-out", follow_redirects=False).status_code == 303
+    assert ACCESS_COOKIE not in client.cookies
+    client.cookies.set(ACCESS_COOKIE, access)
+    assert client.get("/", follow_redirects=False).headers["location"] == "/sign-in"
