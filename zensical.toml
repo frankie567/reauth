@@ -74,6 +74,7 @@ nav = [
 
 [project.markdown_extensions]
 admonition = {}
+attr_list = {}
 pymdownx.highlight = {}
 pymdownx.superfences.custom_fences = [{ name = "mermaid", class = "mermaid" }]
 pymdownx.tabbed.alternate_style = true

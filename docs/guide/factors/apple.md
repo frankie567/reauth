@@ -2,7 +2,7 @@
 
 Alice chooses Sign in with Apple. This example handles two details specific to Apple, a signed client secret and a cross-site form submission.
 
-The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/09_factors_apple) supplies the snippets below.
+[View source](https://github.com/frankie567/reauth/tree/main/examples/09_factors_apple){ .md-button }
 
 [Try the live example](https://reauth-example-09.fastapicloud.dev/sign-in).
 

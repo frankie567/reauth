@@ -3,11 +3,12 @@
 Alice picks a username for this demo. When she returns, she selects her account in
 her browser and unlocks her passkey. She never types a password or an email.
 
-The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/05_factors_passkeys) supplies the snippets below. The application owns the username, user handle and passkey labels.
+The application owns the username, user handle and passkey labels.
 The [WebAuthn factor](../../reference/factors/webauthn.md) verifies the browser's
 responses and associates each credential with its owner.
 
-[Try the live example](https://reauth-example-05.fastapicloud.dev/sign-in).
+[Try the live example](https://reauth-example-05.fastapicloud.dev/sign-in){ .md-button .md-button--primary }
+[View source](https://github.com/frankie567/reauth/tree/main/examples/05_factors_passkeys){ .md-button }
 
 ## Run the example
 

@@ -2,7 +2,7 @@
 
 Alice wants to sign in with GitHub without granting repository access. This example uses a GitHub OAuth App. Reauth exchanges the authorization code and looks up the authenticated GitHub user.
 
-The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/08_factors_github) supplies the snippets below.
+[View source](https://github.com/frankie567/reauth/tree/main/examples/08_factors_github){ .md-button }
 
 [Try the live example](https://reauth-example-08.fastapicloud.dev/sign-in).
 

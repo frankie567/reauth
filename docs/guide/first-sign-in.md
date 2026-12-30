@@ -9,11 +9,10 @@ This example connects FastAPI, SQLAlchemy, and Reauth into a small application:
 - **Remember me** sets the session lifetime to 30 days.
 - Signing out revokes the session and clears the cookie.
 
-The runnable application lives in
-[`examples/01_base/`](https://github.com/frankie567/reauth/tree/main/examples/01_base).
-The Python snippets below come directly from the example.
+The Python snippets below come directly from the runnable example in `examples/01_base/`.
 
-[Try the live example](https://reauth-example-01.fastapicloud.dev).
+[Try the live example](https://reauth-example-01.fastapicloud.dev){ .md-button .md-button--primary }
+[View source](https://github.com/frankie567/reauth/tree/main/examples/01_base){ .md-button }
 
 The authentication policy requires only a password, so the application can
 start and complete the **authentication session** in one request. The

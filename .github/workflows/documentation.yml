@@ -36,11 +36,15 @@ jobs:
                   python-version: '3.14'
             - name: Install the project
               run: uv sync --locked
-            - name: Set the preview URL
+            - name: Set the preview URL and example source links
               if: github.event_name == 'pull_request'
               env:
                   PR: ${{ github.event.number }}
-              run: sed -i "/^site_url = /s|\"$|pr-preview/pr-$PR/\"|" zensical.toml
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  sed -i "/^site_url = /s|\"$|pr-preview/pr-$PR/\"|" zensical.toml
+                  find docs/guide -name '*.md' -exec sed -i -E \
+                      "s#(https://github\.com/frankie567/reauth/(tree|blob))/main/examples/#\1/$HEAD_SHA/examples/#g" {} +
             - name: Build
               run: just docs-build
             - name: Check preview metadata

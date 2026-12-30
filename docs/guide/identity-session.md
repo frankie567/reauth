@@ -8,7 +8,7 @@ Give it **two tokens**. The client sends the **access token** with API
 requests. It keeps the **refresh token** to get a new pair when the access
 token expires. Alice can keep doing this for seven days from her first sign-in.
 
-The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/03_identity_session)
+The standalone FastAPI example
 shows how to implement this with an [identity session](../reference/identity_session.md).
 
 ## Try it here
@@ -31,8 +31,9 @@ requests return **401** because reuse revokes every token from that sign-in.
 The client creates a disposable account and keeps the tokens in memory.
 Choose **Sign out** to revoke them before closing the page.
 
-You can also open the hosted [interactive client](https://reauth-example-03.fastapicloud.dev/demo)
-or [Swagger UI](https://reauth-example-03.fastapicloud.dev/docs) in a separate tab.
+[Open interactive client](https://reauth-example-03.fastapicloud.dev/demo){ .md-button .md-button--primary }
+[Swagger UI](https://reauth-example-03.fastapicloud.dev/docs){ .md-button }
+[View source](https://github.com/frankie567/reauth/tree/main/examples/03_identity_session){ .md-button }
 
 ## Run locally
 

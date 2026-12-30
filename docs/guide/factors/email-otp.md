@@ -4,10 +4,11 @@ Alice enters her email address and receives a short code. The same form
 works for new and returning users. She can close the page before verification
 without creating an account.
 
-The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/11_factors_email_otp) supplies the snippets below. The application treats control of the mailbox as its single sign-in
+The application treats control of the mailbox as its single sign-in
 factor. Use the [MFA guide](../mfa.md) to require a second factor.
 
-[Try the live example](https://reauth-example-11.fastapicloud.dev/sign-in).
+[Try the live example](https://reauth-example-11.fastapicloud.dev/sign-in){ .md-button .md-button--primary }
+[View source](https://github.com/frankie567/reauth/tree/main/examples/11_factors_email_otp){ .md-button }
 
 ## Run the example
 

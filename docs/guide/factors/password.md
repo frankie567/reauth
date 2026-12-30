@@ -4,11 +4,12 @@ Alice forgot the password she chose in the [first sign-in flow](../first-sign-in
 She can still read email at the address on her account. Send her a single-use link
 that lets her choose a new password. Anyone holding that link can use it.
 
-The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/04_factors_password) supplies the snippets below. It keeps the original sign-up, password verification and cookie flow.
+The example keeps the original sign-up, password verification and cookie flow.
 The [SQLAlchemy password adapter](../../reference/integrations/sqlalchemy/password.md)
 already has all the columns needed for recovery on the users table.
 
-[Try the live example](https://reauth-example-04.fastapicloud.dev/sign-up).
+[Try the live example](https://reauth-example-04.fastapicloud.dev/sign-up){ .md-button .md-button--primary }
+[View source](https://github.com/frankie567/reauth/tree/main/examples/04_factors_password){ .md-button }
 
 ## Run the example
 
