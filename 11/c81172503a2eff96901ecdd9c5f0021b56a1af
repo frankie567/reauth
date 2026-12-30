@@ -1,0 +1,19 @@
+docs/guide/identity-session.md
+  s_e56ab6eb0d1ff1::t_17f73366190196 124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "11c81172503a2eff96901ecdd9c5f0021b56a1af",
+  "prompts": {},
+  "sessions": {
+    "s_e56ab6eb0d1ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c63d-e119-7da1-ac86-90daa1eff298",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
