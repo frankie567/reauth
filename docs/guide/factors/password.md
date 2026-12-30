@@ -33,7 +33,8 @@ address is unknown or the account has no password. In the latter case,
 
 Use `request.url_for()` to find the reset form's path and `APP_ORIGIN` to
 choose the trusted host. The link carries the token in the query string.
-Keep query strings out of access logs, including those at your proxy.
+The example disables Uvicorn's access log to keep the token out of it.
+If you run a proxy, omit query strings from its logs too.
 
 ## Email sending
 

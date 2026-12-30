@@ -36,6 +36,7 @@ from notifications.email import send_email
 
 # --8<-- [start:logging]
 configure_logger(level=logging.INFO)
+logging.getLogger("uvicorn.access").disabled = True
 # --8<-- [end:logging]
 
 app = FastAPI(lifespan=lifespan)
