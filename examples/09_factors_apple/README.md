@@ -15,7 +15,7 @@ export APPLE_PRIVATE_KEY="$(cat /path/to/AuthKey.p8)"
 just run
 ```
 
-Register `$APP_ORIGIN/callback` with Apple.
+Register `https://your-public-host.example/callback` with Apple, replacing the host with your public domain.
 Open your public HTTPS origin at `/sign-in`, sign in and note the identity ID.
 Sign out and select the same account again. The ID should stay the same.
 

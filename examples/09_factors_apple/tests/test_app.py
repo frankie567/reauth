@@ -4,6 +4,7 @@ import sqlite3
 import urllib.parse
 from unittest.mock import AsyncMock
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from reauth.factors.oauth2.base import TokenResponse
@@ -93,6 +94,25 @@ def test_sign_in(
         ).fetchall() == [("123", "", None, None)]
 
 
+def test_unconfigured(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("APPLE_CLIENT_ID")
+    assert "Sign-in is unavailable" in client.get("/sign-in").text
+    assert client.post("/sign-in", headers={"origin": ORIGIN}).status_code == 503
+
+
+def test_start_failure(
+    client: TestClient, database: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        SQLAlchemyAppleOAuth2Factor,
+        "get_authorization_url",
+        AsyncMock(side_effect=httpx.ConnectError("unavailable")),
+    )
+    assert client.post("/sign-in", headers={"origin": ORIGIN}).status_code == 503
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT id FROM oauth2_states").fetchone() is None
+
+
 def test_rejected_callback(client: TestClient, database: pathlib.Path) -> None:
     assert client.post("/sign-in").status_code == 403
     state = start(client)
@@ -104,5 +124,11 @@ def test_rejected_callback(client: TestClient, database: pathlib.Path) -> None:
         )
         assert "Sign-in failed" in response.text
         assert "access_token" not in client.cookies
+        if value == "wrong":
+            assert client.cookies["oauth_state"] == state
+            with sqlite3.connect(database) as db:
+                assert db.execute("SELECT count(*) FROM oauth2_states").fetchone() == (
+                    1,
+                )
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id FROM oauth2_states").fetchone() is None

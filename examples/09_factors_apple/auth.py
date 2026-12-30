@@ -1,3 +1,4 @@
+import collections.abc
 import datetime
 import os
 import typing
@@ -43,8 +44,24 @@ def token_provider(prefix: str) -> ChecksummedTokenProvider:
 
 
 # --8<-- [start:provider]
-def get_provider(connection: Connection) -> SQLAlchemyAppleOAuth2Factor:
-    return SQLAlchemyAppleOAuth2Factor(
+def provider_configured() -> bool:
+    return all(
+        os.getenv(key)
+        for key in (
+            "APPLE_CLIENT_ID",
+            "APPLE_TEAM_ID",
+            "APPLE_KEY_ID",
+            "APPLE_PRIVATE_KEY",
+        )
+    )
+
+
+async def get_provider(
+    connection: Connection,
+) -> collections.abc.AsyncIterator[SQLAlchemyAppleOAuth2Factor]:
+    if not provider_configured():
+        raise HTTPException(503, "Sign-in is not configured.")
+    provider = SQLAlchemyAppleOAuth2Factor(
         connection,
         enrollments,
         client_id=os.environ["APPLE_CLIENT_ID"],
@@ -55,9 +72,13 @@ def get_provider(connection: Connection) -> SQLAlchemyAppleOAuth2Factor:
             connection, states, token_provider=token_provider("state_")
         ),
     )
+    async with provider._get_client():
+        yield provider
 
 
-Provider = typing.Annotated[SQLAlchemyAppleOAuth2Factor, Depends(get_provider)]
+Provider = typing.Annotated[
+    SQLAlchemyAppleOAuth2Factor, Depends(get_provider, scope="function")
+]
 # --8<-- [end:provider]
 
 
