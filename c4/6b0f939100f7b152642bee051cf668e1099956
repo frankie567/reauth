@@ -1,0 +1,43 @@
+.github/workflows/documentation.yml
+  s_e70a0ac091d9d0::t_9e85840fee8e5d 39,43-47
+docs/guide/factors/oidc.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 5
+docs/guide/factors/github.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 5
+docs/guide/first-sign-in.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 12,14-15
+zensical.toml
+  s_e70a0ac091d9d0::t_23d912cbbd04c0 77
+docs/guide/factors/google.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 5
+docs/guide/mfa.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 23,27-30
+docs/guide/factors/apple.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 5
+docs/guide/factors/passkeys.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 6,10-11
+docs/guide/factors/email-otp.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 7,10-11
+docs/guide/factors/password.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 7,11-12
+docs/guide/factors/totp.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 7,10-11
+docs/guide/identity-session.md
+  s_e70a0ac091d9d0::t_b3d7880411bf9d 11,34-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c46b0f939100f7b152642bee051cf668e1099956",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
