@@ -1,0 +1,33 @@
+docs/guide/factors/apple.md
+  s_e70a0ac091d9d0::t_373bc75d201bd4 36-42
+examples/09_factors_apple/templates/continue.html
+  s_e70a0ac091d9d0::t_6cd099b129a3ac 1-14
+examples/09_factors_apple/main.py
+  s_95626e64e76087::t_7fe8b724170d8a 76,86-103
+examples/09_factors_apple/tests/test_app.py
+  s_95626e64e76087::t_fe0ecc9f6ad80c 56,79-85,101-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5ec4ed7bf11abfd53f3249de37aeb95e5d9bc6cc",
+  "prompts": {},
+  "sessions": {
+    "s_95626e64e76087": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c638-b140-7b73-ab2f-0df185c886bd",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
