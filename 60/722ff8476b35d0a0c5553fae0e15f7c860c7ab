@@ -1,0 +1,55 @@
+examples/07_factors_google/static/logomark.svg
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-3
+CHANGELOG.md
+  s_e70a0ac091d9d0::t_ebcc1ed2cb1f42 16
+examples/07_factors_google/templates/base.html
+  s_e70a0ac091d9d0::t_ebcc1ed2cb1f42 1-38
+zensical.toml
+  s_e70a0ac091d9d0::t_ebcc1ed2cb1f42 23
+examples/07_factors_google/auth.py
+  s_e70a0ac091d9d0::t_72a95c221dddfe 1-141
+examples/07_factors_google/static/logo-dark.svg
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-12
+examples/07_factors_google/main.py
+  s_e70a0ac091d9d0::t_72a95c221dddfe 1-151
+examples/07_factors_google/tests/test_app.py
+  s_e70a0ac091d9d0::t_72a95c221dddfe 1-94
+examples/07_factors_google/pyproject.toml
+  s_e70a0ac091d9d0::t_ebcc1ed2cb1f42 1-34
+examples/07_factors_google/exceptions.py
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-2
+examples/07_factors_google/justfile
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-18
+examples/07_factors_google/database.py
+  s_e70a0ac091d9d0::t_72a95c221dddfe 1-77
+examples/07_factors_google/static/logo.svg
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-12
+examples/07_factors_google/static/style.css
+  s_e70a0ac091d9d0::t_45687ab0fac448 1-104
+docs/guide/factors/google.md
+  s_e70a0ac091d9d0::t_15abe9cf9f8da0 1-73
+examples/07_factors_google/README.md
+  s_e70a0ac091d9d0::t_4112b3147b25cb 1-30
+examples/07_factors_google/templates/account.html
+  s_e70a0ac091d9d0::t_b48422f1e0985a 1-11
+examples/07_factors_google/templates/sign_in.html
+  s_e70a0ac091d9d0::t_b1058f0421e374 1-12
+uv.lock
+  s_e70a0ac091d9d0::t_45abf658639e6d 21,1921-1965
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "60722ff8476b35d0a0c5553fae0e15f7c860c7ab",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
