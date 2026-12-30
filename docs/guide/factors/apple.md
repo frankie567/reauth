@@ -33,7 +33,13 @@ The state lasts for one authorization attempt.
 
 ## Redirect the browser
 
-Requesting email makes Apple return a cross-site POST (`form_post`). Read the parameters from the form. Only the short-lived state cookie needs `SameSite=None` and `Secure`. The start route still checks the application origin. The callback validates the independently saved state and the nonce instead. Apple has no UserInfo endpoint. Identify Alice by the verified subject even when she chooses a relay address.
+[Apple returns a cross-site POST](https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.)
+when requesting email. A browser normally withholds a `SameSite=Lax` cookie
+on that request. Render a small confirmation form with the returned fields.
+When Alice chooses **Continue to Reauth**, her browser posts from the app's own
+origin and includes the original state cookie. Only this second route exchanges
+the code. Apple has no UserInfo endpoint. Identify Alice by the verified subject
+even when she chooses a relay address.
 
 <!-- fmt: off -->
 

@@ -53,7 +53,7 @@ def start(client: TestClient) -> str:
     assert params["state"] == [client.cookies["oauth_state"]]
     assert params["response_mode"] == ["form_post"]
     assert (
-        "SameSite=none" in response.headers["set-cookie"]
+        "SameSite=lax" in response.headers["set-cookie"]
         and "Secure" in response.headers["set-cookie"]
     )
     assert params["nonce"]
@@ -76,7 +76,13 @@ def test_sign_in(
     monkeypatch.setattr(SQLAlchemyAppleOAuth2Factor, "exchange_code", exchange)
     for _ in range(2):
         state = start(client)
-        response = client.post("/callback", data={"state": state, "code": "code"})
+        data = {"state": state, "code": "code"}
+        page = client.post("/callback", data=data)
+        assert 'action="/callback/finish"' in page.text and state in page.text
+        assert client.post("/callback/finish", data=data).status_code == 403
+        response = client.post(
+            "/callback/finish", headers={"origin": ORIGIN}, data=data
+        )
         assert "Identity 1" in response.text
         assert "oauth_state" not in client.cookies
         client.post("/sign-out", headers={"origin": ORIGIN})
@@ -92,7 +98,9 @@ def test_rejected_callback(client: TestClient, database: pathlib.Path) -> None:
     state = start(client)
     for value in ["wrong", state]:
         response = client.post(
-            "/callback", data={"state": value, "error": "access_denied"}
+            "/callback/finish",
+            headers={"origin": ORIGIN},
+            data={"state": value, "error": "access_denied"},
         )
         assert "Sign-in failed" in response.text
         assert "access_token" not in client.cookies
