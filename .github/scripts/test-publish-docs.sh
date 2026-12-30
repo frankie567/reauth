@@ -14,7 +14,10 @@ gh() {
             if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
                 echo "$STATE"
             else
-                echo '{"state":"open","head":{"sha":"current","repo":{"full_name":"example/docs"}}}'
+                jq -n --arg author "${AUTHOR:-OWNER}" '{
+                    state: "open", user: {type: "User"}, author_association: $author,
+                    head: {sha: "current", repo: {full_name: "example/docs"}}
+                }'
             fi
             ;;
         "run download")
@@ -43,11 +46,15 @@ publish first 1 workflow_run
 publish second 2 workflow_run
 publish update 1 workflow_run
 publish stale 1 workflow_run old
+[[ ! -e "$root/stale/output" ]]
+AUTHOR=CONTRIBUTOR publish untrusted 3 workflow_run
+[[ ! -e "$root/untrusted/output" ]]
 publish rebuilt '' workflow_run
 grep -qx rebuilt "$root/rebuilt/pages/index.html"
 grep -qx update "$root/rebuilt/pages/pr-preview/pr-1/index.html"
 publish reopened 1 pull_request_target current open
 [[ ! -e "$root/reopened/output" ]]
+git --git-dir="$root/remote.git" show gh-pages:pr-preview/pr-1/index.html | grep -qx update
 publish closed 1 pull_request_target
 [[ ! -e "$root/closed/pages/pr-preview/pr-1" ]]
 grep -qx second "$root/closed/pages/pr-preview/pr-2/index.html"

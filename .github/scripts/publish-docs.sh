@@ -11,7 +11,8 @@ else
     pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
     jq -e --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" '
         .state == "open" and .head.sha == $sha and .head.repo.full_name == $repo
-        and .user.login != "dependabot[bot]"
+        and .user.type == "User"
+        and (.author_association == "OWNER" or .author_association == "COLLABORATOR" or .author_association == "MEMBER")
     ' <<< "$pr" || exit 0
 fi
 
