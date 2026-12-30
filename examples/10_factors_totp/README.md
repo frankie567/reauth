@@ -15,11 +15,11 @@ just run
 Create a test account at <http://localhost:8000/sign-up>. Confirm your password,
 scan the QR code with an app supporting SHA-256, six digits and a 30-second
 period, then enter its first code. Sign out and sign back in with a new code.
-Wait for the next code to remove the authenticator from your account.
+Confirm the password and wait for the next code to remove the authenticator from your account.
 
 <!-- --8<-- [end:run] -->
 
-Keep `TOKEN_KEY` stable between restarts. Store deployed secrets outside the repository. For HTTPS set `APP_ORIGIN` to the exact public origin without a trailing slash and leave `COOKIE_SECURE` at its secure default.
+Keep `TOKEN_KEY` stable between restarts. Store deployed secrets outside the repository. Use `COOKIE_SECURE=false` only for local HTTP. For HTTPS set `APP_ORIGIN` to the exact public origin without a trailing slash and leave `COOKIE_SECURE` at its secure default.
 
 The app creates its tables at startup in SQLite (`example.db`). For FastAPI Cloud, configure a dedicated PostgreSQL database through `DATABASE_URL` and set the application directory to `examples/10_factors_totp` in the repository. The example uses Reauth from the uv workspace.
 

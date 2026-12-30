@@ -44,7 +44,7 @@ from auth import (
 )
 from database import Connection, lifespan, users
 from exceptions import SignInRequired
-from forms import CodeForm, CredentialsForm, SignInForm
+from forms import CodeForm, CredentialsForm, RemoveForm, SignInForm
 
 configure_logger(level=logging.INFO)
 
@@ -333,13 +333,15 @@ async def remove_totp(
     request: Request,
     user: CurrentUser,
     totp: TOTPFactor,
-    form: typing.Annotated[CodeForm, Form()],
+    password_factor: PasswordFactor,
+    form: typing.Annotated[RemoveForm, Form()],
 ):
     try:
+        await password_factor.verify(user.id, form.password)
         enrollment = await totp.verify(user.id, form.code)
-    except TOTPException:
+    except TOTPException, InvalidPasswordException, NotEnrolledPasswordException:
         return await render_account(
-            request, user, totp, error="Enter a fresh authenticator code."
+            request, user, totp, error="Check your password and enter a fresh code."
         )
     await totp.delete(enrollment)
     return RedirectResponse("/", status_code=303)

@@ -84,7 +84,12 @@ def test_duplicate_sign_up_does_not_sign_in(enrolled: TestClient) -> None:
 def test_enable_totp(client: TestClient, database: pathlib.Path) -> None:
     assert client.post("/sign-in", data=CREDENTIALS).headers["location"] == "/"
     assert "Set up TOTP" in client.get("/").text
-    assert client.post("/totp/remove", data={"code": "123456"}).status_code == 401
+    assert (
+        client.post(
+            "/totp/remove", data={"password": CREDENTIALS["password"], "code": "123456"}
+        ).status_code
+        == 401
+    )
     assert client.post("/totp/enroll", data={"password": "wrong"}).status_code == 401
     setup = client.post("/totp/enroll", data={"password": CREDENTIALS["password"]})
     assert setup.headers["cache-control"] == "no-store"
@@ -101,7 +106,12 @@ def test_enable_totp(client: TestClient, database: pathlib.Path) -> None:
     assert client.post("/totp/enable", data={"code": code}).headers["location"] == "/"
     home = client.get("/").text
     assert "Remove authenticator" in home and secret not in home
-    assert client.post("/totp/remove", data={"code": code}).status_code == 401
+    assert (
+        client.post(
+            "/totp/remove", data={"password": CREDENTIALS["password"], "code": code}
+        ).status_code
+        == 401
+    )
     client.post("/sign-out")
     assert "Verify your sign-in" in client.post("/sign-in", data=CREDENTIALS).text
     assert client.post("/sign-in/totp", data={"code": code}).status_code == 401
@@ -142,6 +152,23 @@ def test_remove_totp(client: TestClient, database: pathlib.Path) -> None:
                VALUES (1, 1, ?, 'sha256', 6, 30)""",
             (SECRET,),
         )
-    assert client.post("/totp/remove", data={"code": "bad"}).status_code == 401
-    assert client.post("/totp/remove", data={"code": app_code()}).status_code == 303
+    assert (
+        client.post(
+            "/totp/remove", data={"password": CREDENTIALS["password"], "code": "bad"}
+        ).status_code
+        == 401
+    )
+    assert (
+        client.post(
+            "/totp/remove", data={"password": "wrong", "code": app_code()}
+        ).status_code
+        == 401
+    )
+    assert (
+        client.post(
+            "/totp/remove",
+            data={"password": CREDENTIALS["password"], "code": app_code()},
+        ).status_code
+        == 303
+    )
     assert "Set up TOTP" in client.get("/").text

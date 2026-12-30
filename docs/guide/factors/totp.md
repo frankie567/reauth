@@ -101,7 +101,7 @@ just used a code, wait for the display to change before trying again.
 
 ## Remove an authenticator
 
-Verify a fresh code and delete the returned enrollment in one transaction.
+Confirm the password, verify a fresh code and delete the returned enrollment in one transaction.
 The next sign-in requires only the password. The current session still lists
 the factors verified when it started.
 
