@@ -46,7 +46,11 @@ Only the browser that started this request has the authentication cookie.
 Alice can read the email on her phone and enter the code back on her laptop.
 A fresh request starts a new session and replaces the browser's cookie.
 
-## Connect Resend
+## Email sending
+
+Reauth generates the one-time code. Your application sends the email.
+This example uses [Resend](https://resend.com/). To use another provider,
+replace `send_email()` and configure its credentials at startup.
 
 Create a [sending key](https://resend.com/api-keys) restricted to a verified
 domain and use an address on that domain as `EMAIL_FROM`. Disable link and
@@ -56,8 +60,8 @@ can deliver to your own Resend account address.
 
 <!-- fmt: off -->
 
-```python title="delivery.py"
---8<-- "examples/11_factors_email_otp/delivery.py:send"
+```python title="notifications/email.py"
+--8<-- "examples/11_factors_email_otp/notifications/email.py:send"
 ```
 
 <!-- fmt: on -->

@@ -25,9 +25,9 @@ from auth import (
     set_session_cookie,
 )
 from database import Connection, lifespan, users
-from delivery import send_email
 from exceptions import SignInRequired
 from forms import CodeForm, EmailForm
+from notifications.email import send_email
 
 configure_logger(level=logging.INFO)
 
