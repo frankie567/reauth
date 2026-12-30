@@ -17,6 +17,7 @@ from auth import (
     CurrentUser,
     IdentitySessions,
     Provider,
+    provider_configured,
     require_same_origin,
     set_session_cookie,
 )
@@ -50,18 +51,23 @@ async def sign_in_required(request: Request, error: SignInRequired):
 
 @app.get("/sign-in")
 async def sign_in(request: Request):
-    return templates.TemplateResponse(request, "sign_in.html")
+    return templates.TemplateResponse(
+        request, "sign_in.html", {"unavailable": not provider_configured()}
+    )
 
 
 # --8<-- [start:redirect]
 @app.post("/sign-in", dependencies=[Depends(require_same_origin)])
-async def redirect_to_provider(request: Request, provider: Provider):
+async def redirect_to_provider(
+    request: Request, connection: Connection, provider: Provider
+):
     try:
         url, state, _ = await provider.start(
             redirect_uri=f"{os.environ['APP_ORIGIN']}/callback",
             code_challenge_method="S256",
         )
     except OAuth2Exception, httpx.HTTPError:
+        await connection.rollback()
         return templates.TemplateResponse(
             request,
             "sign_in.html",

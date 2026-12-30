@@ -1,3 +1,4 @@
+import collections.abc
 import datetime
 import os
 import typing
@@ -43,8 +44,16 @@ def token_provider(prefix: str) -> ChecksummedTokenProvider:
 
 
 # --8<-- [start:provider]
-def get_provider(connection: Connection) -> SQLAlchemyGitHubOAuth2Factor:
-    return SQLAlchemyGitHubOAuth2Factor(
+def provider_configured() -> bool:
+    return all(os.getenv(key) for key in ("GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"))
+
+
+async def get_provider(
+    connection: Connection,
+) -> collections.abc.AsyncIterator[SQLAlchemyGitHubOAuth2Factor]:
+    if not provider_configured():
+        raise HTTPException(503, "Sign-in is not configured.")
+    provider = SQLAlchemyGitHubOAuth2Factor(
         connection,
         enrollments,
         client_id=os.environ["GITHUB_CLIENT_ID"],
@@ -53,9 +62,13 @@ def get_provider(connection: Connection) -> SQLAlchemyGitHubOAuth2Factor:
             connection, states, token_provider=token_provider("state_")
         ),
     )
+    async with provider._get_client():
+        yield provider
 
 
-Provider = typing.Annotated[SQLAlchemyGitHubOAuth2Factor, Depends(get_provider)]
+Provider = typing.Annotated[
+    SQLAlchemyGitHubOAuth2Factor, Depends(get_provider, scope="function")
+]
 # --8<-- [end:provider]
 
 
