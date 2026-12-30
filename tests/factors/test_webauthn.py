@@ -293,7 +293,14 @@ async def test_packed_attestation_roots(
     root_key = Ed25519PrivateKey.generate()
     root_name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Test root")])
     leaf_name = x509.Name(
-        [x509.NameAttribute(x509.NameOID.COMMON_NAME, "Test authenticator")]
+        [
+            x509.NameAttribute(x509.NameOID.COUNTRY_NAME, "FR"),
+            x509.NameAttribute(x509.NameOID.ORGANIZATION_NAME, "Reauth"),
+            x509.NameAttribute(
+                x509.NameOID.ORGANIZATIONAL_UNIT_NAME, "Authenticator Attestation"
+            ),
+            x509.NameAttribute(x509.NameOID.COMMON_NAME, "Test authenticator"),
+        ]
     )
     leaf = certificate(leaf_name, signer, root_name, root_key, False)
     trusted_key = root_key if trusted else Ed25519PrivateKey.generate()
