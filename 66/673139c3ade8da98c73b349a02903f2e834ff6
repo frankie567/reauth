@@ -1,0 +1,21 @@
+.github/workflows/documentation.yml
+  s_7b6d94bd3dc773::t_01c9b1c6b4b3fd 44-50,60
+.github/workflows/publish-documentation.yml
+  s_7b6d94bd3dc773::t_01c9b1c6b4b3fd 16-18,20,24,34-104,107,111,118,120,123-124,126,128,134-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "66673139c3ade8da98c73b349a02903f2e834ff6",
+  "prompts": {},
+  "sessions": {
+    "s_7b6d94bd3dc773": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c646-fa86-70a0-b8c8-258022d805d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
