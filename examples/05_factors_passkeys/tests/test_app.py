@@ -8,6 +8,7 @@ import typing
 
 import cbor2
 import pytest
+import sqlalchemy.exc
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
@@ -105,11 +106,10 @@ def credential(
     }
 
 
-@pytest.fixture
-def signed_in_passkey(client: TestClient) -> str:
+def register_and_sign_in(client: TestClient, username: str) -> str:
     client.headers["origin"] = ORIGIN
     key = Ed25519PrivateKey.generate()
-    creation = client.post("/register/start", data={"username": "alice"}).json()
+    creation = client.post("/register/start", data={"username": username}).json()
     first = credential(creation, key)
     assert client.post("/register/finish", json=first).json() == {"next": "/sign-in"}
     request = client.post("/sign-in/start").json()
@@ -118,15 +118,14 @@ def signed_in_passkey(client: TestClient) -> str:
     return first["id"]
 
 
-def test_manage_passkeys(client: TestClient, signed_in_passkey: str) -> None:
+def test_manage_passkeys(client: TestClient) -> None:
+    first = register_and_sign_in(client, "alice")
     assert client.post("/keys/1/remove").status_code == 409
     client.cookies.delete("authentication")
     start = client.post("/add/start")
     assert "authentication" not in start.cookies
     addition = start.json()
-    assert addition["excludeCredentials"] == [
-        {"id": signed_in_passkey, "type": "public-key"}
-    ]
+    assert addition["excludeCredentials"] == [{"id": first, "type": "public-key"}]
     second = credential(addition, Ed25519PrivateKey.generate())
     assert client.post("/add/finish", json=second).json() == {"next": "/"}
     assert client.post("/add/finish", json=second).status_code == 400
@@ -135,8 +134,8 @@ def test_manage_passkeys(client: TestClient, signed_in_passkey: str) -> None:
     assert "Laptop" in response.text and "My passkey" not in response.text
 
 
-@pytest.mark.usefixtures("signed_in_passkey")
 def test_enrollment_cannot_switch_sessions(client: TestClient) -> None:
+    register_and_sign_in(client, "alice")
     creation = client.post("/register/start", data={"username": "bob"}).json()
     registration = credential(creation, Ed25519PrivateKey.generate())
     assert client.post("/add/finish", json=registration).status_code == 400
@@ -145,6 +144,26 @@ def test_enrollment_cannot_switch_sessions(client: TestClient) -> None:
     second = credential(addition, Ed25519PrivateKey.generate())
     assert client.post("/register/finish", json=second).status_code == 400
     assert client.post("/add/finish", json=second).status_code == 200
+
+
+def test_another_account_cannot_manage_keys(
+    client: TestClient, database: pathlib.Path
+) -> None:
+    register_and_sign_in(client, "alice")
+    addition = client.post("/add/start").json()
+    state = client.cookies["state"]
+    client.post("/sign-out")
+    register_and_sign_in(client, "bob")
+    client.cookies.delete("state")
+    client.cookies.set("state", state)
+    second = credential(addition, Ed25519PrivateKey.generate())
+    assert client.post("/add/finish", json=second).status_code == 400
+    assert client.post("/keys/1/remove").status_code == 404
+    client.post("/keys/1/rename", data={"label": "Bob"})
+    with sqlite3.connect(database) as db:
+        assert db.execute(
+            "SELECT label FROM webauthn_enrollments WHERE id = 1"
+        ).fetchone() == ("My passkey",)
 
 
 def test_username_taken_during_registration(
@@ -160,3 +179,16 @@ def test_username_taken_during_registration(
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id FROM webauthn_enrollments").fetchone() is None
         assert db.execute("SELECT id FROM passkey_challenges").fetchone() is None
+
+
+def test_unrelated_registration_error(
+    client: TestClient, database: pathlib.Path
+) -> None:
+    client.headers["origin"] = ORIGIN
+    creation = client.post("/register/start", data={"username": "alice"}).json()
+    identity_id = base64.urlsafe_b64decode(creation["user"]["id"] + "==").hex()
+    with sqlite3.connect(database) as db:
+        db.execute("INSERT INTO users VALUES (?, 'bob')", (identity_id,))
+    response = credential(creation, Ed25519PrivateKey.generate())
+    with pytest.raises(sqlalchemy.exc.IntegrityError):
+        client.post("/register/finish", json=response)

@@ -1,6 +1,6 @@
 # Sign in with passkeys
 
-Alice picks a username once. When she returns, she selects her account in
+Alice picks a username for this demo. When she returns, she selects her account in
 her browser and unlocks her passkey. She never types a password or an email.
 
 The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/05_factors_passkeys) supplies the snippets below. The application owns the username, user handle and passkey labels.

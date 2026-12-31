@@ -77,6 +77,11 @@ def verification_failed() -> JSONResponse:
 
 
 # --8<-- [start:register]
+async def username_taken(connection: Connection, username: str) -> bool:
+    query = sqlalchemy.select(users.c.id).where(users.c.username == username)
+    return await connection.scalar(query) is not None
+
+
 @app.post("/register/start", dependencies=[Depends(require_same_origin)])
 async def register(
     username: typing.Annotated[str, Form(pattern=r"^[a-zA-Z0-9_-]{1,64}$")],
@@ -84,9 +89,7 @@ async def register(
     authentication_sessions: AuthenticationSessions,
     passkeys: Passkeys,
 ):
-    if await connection.scalar(
-        sqlalchemy.select(users.c.id).where(users.c.username == username)
-    ):
+    if await username_taken(connection, username):
         raise HTTPException(409, "Choose another username")
     token, session = await authentication_sessions.start(username=username)
     state, options = await passkeys.start_enrollment(
@@ -122,14 +125,15 @@ async def finish_registration(
         return verification_failed()
 
     await authentication_sessions.delete(session)
+    username = session.context["username"]
     try:
         async with connection.begin_nested():
             await connection.execute(
-                users.insert().values(
-                    id=enrollment.identity_id, username=session.context["username"]
-                )
+                users.insert().values(id=enrollment.identity_id, username=username)
             )
     except sqlalchemy.exc.IntegrityError:
+        if not await username_taken(connection, username):
+            raise
         await passkeys.delete(enrollment)
         return JSONResponse({"detail": "Choose another username"}, status_code=409)
     return {"next": "/sign-in"}
