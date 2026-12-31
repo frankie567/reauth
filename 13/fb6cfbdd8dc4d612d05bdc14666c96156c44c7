@@ -189,13 +189,13 @@ examples/06_factors_oidc/auth.py
   s_e70a0ac091d9d0::t_39811a0a00c8df 2-46,2-7,8-20,21-45,46,60-69,72-73,77-159,77-79,80,82-86,88-93,94-136,138-140,142-146,148-153,155-159
   s_e56ab6eb0d1ff1::t_c08db9543b3b29 1,47-59,47-53,55,57,59,70-71,74-76,76
 docs/guide/factors/oidc.md
-  s_e70a0ac091d9d0::t_fc7885815d7f5e 1-73,1-2,4-8,10,12-16,20-28,33,51-54,56-59,64,68,70
+  s_e70a0ac091d9d0::t_fc7885815d7f5e 1-73,1-2,4-8,4-16,10,12-16,17-33,20-28,33,34-35,37-45,47-51,51-54,52-59,56-59,64,64-73,68,70
 examples/06_factors_oidc/static/logomark.svg
   s_e70a0ac091d9d0::t_a60e01d60b9bc3 1-3
 examples/06_factors_oidc/templates/base.html
   s_e70a0ac091d9d0::t_382fd6fc896608 1-38
 examples/06_factors_oidc/README.md
-  s_e70a0ac091d9d0::t_fc7885815d7f5e 1-31,2-4,6-17,24-31
+  s_e70a0ac091d9d0::t_fc7885815d7f5e 1-31,2-4,6-17,21-31,24-31
 examples/06_factors_oidc/templates/account.html
   s_e70a0ac091d9d0::t_83ef497009362d 1-11,1-5,7-11
 examples/06_factors_oidc/templates/sign_in.html
