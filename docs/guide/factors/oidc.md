@@ -9,9 +9,8 @@ creates a local account for Alice on her first visit. When she returns,
 Reauth recognizes her by the subject (`sub`) the provider assigned to her.
 In both cases, your app opens a local session.
 
+[Try the live example](https://reauth-example-06.fastapicloud.dev/sign-in){ .md-button .md-button--primary }
 [View source](https://github.com/frankie567/reauth/tree/main/examples/06_factors_oidc){ .md-button }
-
-[Try the live example](https://reauth-example-06.fastapicloud.dev/sign-in).
 
 ## Register the application
 
