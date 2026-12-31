@@ -52,6 +52,9 @@ def create_engine():
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
+    for name in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"):
+        if not os.environ.get(name):
+            raise RuntimeError(f"Set {name} to enable Google sign-in")
     engine = create_engine()
     app.state.engine = engine
     try:

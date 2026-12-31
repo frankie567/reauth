@@ -44,15 +44,9 @@ def token_provider(prefix: str) -> ChecksummedTokenProvider:
 
 
 # --8<-- [start:provider]
-def provider_configured() -> bool:
-    return all(os.getenv(key) for key in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"))
-
-
 async def get_provider(
     connection: Connection,
 ) -> collections.abc.AsyncIterator[SQLAlchemyGoogleOAuth2Factor]:
-    if not provider_configured():
-        raise HTTPException(503, "Sign-in is not configured.")
     provider = SQLAlchemyGoogleOAuth2Factor(
         connection,
         enrollments,

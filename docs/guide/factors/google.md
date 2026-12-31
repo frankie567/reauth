@@ -4,6 +4,8 @@ Alice wants to use her Google account. The [generic OpenID Connect guide](oidc.m
 
 The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/07_factors_google) supplies the snippets below.
 
+[Try the live example](https://reauth-example-07.fastapicloud.dev/sign-in).
+
 ## Register the application
 
 Create a **Web application** client in [Google Auth Platform](https://developers.google.com/identity/openid-connect/openid-connect). Configure the consent screen and audience. Add your test account if access is restricted. Add each callback under **Authorized redirect URIs**. A JavaScript origin alone does not register a callback.

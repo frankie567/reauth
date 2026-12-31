@@ -2,7 +2,8 @@
 
 <!-- --8<-- [start:run] -->
 
-Python 3.14+, uv, and just are required. Run these commands from `examples/07_factors_google/`:
+Use Python 3.14+, uv and just. The app requires a Google web client ID and
+secret at startup. Run these commands from `examples/07_factors_google/`:
 
 ```bash
 just install
