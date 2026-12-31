@@ -127,11 +127,11 @@ def require_same_origin(request: Request) -> None:
 async def get_current_user(
     request: Request,
     connection: Connection,
-    sessions: IdentitySessions,
+    identity_sessions: IdentitySessions,
 ) -> User:
     token = request.cookies.get(ACCESS_COOKIE, "")
     try:
-        session = await sessions.validate(token)
+        session = await identity_sessions.validate(token)
     except InvalidSessionTokenException, ExpiredSessionException:
         raise SignInRequired() from None
     row = (
@@ -146,9 +146,9 @@ async def get_current_user(
         .one_or_none()
     )
     if row is None:
-        await sessions.revoke(token)
+        await identity_sessions.revoke(token)
         raise SignInRequired()
-    return User(**row)
+    return User(**row, session_id=session.token_identifier)
 
 
 CurrentUser = typing.Annotated[User, Depends(get_current_user)]

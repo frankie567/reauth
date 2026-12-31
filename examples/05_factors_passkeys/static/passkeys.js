@@ -18,7 +18,7 @@ for (const form of document.querySelectorAll("[data-passkey]")) {
       const credential = form.action.endsWith("/sign-in/start")
         ? await navigator.credentials.get({publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options)})
         : await navigator.credentials.create({publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options)})
-      const finish = await fetch("/finish", {
+      const finish = await fetch(new URL("finish", form.action), {
         method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(credential)
       })
       if (finish.redirected) return location.assign(finish.url)

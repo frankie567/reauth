@@ -42,13 +42,19 @@ credentials.append_column(
         "label", sqlalchemy.String(64), nullable=False, default="My passkey"
     )
 )
-states = create_webauthn_state_table(metadata, identity_id_type=sqlalchemy.String(32))
+states = create_webauthn_state_table(
+    metadata,
+    name="passkey_challenges",
+    identity_id_type=sqlalchemy.String(32),
+    session_id_type=sqlalchemy.String(255),
+)
 
 
 @dataclasses.dataclass
 class User:
     id: str
     username: str
+    session_id: str
 
 
 def create_engine():

@@ -17,7 +17,7 @@ responses and associates each credential with its owner.
 
 Use a random 16-byte identifier, stored as 32 hexadecimal characters. Give
 the authenticator the original bytes. All of Alice's passkeys for this relying
-party share that handle, even if her username changes. Set the same ID type
+party share that handle, even if her username changes. Set the same identity ID type
 on both session tables and the [WebAuthn tables](../../reference/integrations/sqlalchemy/webauthn.md).
 
 <!-- fmt: off -->
@@ -44,15 +44,25 @@ real credentials.
 
 The server remembers the requested username in an authentication session.
 Reauth stores the random identity ID and challenge in a separate, single-use
-state record bound to that session. Both start methods return a state token
-and a dictionary. The `challenge()` helper sends the dictionary directly with
+state record bound to that session. The `challenge()` helper sends the options with
 `JSONResponse(options)` and keeps the session and state tokens in separate
 short-lived HTTP-only cookies. Cancelling leaves the username available.
 
 The [browser code](https://github.com/frankie567/reauth/blob/main/examples/05_factors_passkeys/static/passkeys.js)
 converts the JSON options with `PublicKeyCredential.parseCreationOptionsFromJSON()`,
-calls `navigator.credentials.create()` and posts the credential to `/finish`.
-Only a verified registration creates the account. Alice then signs in.
+calls `navigator.credentials.create()` and posts the credential to `/register/finish`.
+
+<!-- fmt: off -->
+
+```python title="main.py"
+--8<-- "examples/05_factors_passkeys/main.py:finish_registration"
+```
+
+<!-- fmt: on -->
+
+Create Alice's account only after Reauth verifies the credential. If someone
+claimed the username while Alice was choosing a passkey, remove the new
+enrollment and ask her to choose another name. Otherwise, she can sign in.
 
 ## Let the browser find the account
 
@@ -68,36 +78,62 @@ Omit the identity ID to let the authenticator choose among discoverable
 credentials. The browser uses `parseRequestOptionsFromJSON()` and
 `navigator.credentials.get()` for this step.
 
-!!! note "Discoverable and non-discoverable credentials"
-    A [discoverable credential](https://www.w3.org/TR/webauthn-2/#client-side-discoverable-credential)
-    was formerly called a **resident key**. This example requires one.
-    For a username-first flow, set `resident_key="discouraged"`
-    during enrollment. This expresses a preference, not a guarantee. Look up the
-    username before sign-in and call
-    `await passkeys.start_authentication(session_id=session.id, identity_id=user.id)`.
-    Reauth supplies that user's credential IDs so a non-discoverable key can respond.
+!!! note "Using a hardware security key as a second factor"
+    This example requires a [discoverable credential](https://www.w3.org/TR/webauthn-2/#client-side-discoverable-credential)
+    (formerly called a **resident key**) so Alice can pick her account without
+    typing a username.
 
-## Finish the challenge
+    In a classic two-factor sign-in, Alice enters her username and password,
+    then touches her hardware security key. The server already knows her account,
+    so a **non-discoverable credential** works too. A hardware key can support
+    both kinds of credentials.
+
+    To prefer a non-discoverable credential at enrollment, set
+    `resident_key="discouraged"`. The authenticator makes the final choice.
+    After verifying the password, call
+    `await passkeys.start_authentication(session_id=session.token_identifier, identity_id=user.id)`.
+    Reauth sends Alice's credential IDs to the browser so the key can find a match.
+
+## Finish sign-in
+
+The browser posts the assertion to `/sign-in/finish`. Reauth checks the
+assertion and user handle against the stored credential. Use the enrollment's
+owner to complete authentication and issue an identity session.
 
 <!-- fmt: off -->
 
 ```python title="main.py"
---8<-- "examples/05_factors_passkeys/main.py:finish"
+--8<-- "examples/05_factors_passkeys/main.py:finish_sign_in"
 ```
 
 <!-- fmt: on -->
 
-The server reads the ceremony from its own session. For sign-in, Reauth
-checks the assertion and user handle against the stored credential. Advance
-with the enrollment's owner. Return a failure response inside the transaction
-so a failed verification still consumes the challenge.
+Return a failure response inside the transaction so a failed verification
+still consumes the challenge.
 
 ## Manage multiple passkeys
 
-When Alice adds a second key, start enrollment with her signed-in ID and
-username. Reauth excludes her existing credential IDs. Check the signed-in
-owner again on completion. The application stores a friendly label in an
-extra column and scopes edits to Alice's credentials.
+Alice is already signed in when she adds a second passkey. Both `/add/start`
+and `/add/finish` use her current identity session. Reauth excludes her existing
+credentials and the browser only needs one new cookie for the challenge state.
+
+<!-- fmt: off -->
+
+```python title="main.py"
+--8<-- "examples/05_factors_passkeys/main.py:add"
+```
+
+<!-- fmt: on -->
+
+`CurrentUser` sets `user.session_id` to the validated identity session's public
+`token_identifier`. The two session tables can have the same numeric row ID,
+so the example uses the random token identifier to bind each challenge to the
+session that started it. If Alice signs out and signs back in, she must start
+adding the key again.
+
+The application stores a friendly label in an extra column and scopes edits
+to Alice's credentials. Before removing a key, check that she has another
+way to sign in.
 
 <!-- fmt: off -->
 
@@ -111,9 +147,3 @@ The SQLAlchemy adapter protects the enrollment list until commit on PostgreSQL.
 This lets the application check the last-key rule and delete in the same
 transaction. Removal stops future sign-ins with that credential. It does not
 delete a passkey from the user's device.
-
-## What to change for production
-
-Require recent authentication for key changes. Plan recovery if all devices
-are lost. Clean up expired challenges and incomplete sessions. Use a database
-with row locking for concurrent key management.

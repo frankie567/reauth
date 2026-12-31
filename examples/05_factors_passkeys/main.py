@@ -20,7 +20,6 @@ from auth import (
     CurrentUser,
     IdentitySessions,
     Passkeys,
-    get_current_user,
     require_same_origin,
     set_session_cookie,
 )
@@ -57,9 +56,9 @@ async def sign_in(request: Request):
     return templates.TemplateResponse(request, "sign_in.html")
 
 
-def challenge(options: dict[str, typing.Any], token: str, state: str) -> JSONResponse:
+def challenge(options: dict[str, typing.Any], **cookies: str) -> JSONResponse:
     response = JSONResponse(options)
-    for name, value in (("authentication", token), ("state", state)):
+    for name, value in cookies.items():
         response.set_cookie(
             name,
             value,
@@ -71,104 +70,117 @@ def challenge(options: dict[str, typing.Any], token: str, state: str) -> JSONRes
     return response
 
 
+def verification_failed() -> JSONResponse:
+    return JSONResponse(
+        {"detail": "Passkey verification failed. Start again."}, status_code=400
+    )
+
+
 # --8<-- [start:register]
 @app.post("/register/start", dependencies=[Depends(require_same_origin)])
 async def register(
     username: typing.Annotated[str, Form(pattern=r"^[a-zA-Z0-9_-]{1,64}$")],
     connection: Connection,
-    sessions: AuthenticationSessions,
+    authentication_sessions: AuthenticationSessions,
     passkeys: Passkeys,
 ):
     if await connection.scalar(
         sqlalchemy.select(users.c.id).where(users.c.username == username)
     ):
         raise HTTPException(409, "Choose another username")
-    token, session = await sessions.start(username=username)
+    token, session = await authentication_sessions.start(username=username)
     state, options = await passkeys.start_enrollment(
-        session_id=session.id, identity_id=secrets.token_hex(16), user_name=username
+        session_id=session.token_identifier,
+        identity_id=secrets.token_hex(16),
+        user_name=username,
     )
-    return challenge(options, token, state)
+    return challenge(options, authentication=token, state=state)
 
 
 # --8<-- [end:register]
 
 
-@app.post("/add/start", dependencies=[Depends(require_same_origin)])
-async def add(user: CurrentUser, sessions: AuthenticationSessions, passkeys: Passkeys):
-    token, session = await sessions.start(owner=user.id)
-    state, options = await passkeys.start_enrollment(
-        session_id=session.id, identity_id=user.id, user_name=user.username
-    )
-    return challenge(options, token, state)
+# --8<-- [start:finish_registration]
+@app.post("/register/finish", dependencies=[Depends(require_same_origin)])
+async def finish_registration(
+    request: Request,
+    credential: dict[str, typing.Any],
+    connection: Connection,
+    authentication_sessions: AuthenticationSessions,
+    passkeys: Passkeys,
+):
+    try:
+        session = await authentication_sessions.validate(
+            request.cookies.get("authentication", "")
+        )
+        enrollment = await passkeys.finish_enrollment(
+            state_token=request.cookies.get("state", ""),
+            session_id=session.token_identifier,
+            credential=credential,
+        )
+    except WebAuthnException, AuthenticationSessionException:
+        return verification_failed()
+
+    await authentication_sessions.delete(session)
+    try:
+        async with connection.begin_nested():
+            await connection.execute(
+                users.insert().values(
+                    id=enrollment.identity_id, username=session.context["username"]
+                )
+            )
+    except sqlalchemy.exc.IntegrityError:
+        await passkeys.delete(enrollment)
+        return JSONResponse({"detail": "Choose another username"}, status_code=409)
+    return {"next": "/sign-in"}
+
+
+# --8<-- [end:finish_registration]
 
 
 # --8<-- [start:discover]
 @app.post("/sign-in/start", dependencies=[Depends(require_same_origin)])
-async def discover(sessions: AuthenticationSessions, passkeys: Passkeys):
-    token, session = await sessions.start()
-    state, options = await passkeys.start_authentication(session_id=session.id)
-    return challenge(options, token, state)
+async def discover(authentication_sessions: AuthenticationSessions, passkeys: Passkeys):
+    token, session = await authentication_sessions.start()
+    state, options = await passkeys.start_authentication(
+        session_id=session.token_identifier
+    )
+    return challenge(options, authentication=token, state=state)
 
 
 # --8<-- [end:discover]
 
 
-# --8<-- [start:finish]
-@app.post("/finish", dependencies=[Depends(require_same_origin)])
-async def finish(
+# --8<-- [start:finish_sign_in]
+@app.post("/sign-in/finish", dependencies=[Depends(require_same_origin)])
+async def finish_sign_in(
     request: Request,
     credential: dict[str, typing.Any],
-    connection: Connection,
     passkeys: Passkeys,
-    sessions: AuthenticationSessions,
-    identities: IdentitySessions,
+    authentication_sessions: AuthenticationSessions,
+    identity_sessions: IdentitySessions,
 ):
     token = request.cookies.get("authentication", "")
-    state = request.cookies.get("state", "")
     try:
-        session = await sessions.validate(token)
-        if session.context:
-            if "owner" in session.context:
-                user = await get_current_user(request, connection, identities)
-                if session.context["owner"] != user.id:
-                    raise HTTPException(403, "Account changed")
-            enrollment = await passkeys.finish_enrollment(
-                state_token=state, session_id=session.id, credential=credential
-            )
-            if "username" in session.context:
-                try:
-                    async with connection.begin_nested():
-                        await connection.execute(
-                            users.insert().values(
-                                id=enrollment.identity_id,
-                                username=session.context["username"],
-                            )
-                        )
-                except sqlalchemy.exc.IntegrityError:
-                    await passkeys.delete(enrollment)
-                    await sessions.delete(session)
-                    return JSONResponse(
-                        {"detail": "Choose another username"}, status_code=409
-                    )
-
-            await sessions.delete(session)
-            return {"next": "/sign-in" if "username" in session.context else "/"}
+        session = await authentication_sessions.validate(token)
         enrollment = await passkeys.finish_authentication(
-            state_token=state, session_id=session.id, credential=credential
+            state_token=request.cookies.get("state", ""),
+            session_id=session.token_identifier,
+            credential=credential,
         )
-        await sessions.advance(token, enrollment.identity_id, passkeys)
-        identity_id, factors = await sessions.complete(token)
+        await authentication_sessions.advance(token, enrollment.identity_id, passkeys)
+        identity_id, factors = await authentication_sessions.complete(token)
     except WebAuthnException, AuthenticationSessionException:
-        return JSONResponse(
-            {"detail": "Passkey verification failed. Start again."}, status_code=400
-        )
-    access, _, identity = await identities.issue(identity_id, verified_factors=factors)
+        return verification_failed()
+    access, _, identity = await identity_sessions.issue(
+        identity_id, verified_factors=factors
+    )
     response = JSONResponse({"next": "/"})
     set_session_cookie(response, access, identity)
     return response
 
 
-# --8<-- [end:finish]
+# --8<-- [end:finish_sign_in]
 
 
 @app.get("/")
@@ -181,6 +193,36 @@ async def account(request: Request, user: CurrentUser, connection: Connection):
     return templates.TemplateResponse(
         request, "account.html", {"user": user, "keys": rows.all()}
     )
+
+
+# --8<-- [start:add]
+@app.post("/add/start", dependencies=[Depends(require_same_origin)])
+async def add(user: CurrentUser, passkeys: Passkeys):
+    state, options = await passkeys.start_enrollment(
+        session_id=user.session_id, identity_id=user.id, user_name=user.username
+    )
+    return challenge(options, state=state)
+
+
+@app.post("/add/finish", dependencies=[Depends(require_same_origin)])
+async def finish_add(
+    request: Request,
+    credential: dict[str, typing.Any],
+    user: CurrentUser,
+    passkeys: Passkeys,
+):
+    try:
+        await passkeys.finish_enrollment(
+            state_token=request.cookies.get("state", ""),
+            session_id=user.session_id,
+            credential=credential,
+        )
+    except WebAuthnException:
+        return verification_failed()
+    return {"next": "/"}
+
+
+# --8<-- [end:add]
 
 
 @app.post("/keys/{key_id}/rename", dependencies=[Depends(require_same_origin)])

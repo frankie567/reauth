@@ -39,10 +39,10 @@ def test_registration(client: TestClient, database: pathlib.Path) -> None:
     assert options["user"]["name"] == "alice"
     assert options["authenticatorSelection"]["residentKey"] == "required"
     assert options["rp"]["id"] == "testserver.local"
-    assert client.post("/finish", json={}).status_code == 400
+    assert client.post("/register/finish", json={}).status_code == 400
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id FROM users").fetchone() is None
-        assert db.execute("SELECT id FROM webauthn_states").fetchone() is None
+        assert db.execute("SELECT id FROM passkey_challenges").fetchone() is None
 
 
 def test_discovery(client: TestClient) -> None:
@@ -50,11 +50,12 @@ def test_discovery(client: TestClient) -> None:
     assert client.post("/sign-in/start").status_code == 403
     client.headers["origin"] = ORIGIN
     assert not client.post("/sign-in/start").json().get("allowCredentials")
-    assert client.post("/finish", json={}).status_code == 400
+    assert client.post("/sign-in/finish", json={}).status_code == 400
 
 
-def test_expired_session(client: TestClient) -> None:
-    response = client.post("/add/start", headers={"origin": ORIGIN})
+@pytest.mark.parametrize("path", ["/add/start", "/add/finish"])
+def test_expired_session(client: TestClient, path: str) -> None:
+    response = client.post(path, headers={"origin": ORIGIN}, json={})
     assert response.history[0].status_code == 303
     assert response.url.path == "/sign-in"
 
@@ -104,23 +105,46 @@ def credential(
     }
 
 
-def test_manage_passkeys(client: TestClient) -> None:
+@pytest.fixture
+def signed_in_passkey(client: TestClient) -> str:
     client.headers["origin"] = ORIGIN
     key = Ed25519PrivateKey.generate()
     creation = client.post("/register/start", data={"username": "alice"}).json()
     first = credential(creation, key)
-    assert client.post("/finish", json=first).json() == {"next": "/sign-in"}
+    assert client.post("/register/finish", json=first).json() == {"next": "/sign-in"}
     request = client.post("/sign-in/start").json()
     assertion = credential(request, key, user_handle=creation["user"]["id"])
-    assert client.post("/finish", json=assertion).json() == {"next": "/"}
+    assert client.post("/sign-in/finish", json=assertion).json() == {"next": "/"}
+    return first["id"]
+
+
+def test_manage_passkeys(client: TestClient, signed_in_passkey: str) -> None:
     assert client.post("/keys/1/remove").status_code == 409
-    addition = client.post("/add/start").json()
-    assert addition["excludeCredentials"] == [{"id": first["id"], "type": "public-key"}]
+    client.cookies.delete("authentication")
+    start = client.post("/add/start")
+    assert "authentication" not in start.cookies
+    addition = start.json()
+    assert addition["excludeCredentials"] == [
+        {"id": signed_in_passkey, "type": "public-key"}
+    ]
     second = credential(addition, Ed25519PrivateKey.generate())
-    assert client.post("/finish", json=second).status_code == 200
+    assert client.post("/add/finish", json=second).json() == {"next": "/"}
+    assert client.post("/add/finish", json=second).status_code == 400
     assert "Laptop" in client.post("/keys/2/rename", data={"label": "Laptop"}).text
     response = client.post("/keys/1/remove")
     assert "Laptop" in response.text and "My passkey" not in response.text
+
+
+@pytest.mark.usefixtures("signed_in_passkey")
+def test_enrollment_cannot_switch_sessions(client: TestClient) -> None:
+    creation = client.post("/register/start", data={"username": "bob"}).json()
+    registration = credential(creation, Ed25519PrivateKey.generate())
+    assert client.post("/add/finish", json=registration).status_code == 400
+
+    addition = client.post("/add/start").json()
+    second = credential(addition, Ed25519PrivateKey.generate())
+    assert client.post("/register/finish", json=second).status_code == 400
+    assert client.post("/add/finish", json=second).status_code == 200
 
 
 def test_username_taken_during_registration(
@@ -131,8 +155,8 @@ def test_username_taken_during_registration(
     with sqlite3.connect(database) as db:
         db.execute("INSERT INTO users VALUES ('other','alice')")
     response = credential(creation, Ed25519PrivateKey.generate())
-    assert client.post("/finish", json=response).status_code == 409
-    assert client.post("/finish", json=response).status_code == 400
+    assert client.post("/register/finish", json=response).status_code == 409
+    assert client.post("/register/finish", json=response).status_code == 400
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id FROM webauthn_enrollments").fetchone() is None
-        assert db.execute("SELECT id FROM webauthn_states").fetchone() is None
+        assert db.execute("SELECT id FROM passkey_challenges").fetchone() is None
