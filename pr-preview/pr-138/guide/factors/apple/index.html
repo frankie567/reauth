@@ -2370,7 +2370,7 @@
 
 <h1 id="sign-in-with-apple">Sign in with Apple</h1>
 <p>Alice chooses Sign in with Apple. This example handles two details specific to Apple, a signed client secret and a cross-site form submission.</p>
-<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/a7941ef76239451ffcd71ed854ced1003618d2de/examples/09_factors_apple">View source</a></p>
+<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/2fbeec8c31a362faf21906ff32a309fe9264ec92/examples/09_factors_apple">View source</a></p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Follow <a href="https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/">Apple’s web configuration</a>. Associate a Services ID with a primary App ID that has Sign in with Apple enabled. Register your HTTPS domain and full return URL. Create a Sign in with Apple key and keep the downloaded <code>.p8</code> file outside the repository. Use a public HTTPS development origin for local testing.</p>
 <p>For example, register <code>https://your-public-host.example/callback</code> and replace the origin below with that host.</p>
@@ -2545,7 +2545,8 @@ state stays consumed. Start a fresh attempt after cancellation.</p>
 <p>On the first visit, Reauth returns a provider account. Create a local user
 and enroll that account in the same transaction. On subsequent visits, the
 provider and account ID resolve the existing enrollment. Never merge accounts
-by matching email addresses.</p>
+by matching email addresses. If your app also accepts passwords, see how to
+<a href="../oidc/#link-a-provider-account">link a provider account</a> after signing in.</p>
 <p>This app discards provider credentials before commit because it only needs
 the association. The browser receives a local identity session. Signing out
 of this application leaves the Apple session alone.</p>

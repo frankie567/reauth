@@ -2370,7 +2370,7 @@
 
 <h1 id="sign-in-with-google">Sign in with Google</h1>
 <p>Alice wants to use her Google account. The <a href="../oidc/">generic OpenID Connect guide</a> sets the discovery URL explicitly. Here the Google adapter supplies it and names the factor <code>google</code>.</p>
-<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/a7941ef76239451ffcd71ed854ced1003618d2de/examples/07_factors_google">View source</a></p>
+<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/2fbeec8c31a362faf21906ff32a309fe9264ec92/examples/07_factors_google">View source</a></p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Create a <strong>Web application</strong> client in <a href="https://developers.google.com/identity/openid-connect/openid-connect">Google Auth Platform</a>. Configure the consent screen and audience. Add your test account if access is restricted. Add each callback under <strong>Authorized redirect URIs</strong>. A JavaScript origin alone does not register a callback.</p>
 <p>For local development register <code>http://localhost:8000/callback</code>. For FastAPI Cloud register the HTTPS origin followed by <code>/callback</code>.</p>
@@ -2516,7 +2516,8 @@ state stays consumed. Start a fresh attempt after cancellation.</p>
 <p>On the first visit, Reauth returns a provider account. Create a local user
 and enroll that account in the same transaction. On subsequent visits, the
 provider and account ID resolve the existing enrollment. Never merge accounts
-by matching email addresses.</p>
+by matching email addresses. If your app also accepts passwords, see how to
+<a href="../oidc/#link-a-provider-account">link a provider account</a> after signing in.</p>
 <p>This app discards provider credentials before commit because it only needs
 the association. The browser receives a local identity session. Signing out
 of this application leaves the Google session alone.</p>
