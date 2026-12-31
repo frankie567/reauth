@@ -2432,7 +2432,8 @@ your app know who just signed in?</p>
 creates a local account for Alice on her first visit. When she returns,
 Reauth recognizes her by the subject (<code>sub</code>) the provider assigned to her.
 In both cases, your app opens a local session.</p>
-<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/980100266d5b6ca889fa8cc58d1026ed990502d0/examples/06_factors_oidc">View source</a></p>
+<p><a class="md-button md-button--primary" href="https://reauth-example-06.fastapicloud.dev/sign-in">Try the live example</a>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/4047848d12e8cffc582249fe16643834f46cded9/examples/06_factors_oidc">View source</a></p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Register a confidential web client with an OpenID Connect (OIDC) provider
 that supports discovery, S256 PKCE and a client secret. For new accounts
@@ -2467,19 +2468,9 @@ the state service. Reauth reads the provider's endpoints, issuer and signing
 key location from the discovery document.</p>
 <!-- fmt: off -->
 
-<div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">provider_configured</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"OIDC_DISCOVERY_ENDPOINT"</span><span class="p">,</span> <span class="s2">"OIDC_CLIENT_ID"</span><span class="p">,</span> <span class="s2">"OIDC_CLIENT_SECRET"</span><span class="p">)</span>
-    <span class="p">)</span>
-
-
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_optional_provider</span><span class="p">(</span>
+<div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SQLAlchemyOIDCFactor</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">provider_configured</span><span class="p">():</span>
-        <span class="k">yield</span> <span class="kc">None</span>
-        <span class="k">return</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SQLAlchemyOIDCFactor</span><span class="p">]:</span>
     <span class="n">provider</span> <span class="o">=</span> <span class="n">SQLAlchemyOIDCFactor</span><span class="p">(</span>
         <span class="n">connection</span><span class="p">,</span>
         <span class="n">enrollments</span><span class="p">,</span>
@@ -2495,18 +2486,9 @@ key location from the discovery document.</p>
         <span class="k">yield</span> <span class="n">provider</span>
 
 
-<span class="n">OptionalProvider</span> <span class="o">=</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span>
-    <span class="n">SQLAlchemyOIDCFactor</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_optional_provider</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="s2">"function"</span><span class="p">)</span>
+<span class="n">Provider</span> <span class="o">=</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span>
+    <span class="n">SQLAlchemyOIDCFactor</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_provider</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="s2">"function"</span><span class="p">)</span>
 <span class="p">]</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span><span class="n">provider</span><span class="p">:</span> <span class="n">OptionalProvider</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLAlchemyOIDCFactor</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">provider</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="mi">503</span><span class="p">,</span> <span class="s2">"OpenID Connect is not configured."</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">provider</span>
-
-
-<span class="n">Provider</span> <span class="o">=</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="n">SQLAlchemyOIDCFactor</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_provider</span><span class="p">)]</span>
 </code></pre></div>
 <!-- fmt: on -->
 
@@ -2659,13 +2641,13 @@ app, inject <code>provider: Provider</code> and pass <code>policy=provider</code
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_authentication_sessions</span><span class="p">(</span>
-    <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">password_factor</span><span class="p">:</span> <span class="n">PasswordFactor</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">OptionalProvider</span>
+    <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">password_factor</span><span class="p">:</span> <span class="n">PasswordFactor</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">Provider</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLAlchemyAuthenticationSessionService</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">SQLAlchemyAuthenticationSessionService</span><span class="p">(</span>
         <span class="n">connection</span><span class="p">,</span>
         <span class="n">authentication_sessions</span><span class="p">,</span>
         <span class="n">token_provider</span><span class="o">=</span><span class="n">token_provider</span><span class="p">(</span><span class="s2">"auth_"</span><span class="p">),</span>
-        <span class="n">policy</span><span class="o">=</span><span class="n">AnyOf</span><span class="p">(</span><span class="n">password_factor</span><span class="p">,</span> <span class="n">provider</span><span class="p">)</span> <span class="k">if</span> <span class="n">provider</span> <span class="k">else</span> <span class="n">password_factor</span><span class="p">,</span>
+        <span class="n">policy</span><span class="o">=</span><span class="n">AnyOf</span><span class="p">(</span><span class="n">password_factor</span><span class="p">,</span> <span class="n">provider</span><span class="p">),</span>
     <span class="p">)</span>
 
 
