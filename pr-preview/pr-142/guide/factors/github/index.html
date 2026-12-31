@@ -2370,7 +2370,7 @@
 
 <h1 id="sign-in-with-github">Sign in with GitHub</h1>
 <p>Alice wants to sign in with GitHub without granting repository access. This example uses a GitHub OAuth App. Reauth exchanges the authorization code and looks up the authenticated GitHub user.</p>
-<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/f6c4939c74b8dcc8f5fe7f2474142c2ee9f0c969/examples/08_factors_github">View source</a></p>
+<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/f38a712f62cf6d172d2e336ba01d3298a98219f1/examples/08_factors_github">View source</a></p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Register an <a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps">OAuth App</a> in GitHub developer settings. Set the homepage to your application origin and the authorization callback URL to the address below. Use separate registrations for local and deployed callbacks.</p>
 <p>For local development register <code>http://localhost:8000/callback</code>. For FastAPI Cloud register the HTTPS origin followed by <code>/callback</code>.</p>
@@ -2516,7 +2516,8 @@ state stays consumed. Start a fresh attempt after cancellation.</p>
 <p>On the first visit, Reauth returns a provider account. Create a local user
 and enroll that account in the same transaction. On subsequent visits, the
 provider and account ID resolve the existing enrollment. Never merge accounts
-by matching email addresses.</p>
+by matching email addresses. If your app also accepts passwords, see how to
+<a href="../oidc/#link-a-provider-account">link a provider account</a> after signing in.</p>
 <p>This app discards provider credentials before commit because it only needs
 the association. The browser receives a local identity session. Signing out
 of this application leaves the GitHub session alone.</p>
