@@ -1,0 +1,24 @@
+docs/guide/factors/oidc.md
+  s_391b84f28bc027::t_5581a11597d94a 3-5,7-8,16-18,20-22,28,30-33,35-37,47-49,51,53-55,59-60,65-67,69,71-73,75,77-81,86,91-99,101,103-104,110-111,116-118,128-130
+  s_391b84f28bc027::t_d5a72fe07c059d 9-10,105-106
+examples/06_factors_oidc/README.md
+  s_391b84f28bc027::t_779fc65e229cb9 1,8-9,22-31,40,43-45
+  s_391b84f28bc027::t_d5a72fe07c059d 3-4,32
+  s_391b84f28bc027::t_acec27b4cfca71 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c7e1d1d4886a5f80b7963da857ab9eac5cb50ef1",
+  "prompts": {},
+  "sessions": {
+    "s_391b84f28bc027": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2cb4f-23c4-7860-b592-a26c86abf6f0",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
