@@ -7,12 +7,13 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from reauth.factors.oauth2.base import TokenResponse
+from reauth.factors.oauth2.base import OAuth2Email, TokenResponse
 from reauth.integrations.sqlalchemy.oauth2 import SQLAlchemyOIDCFactor
 
 from main import app
 
 ORIGIN = "https://testserver.local"
+CREDENTIALS = {"email": "reauth@example.com", "password": "test password"}
 
 
 @pytest.fixture
@@ -41,9 +42,12 @@ def client(database: pathlib.Path) -> collections.abc.Iterator[TestClient]:
         yield client
 
 
-def start(client: TestClient) -> str:
+def start(client: TestClient, *, link: bool = False) -> str:
     response = client.post(
-        "/sign-in", headers={"origin": ORIGIN}, follow_redirects=False
+        "/link" if link else "/sign-in",
+        data={"password": CREDENTIALS["password"]} if link else None,
+        headers={"origin": ORIGIN},
+        follow_redirects=False,
     )
     params = urllib.parse.parse_qs(
         urllib.parse.urlsplit(response.headers["location"]).query
@@ -51,13 +55,17 @@ def start(client: TestClient) -> str:
     assert params["redirect_uri"] == [ORIGIN + "/callback"]
     assert params["state"] == [client.cookies["oauth_state"]]
     assert params["code_challenge_method"] == ["S256"]
+    if link:
+        assert params["scope"] == ["openid"]
+        assert params["prompt"] == ["select_account"]
+    else:
+        assert set(params["scope"][0].split()) == {"openid", "email"}
     assert params["nonce"]
     return params["state"][0]
 
 
-def test_sign_in(
-    client: TestClient, database: pathlib.Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.fixture
+def provider_email(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
     exchange = AsyncMock(
         return_value=TokenResponse(
             account_id="123",
@@ -69,23 +77,175 @@ def test_sign_in(
         )
     )
     monkeypatch.setattr(SQLAlchemyOIDCFactor, "exchange_code", exchange)
+    get_email = AsyncMock(return_value=OAuth2Email("Reauth@example.com", True))
+    monkeypatch.setattr(SQLAlchemyOIDCFactor, "get_email", get_email)
+    return get_email
+
+
+def test_sign_in(
+    client: TestClient, database: pathlib.Path, provider_email: AsyncMock
+) -> None:
     for _ in range(2):
         state = start(client)
         response = client.get("/callback", params={"state": state, "code": "code"})
         assert "Identity 1" in response.text
+        assert CREDENTIALS["email"] in response.text
         assert "oauth_state" not in client.cookies
         client.post("/sign-out", headers={"origin": ORIGIN})
+    provider_email.assert_awaited_once()
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id FROM users").fetchall() == [(1,)]
         assert db.execute(
             "SELECT account_id,access_token,refresh_token,id_token FROM oauth2_enrollments"
-        ).fetchall() == [("123", "", None, None)]
+        ).fetchall() == [("123", "provider-token", "refresh", "id")]
 
 
-def test_unconfigured(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_password_without_provider(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.delenv("OIDC_CLIENT_ID")
-    assert "Sign-in is unavailable" in client.get("/sign-in").text
+    assert "OpenID Connect is unavailable" in client.get("/sign-in").text
     assert client.post("/sign-in", headers={"origin": ORIGIN}).status_code == 503
+    assert client.post("/sign-up", data=CREDENTIALS).status_code == 403
+    client.headers["origin"] = ORIGIN
+    assert client.get("/sign-up").status_code == 200
+    assert client.post("/sign-up", data=CREDENTIALS).url.path == "/sign-in"
+    wrong = {**CREDENTIALS, "password": "wrong"}
+    assert client.post("/sign-in/password", data=wrong).status_code == 401
+    response = client.post("/sign-in/password", data=CREDENTIALS)
+    assert "Identity 1" in response.text
+    assert CREDENTIALS["email"] in response.text
+
+
+def test_link_after_email_conflict(
+    client: TestClient,
+    database: pathlib.Path,
+    provider_email: AsyncMock,
+) -> None:
+    client.headers["origin"] = ORIGIN
+    client.post("/sign-up", data=CREDENTIALS)
+    state = start(client)
+    response = client.get("/callback", params={"state": state, "code": "code"})
+    assert response.status_code == 409
+    assert "Sign in with your original method" in response.text
+    assert "access_token" not in client.cookies
+    assert "oauth_state" not in client.cookies
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT email FROM users").fetchall() == [
+            (CREDENTIALS["email"],)
+        ]
+        assert db.execute("SELECT id FROM oauth2_enrollments").fetchone() is None
+        assert db.execute("SELECT id FROM oauth2_states").fetchone() is None
+        assert db.execute("SELECT id FROM identity_sessions").fetchone() is None
+    assert "Identity 1" in client.post("/sign-in/password", data=CREDENTIALS).text
+    access = client.cookies["access_token"]
+    assert client.post("/link", data={"password": "wrong"}).status_code == 401
+    state = start(client, link=True)
+    response = client.get("/callback", params={"state": state, "code": "link"})
+    assert "OpenID Connect is linked" in response.text
+    assert client.cookies["access_token"] == access
+    assert "oauth_state" not in client.cookies
+    assert (
+        "Sign-in failed"
+        in client.get("/callback", params={"state": state, "code": "link"}).text
+    )
+    client.post("/sign-out")
+    response = client.get("/callback", params={"state": start(client), "code": "again"})
+    assert "Identity 1" in response.text
+    provider_email.assert_awaited_once()
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT id FROM users").fetchall() == [(1,)]
+        assert db.execute(
+            "SELECT identity_id,account_id FROM oauth2_enrollments"
+        ).fetchall() == [(1, "123")]
+
+
+@pytest.mark.usefixtures("provider_email")
+@pytest.mark.parametrize("sign_back_in", [False, True])
+def test_link_requires_original_session(
+    client: TestClient, database: pathlib.Path, sign_back_in: bool
+) -> None:
+    assert client.post("/link", data=CREDENTIALS).status_code == 403
+    client.headers["origin"] = ORIGIN
+    assert client.post("/link", data=CREDENTIALS).url.path == "/sign-in"
+    client.post("/sign-up", data=CREDENTIALS)
+    client.post("/sign-in/password", data=CREDENTIALS)
+    state = start(client, link=True)
+    client.post("/sign-out")
+    if sign_back_in:
+        client.post("/sign-in/password", data=CREDENTIALS)
+    response = client.get("/callback", params={"state": state, "code": "link"})
+    assert response.url.path == "/sign-in"
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT id FROM oauth2_enrollments").fetchone() is None
+        assert db.execute("SELECT id FROM oauth2_states").fetchone() is None
+
+
+@pytest.mark.usefixtures("provider_email")
+def test_cannot_link_another_users_provider_account(
+    client: TestClient, database: pathlib.Path
+) -> None:
+    client.headers["origin"] = ORIGIN
+    client.post("/sign-up", data=CREDENTIALS)
+    client.post("/sign-in/password", data=CREDENTIALS)
+    with sqlite3.connect(database) as db:
+        db.execute(
+            "INSERT INTO oauth2_enrollments (identity_id,provider,account_id,access_token,scope) VALUES (2, 'https://example.com/discovery', '123', 'original', '[]')"
+        )
+    state = start(client, link=True)
+    response = client.get("/callback", params={"state": state, "code": "link"})
+    assert "Sign-in failed" in response.text
+    with sqlite3.connect(database) as db:
+        assert db.execute(
+            "SELECT identity_id,access_token FROM oauth2_enrollments"
+        ).fetchall() == [(2, "original")]
+
+
+@pytest.mark.parametrize("path", ["/sign-up", "/sign-in/password"])
+def test_invalid_credentials_form(client: TestClient, path: str) -> None:
+    response = client.post(
+        path, headers={"origin": ORIGIN}, data={**CREDENTIALS, "email": "invalid"}
+    )
+    assert response.status_code == 422
+    assert "Enter a valid email" in response.text
+    assert CREDENTIALS["password"] not in response.text
+
+
+@pytest.mark.usefixtures("provider_email")
+def test_password_rejects_oidc_email(client: TestClient) -> None:
+    client.headers["origin"] = ORIGIN
+    response = client.get("/callback", params={"state": start(client), "code": "code"})
+    assert "Identity 1" in response.text
+    client.post("/sign-out")
+    response = client.post("/sign-up", data=CREDENTIALS)
+    assert response.status_code == 409
+    assert "Sign in with your original method" in response.text
+    assert client.post("/sign-in/password", data=CREDENTIALS).status_code == 401
+    assert "access_token" not in client.cookies
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        None,
+        OAuth2Email("invalid", True),
+        OAuth2Email("reauth@example.com", False),
+        OAuth2Email("reauth@example.com", None),
+    ],
+)
+def test_oidc_needs_an_email(
+    client: TestClient,
+    database: pathlib.Path,
+    provider_email: AsyncMock,
+    address: OAuth2Email | None,
+) -> None:
+    provider_email.return_value = address
+    response = client.get("/callback", params={"state": start(client), "code": "code"})
+    assert "Sign-in failed" in response.text
+    assert "access_token" not in client.cookies
+    with sqlite3.connect(database) as db:
+        assert db.execute("SELECT id FROM users").fetchone() is None
+        assert db.execute("SELECT id FROM oauth2_states").fetchone() is None
 
 
 def test_start_failure(

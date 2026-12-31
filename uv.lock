@@ -2021,7 +2021,7 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic", extra = ["email"] },
     { name = "python-multipart" },
-    { name = "reauth", extra = ["sqlalchemy"] },
+    { name = "reauth", extra = ["password", "sqlalchemy"] },
     { name = "uvicorn" },
 ]
 
@@ -2042,7 +2042,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2.0" },
     { name = "pydantic", extras = ["email"], specifier = ">=2.0" },
     { name = "python-multipart", specifier = ">=0.0.20" },
-    { name = "reauth", extras = ["sqlalchemy"], editable = "." },
+    { name = "reauth", extras = ["sqlalchemy", "password"], editable = "." },
     { name = "uvicorn", specifier = ">=0.38.0" },
 ]
 

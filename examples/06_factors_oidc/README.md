@@ -1,8 +1,14 @@
-# Example 06: OpenID Connect
+# Example 06: Sign in with OpenID Connect
 
 <!-- --8<-- [start:run] -->
 
-Python 3.14+, uv, and just are required. Run these commands from `examples/06_factors_oidc/`:
+Register `http://localhost:8000/callback` as a redirect URI with your provider.
+Use Python 3.14+, uv and just. Run these commands from
+`examples/06_factors_oidc/` with your client ID and secret.
+
+If you ran the OIDC-only version, start with a new database. Stop the server
+and run `export DATABASE_URL=sqlite+aiosqlite:///password-and-oidc.db` before
+starting it again. The new users table includes email and password columns.
 
 ```bash
 just install
@@ -15,11 +21,24 @@ export OIDC_CLIENT_SECRET="your-client-secret"
 just run
 ```
 
-Register `http://localhost:8000/callback` with OpenID Connect.
-Open <http://localhost:8000/sign-in>, sign in and note the identity ID.
-Sign out and select the same account again. The ID should stay the same.
+### Try an email conflict
+
+1. Open <http://localhost:8000/sign-up>. Use the email address of a test
+   provider account and a password you use only for this demo.
+2. Choose **Sign in with OpenID Connect** and select that provider account.
+   The app tells you the email is already in use.
+3. Sign in with the password you just created. Note the identity ID.
+4. Confirm your password on the account page, choose **Link a provider
+   account** and select the same provider account. You should see
+   **OpenID Connect is linked**.
+5. Sign out. Choose **Sign in with OpenID Connect** again. Check that you
+   get the same identity ID as in step 3.
 
 <!-- --8<-- [end:run] -->
+
+## Configuration
+
+Omit the three `OIDC_*` variables to try password sign-in on its own.
 
 Keep `TOKEN_KEY` stable between restarts. Store deployed secrets outside the repository. For HTTPS set `APP_ORIGIN` to the exact public origin without a trailing slash and leave `COOKIE_SECURE` at its secure default.
 

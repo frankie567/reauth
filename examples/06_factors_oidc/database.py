@@ -22,6 +22,11 @@ users = sqlalchemy.Table(
     "users",
     metadata,
     sqlalchemy.Column("id", sqlalchemy.Integer, primary_key=True),
+    sqlalchemy.Column("email", sqlalchemy.String(320), nullable=False, unique=True),
+    sqlalchemy.Column("password_hash", sqlalchemy.Text, nullable=True),
+    sqlalchemy.Column("reset_token_identifier", sqlalchemy.String(255), unique=True),
+    sqlalchemy.Column("reset_token_verifier", sqlalchemy.Text),
+    sqlalchemy.Column("reset_token_expires_at", sqlalchemy.BigInteger),
 )
 authentication_sessions = create_authentication_session_table(metadata)
 identity_sessions = create_identity_session_table(metadata)
@@ -34,6 +39,8 @@ states = create_oauth2_state_table(metadata)
 @dataclasses.dataclass
 class User:
     id: int
+    email: str
+    session_id: str
 
 
 def create_engine():
