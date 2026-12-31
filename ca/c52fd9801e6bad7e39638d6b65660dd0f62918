@@ -1,0 +1,61 @@
+examples/06_factors_oidc/templates/sign_up.html
+  s_e70a0ac091d9d0::t_c04a746496c601 1-16
+examples/06_factors_oidc/README.md
+  s_e70a0ac091d9d0::t_c04a746496c601 1,25,28,39-41
+  s_e70a0ac091d9d0::t_5d508d3f44edce 5-11,24,26-27,29-35
+  s_e70a0ac091d9d0::t_2f1b9b15d04121 42
+examples/06_factors_oidc/tests/test_app.py
+  s_e70a0ac091d9d0::t_c04a746496c601 10,16,67-68,80-87,92,95,103-105,107,109-119,121-140,202-226,236-248
+  s_e70a0ac091d9d0::t_3774177a1d3c1d 49-50,148-151,158-160,199-201,227-235
+  s_e70a0ac091d9d0::t_71aa97b5d99878 45,47-48,58-62,100,120,141-147,152-157,161-198
+examples/06_factors_oidc/auth.py
+  s_e70a0ac091d9d0::t_42f24a21da6dee 146-147
+  s_e70a0ac091d9d0::t_c04a746496c601 8,23,49-51,55-56,101,105,111-113,120
+  s_e70a0ac091d9d0::t_7958a4228ea8d6 9,122,126-130,135-142,148-213
+  s_e70a0ac091d9d0::t_3774177a1d3c1d 131-134,143-145
+examples/06_factors_oidc/main.py
+  s_e70a0ac091d9d0::t_3774177a1d3c1d 96-98,100-107,223-226
+  s_e70a0ac091d9d0::t_c04a746496c601 5,8-12,18-21,30,38,49,67-75,78,84-86,90,94-95,112-114,116-211,240,284-285,305-306,309-310,312-313,315-319
+  s_e70a0ac091d9d0::t_42f24a21da6dee 50,88-89,93,301,308,311,314
+  s_e70a0ac091d9d0::t_e211fb1394ef93 13,29,36,108,216,218-222,231,234-236,256-277,291,299-300,307,328-331
+  s_e70a0ac091d9d0::t_7b816bdefd4f3c 79-83
+  s_e70a0ac091d9d0::t_4afd4f3533aa6f 87,91-92,115,298
+  s_e70a0ac091d9d0::t_8ab2b8d8e6b150 212-213
+examples/06_factors_oidc/database.py
+  s_e70a0ac091d9d0::t_c04a746496c601 25-29,42
+  s_e70a0ac091d9d0::t_7958a4228ea8d6 43
+examples/06_factors_oidc/pyproject.toml
+  s_e70a0ac091d9d0::t_c04a746496c601 6
+examples/06_factors_oidc/forms.py
+  s_e70a0ac091d9d0::t_c04a746496c601 1-14
+examples/06_factors_oidc/templates/account.html
+  s_e70a0ac091d9d0::t_5972bbcdf4bfad 8,15
+  s_e70a0ac091d9d0::t_c04a746496c601 6
+  s_e70a0ac091d9d0::t_e211fb1394ef93 7,9-14,16-17
+examples/06_factors_oidc/templates/sign_in.html
+  s_e70a0ac091d9d0::t_c04a746496c601 8-15,17,19-20,23
+docs/guide/factors/oidc.md
+  s_e70a0ac091d9d0::t_5d508d3f44edce 3-9,15-18,32-33,36-38,76,78-80,94-109,111,136-140,142-144,146-162,167-171
+  s_e70a0ac091d9d0::t_c04a746496c601 20-22,28-31,35,48-50,52,54-56,66-69,72-74,77,81-82,92-93,110,112-135,163-165
+  s_e70a0ac091d9d0::t_5dcb33e6f55d5d 75
+CHANGELOG.md
+  s_e70a0ac091d9d0::t_5d508d3f44edce 16
+uv.lock
+  s_e70a0ac091d9d0::t_4d49b9092526bb 2024,2045
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cac52fd9801e6bad7e39638d6b65660dd0f62918",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
