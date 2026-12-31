@@ -2477,7 +2477,7 @@ state stays consumed. Start a fresh attempt after cancellation.</p>
     <span class="n">error</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">enrollment</span><span class="p">,</span> <span class="n">account</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span>
+        <span class="n">enrollment</span><span class="p">,</span> <span class="n">oauth_account</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span>
             <span class="n">state</span><span class="o">=</span><span class="n">state</span><span class="p">,</span>
             <span class="n">expected_state</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"oauth_state"</span><span class="p">),</span>
             <span class="n">code</span><span class="o">=</span><span class="n">code</span><span class="p">,</span>
@@ -2491,10 +2491,12 @@ state stays consumed. Start a fresh attempt after cancellation.</p>
         <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">enrollment</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">assert</span> <span class="n">account</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">assert</span> <span class="n">oauth_account</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
         <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">insert</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
         <span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">enroll</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">account</span><span class="p">)</span>
+        <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">enroll</span><span class="p">(</span>
+            <span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">oauth_account</span>
+        <span class="p">)</span>
 
     <span class="c1"># This app only needs the provider account ID after sign-in.</span>
     <span class="n">enrollment</span><span class="o">.</span><span class="n">access_token</span> <span class="o">=</span> <span class="s2">""</span>
