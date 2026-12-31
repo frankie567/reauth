@@ -11,6 +11,8 @@ In both cases, your app opens a local session.
 
 The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/06_factors_oidc) supplies the snippets below.
 
+[Try the live example](https://reauth-example-06.fastapicloud.dev/sign-in).
+
 ## Register the application
 
 Register a confidential web client with an OpenID Connect (OIDC) provider

@@ -26,10 +26,8 @@ from auth import (
     AuthenticationSessions,
     CurrentUser,
     IdentitySessions,
-    OptionalProvider,
     PasswordFactor,
     Provider,
-    provider_configured,
     require_same_origin,
     set_session_cookie,
 )
@@ -68,7 +66,7 @@ def sign_in_page(request: Request, error: str | None = None, status_code: int = 
     return templates.TemplateResponse(
         request,
         "sign_in.html",
-        {"error": error, "unavailable": not provider_configured()},
+        {"error": error},
         status_code=status_code,
     )
 
@@ -303,12 +301,10 @@ async def callback(
 
 
 @app.get("/")
-async def account(request: Request, user: CurrentUser, provider: OptionalProvider):
-    linked = provider is not None and await provider.get_enrollment(user.id) is not None
+async def account(request: Request, user: CurrentUser, provider: Provider):
+    linked = await provider.get_enrollment(user.id) is not None
     return templates.TemplateResponse(
-        request,
-        "account.html",
-        {"user": user, "linked": linked, "configured": provider is not None},
+        request, "account.html", {"user": user, "linked": linked}
     )
 
 

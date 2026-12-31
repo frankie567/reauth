@@ -99,12 +99,17 @@ def test_sign_in(
         ).fetchall() == [("oidc_client", "123", "provider-token", "refresh", "id")]
 
 
-def test_password_without_provider(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.delenv("OIDC_CLIENT_ID")
-    assert "OpenID Connect is unavailable" in client.get("/sign-in").text
-    assert client.post("/sign-in", headers={"origin": ORIGIN}).status_code == 503
+@pytest.mark.usefixtures("database")
+@pytest.mark.parametrize(
+    "name", ["OIDC_DISCOVERY_ENDPOINT", "OIDC_CLIENT_ID", "OIDC_CLIENT_SECRET"]
+)
+def test_missing_configuration(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(name)
+    with pytest.raises(RuntimeError, match=name), TestClient(app):
+        pass
+
+
+def test_password_sign_in(client: TestClient) -> None:
     assert client.post("/sign-up", data=CREDENTIALS).status_code == 403
     client.headers["origin"] = ORIGIN
     assert client.get("/sign-up").status_code == 200

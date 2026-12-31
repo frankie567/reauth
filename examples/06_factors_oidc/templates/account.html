@@ -6,7 +6,7 @@
   <p class="intro">Signed in as {{ user.email }}.</p>
   {% if linked %}
     <p role="status">OpenID Connect is linked.</p>
-  {% elif configured %}
+  {% else %}
     <form method="post" action="/link">
       <button>Link a provider account <span aria-hidden="true">→</span></button>
     </form>

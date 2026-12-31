@@ -12,12 +12,8 @@
     <input id="password" type="password" name="password" autocomplete="current-password" required maxlength="1024">
     <button>Sign in with a password <span aria-hidden="true">→</span></button>
   </form>
-  {% if not unavailable %}
-    <form method="post" action="/sign-in">
-      <button class="secondary">Sign in with OpenID Connect <span aria-hidden="true">→</span></button>
-    </form>
-  {% else %}
-    <p role="status">OpenID Connect is unavailable until the provider credentials are configured.</p>
-  {% endif %}
+  <form method="post" action="/sign-in">
+    <button class="secondary">Sign in with OpenID Connect <span aria-hidden="true">→</span></button>
+  </form>
 {% endblock %}
 {% block footer %}New here? <a href="/sign-up">Create an account with a password</a>{% endblock %}

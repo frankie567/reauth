@@ -125,19 +125,9 @@ CurrentUser = typing.Annotated[User, Depends(get_current_user)]
 
 
 # --8<-- [start:provider]
-def provider_configured() -> bool:
-    return all(
-        os.getenv(key)
-        for key in ("OIDC_DISCOVERY_ENDPOINT", "OIDC_CLIENT_ID", "OIDC_CLIENT_SECRET")
-    )
-
-
-async def get_optional_provider(
+async def get_provider(
     connection: Connection,
-) -> collections.abc.AsyncIterator[SQLAlchemyOIDCFactor | None]:
-    if not provider_configured():
-        yield None
-        return
+) -> collections.abc.AsyncIterator[SQLAlchemyOIDCFactor]:
     provider = SQLAlchemyOIDCFactor(
         connection,
         enrollments,
@@ -153,30 +143,21 @@ async def get_optional_provider(
         yield provider
 
 
-OptionalProvider = typing.Annotated[
-    SQLAlchemyOIDCFactor | None, Depends(get_optional_provider, scope="function")
+Provider = typing.Annotated[
+    SQLAlchemyOIDCFactor, Depends(get_provider, scope="function")
 ]
-
-
-def get_provider(provider: OptionalProvider) -> SQLAlchemyOIDCFactor:
-    if provider is None:
-        raise HTTPException(503, "OpenID Connect is not configured.")
-    return provider
-
-
-Provider = typing.Annotated[SQLAlchemyOIDCFactor, Depends(get_provider)]
 # --8<-- [end:provider]
 
 
 # --8<-- [start:policy]
 def get_authentication_sessions(
-    connection: Connection, password_factor: PasswordFactor, provider: OptionalProvider
+    connection: Connection, password_factor: PasswordFactor, provider: Provider
 ) -> SQLAlchemyAuthenticationSessionService:
     return SQLAlchemyAuthenticationSessionService(
         connection,
         authentication_sessions,
         token_provider=token_provider("auth_"),
-        policy=AnyOf(password_factor, provider) if provider else password_factor,
+        policy=AnyOf(password_factor, provider),
     )
 
 

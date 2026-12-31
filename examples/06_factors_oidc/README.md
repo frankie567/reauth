@@ -49,7 +49,7 @@ the email address is available for password registration.
 
 ## Configuration
 
-Omit the three `OIDC_*` variables to try password sign-in on its own.
+The app checks all three `OIDC_*` settings at startup.
 
 Keep `TOKEN_KEY` stable between restarts. Store deployed secrets outside the repository. For HTTPS set `APP_ORIGIN` to the exact public origin without a trailing slash and leave `COOKIE_SECURE` at its secure default.
 
