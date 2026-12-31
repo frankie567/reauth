@@ -779,10 +779,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#finish-the-challenge" class="md-nav__link">
+  <a href="#finish-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Finish the challenge
+        Finish sign-in
       </span>
     </span>
   </a>
@@ -794,17 +794,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Manage multiple passkeys
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
       </span>
     </span>
   </a>
@@ -2263,10 +2252,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#finish-the-challenge" class="md-nav__link">
+  <a href="#finish-sign-in" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Finish the challenge
+        Finish sign-in
       </span>
     </span>
   </a>
@@ -2278,17 +2267,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Manage multiple passkeys
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
       </span>
     </span>
   </a>
@@ -2391,7 +2369,7 @@
 
 
 <h1 id="sign-in-with-passkeys">Sign in with passkeys</h1>
-<p>Alice picks a username once. When she returns, she selects her account in
+<p>Alice picks a username for this demo. When she returns, she selects her account in
 her browser and unlocks her passkey. She never types a password or an email.</p>
 <p>The <a href="https://github.com/frankie567/reauth/tree/main/examples/05_factors_passkeys">standalone FastAPI example</a> supplies the snippets below. The application owns the username, user handle and passkey labels.
 The <a href="../../../reference/factors/webauthn/">WebAuthn factor</a> verifies the browser's
@@ -2413,7 +2391,7 @@ Localhost and the deployed hostname have separate credentials.</p>
 <h2 id="choose-a-stable-handle">Choose a stable handle</h2>
 <p>Use a random 16-byte identifier, stored as 32 hexadecimal characters. Give
 the authenticator the original bytes. All of Alice's passkeys for this relying
-party share that handle, even if her username changes. Set the same ID type
+party share that handle, even if her username changes. Set the same identity ID type
 on both session tables and the <a href="../../../reference/integrations/sqlalchemy/webauthn/">WebAuthn tables</a>.</p>
 <!-- fmt: off -->
 
@@ -2447,43 +2425,89 @@ real credentials.</p>
 <h2 id="register-the-first-passkey">Register the first passkey</h2>
 <!-- fmt: off -->
 
-<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/register/start"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
+<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">username_taken</span><span class="p">(</span><span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">username</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="n">query</span> <span class="o">=</span> <span class="n">sqlalchemy</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">username</span> <span class="o">==</span> <span class="n">username</span><span class="p">)</span>
+    <span class="k">return</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">scalar</span><span class="p">(</span><span class="n">query</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/register/start"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span>
     <span class="n">username</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Form</span><span class="p">(</span><span class="n">pattern</span><span class="o">=</span><span class="sa">r</span><span class="s2">"^[a-zA-Z0-9_-]{1,64}$"</span><span class="p">)],</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
-    <span class="n">sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
+    <span class="n">authentication_sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
     <span class="n">passkeys</span><span class="p">:</span> <span class="n">Passkeys</span><span class="p">,</span>
 <span class="p">):</span>
-    <span class="k">if</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">scalar</span><span class="p">(</span>
-        <span class="n">sqlalchemy</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">username</span> <span class="o">==</span> <span class="n">username</span><span class="p">)</span>
-    <span class="p">):</span>
+    <span class="k">if</span> <span class="k">await</span> <span class="n">username_taken</span><span class="p">(</span><span class="n">connection</span><span class="p">,</span> <span class="n">username</span><span class="p">):</span>
         <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="mi">409</span><span class="p">,</span> <span class="s2">"Choose another username"</span><span class="p">)</span>
-    <span class="n">token</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="n">username</span><span class="p">)</span>
+    <span class="n">token</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="n">username</span><span class="p">)</span>
     <span class="n">state</span><span class="p">,</span> <span class="n">options</span> <span class="o">=</span> <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">start_enrollment</span><span class="p">(</span>
-        <span class="n">session_id</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">identity_id</span><span class="o">=</span><span class="n">secrets</span><span class="o">.</span><span class="n">token_hex</span><span class="p">(</span><span class="mi">16</span><span class="p">),</span> <span class="n">user_name</span><span class="o">=</span><span class="n">username</span>
+        <span class="n">session_id</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">token_identifier</span><span class="p">,</span>
+        <span class="n">identity_id</span><span class="o">=</span><span class="n">secrets</span><span class="o">.</span><span class="n">token_hex</span><span class="p">(</span><span class="mi">16</span><span class="p">),</span>
+        <span class="n">user_name</span><span class="o">=</span><span class="n">username</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">challenge</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">token</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">challenge</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">authentication</span><span class="o">=</span><span class="n">token</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">state</span><span class="p">)</span>
 </code></pre></div>
 <!-- fmt: on -->
 
 <p>The server remembers the requested username in an authentication session.
 Reauth stores the random identity ID and challenge in a separate, single-use
-state record bound to that session. Both start methods return a state token
-and a dictionary. The <code>challenge()</code> helper sends the dictionary directly with
+state record bound to that session. The <code>challenge()</code> helper sends the options with
 <code>JSONResponse(options)</code> and keeps the session and state tokens in separate
 short-lived HTTP-only cookies. Cancelling leaves the username available.</p>
 <p>The <a href="https://github.com/frankie567/reauth/blob/main/examples/05_factors_passkeys/static/passkeys.js">browser code</a>
 converts the JSON options with <code>PublicKeyCredential.parseCreationOptionsFromJSON()</code>,
-calls <code>navigator.credentials.create()</code> and posts the credential to <code>/finish</code>.
-Only a verified registration creates the account. Alice then signs in.</p>
+calls <code>navigator.credentials.create()</code> and posts the credential to <code>/register/finish</code>.</p>
+<!-- fmt: off -->
+
+<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/register/finish"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">finish_registration</span><span class="p">(</span>
+    <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
+    <span class="n">credential</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
+    <span class="n">authentication_sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
+    <span class="n">passkeys</span><span class="p">:</span> <span class="n">Passkeys</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span>
+            <span class="n">request</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authentication"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">finish_enrollment</span><span class="p">(</span>
+            <span class="n">state_token</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+            <span class="n">session_id</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">token_identifier</span><span class="p">,</span>
+            <span class="n">credential</span><span class="o">=</span><span class="n">credential</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="n">WebAuthnException</span><span class="p">,</span> <span class="n">AuthenticationSessionException</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">verification_failed</span><span class="p">()</span>
+
+    <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+    <span class="n">username</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">context</span><span class="p">[</span><span class="s2">"username"</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">connection</span><span class="o">.</span><span class="n">begin_nested</span><span class="p">():</span>
+            <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+                <span class="n">users</span><span class="o">.</span><span class="n">insert</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">username</span><span class="o">=</span><span class="n">username</span><span class="p">)</span>
+            <span class="p">)</span>
+    <span class="k">except</span> <span class="n">sqlalchemy</span><span class="o">.</span><span class="n">exc</span><span class="o">.</span><span class="n">IntegrityError</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="k">await</span> <span class="n">username_taken</span><span class="p">(</span><span class="n">connection</span><span class="p">,</span> <span class="n">username</span><span class="p">):</span>
+            <span class="k">raise</span>
+        <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">enrollment</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">JSONResponse</span><span class="p">({</span><span class="s2">"detail"</span><span class="p">:</span> <span class="s2">"Choose another username"</span><span class="p">},</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">409</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"next"</span><span class="p">:</span> <span class="s2">"/sign-in"</span><span class="p">}</span>
+</code></pre></div>
+<!-- fmt: on -->
+
+<p>Create Alice's account only after Reauth verifies the credential. If someone
+claimed the username while Alice was choosing a passkey, remove the new
+enrollment and ask her to choose another name. Otherwise, she can sign in.</p>
 <h2 id="let-the-browser-find-the-account">Let the browser find the account</h2>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sign-in/start"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">discover</span><span class="p">(</span><span class="n">sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span> <span class="n">passkeys</span><span class="p">:</span> <span class="n">Passkeys</span><span class="p">):</span>
-    <span class="n">token</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-    <span class="n">state</span><span class="p">,</span> <span class="n">options</span> <span class="o">=</span> <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">start_authentication</span><span class="p">(</span><span class="n">session_id</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">challenge</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">token</span><span class="p">,</span> <span class="n">state</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">discover</span><span class="p">(</span><span class="n">authentication_sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span> <span class="n">passkeys</span><span class="p">:</span> <span class="n">Passkeys</span><span class="p">):</span>
+    <span class="n">token</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+    <span class="n">state</span><span class="p">,</span> <span class="n">options</span> <span class="o">=</span> <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">start_authentication</span><span class="p">(</span>
+        <span class="n">session_id</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">token_identifier</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">challenge</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">authentication</span><span class="o">=</span><span class="n">token</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">state</span><span class="p">)</span>
 </code></pre></div>
 <!-- fmt: on -->
 
@@ -2491,82 +2515,98 @@ Only a verified registration creates the account. Alice then signs in.</p>
 credentials. The browser uses <code>parseRequestOptionsFromJSON()</code> and
 <code>navigator.credentials.get()</code> for this step.</p>
 <div class="admonition note">
-<p class="admonition-title">Discoverable and non-discoverable credentials</p>
-<p>A <a href="https://www.w3.org/TR/webauthn-2/#client-side-discoverable-credential">discoverable credential</a>
-was formerly called a <strong>resident key</strong>. This example requires one.
-For a username-first flow, set <code>resident_key="discouraged"</code>
-during enrollment. This expresses a preference, not a guarantee. Look up the
-username before sign-in and call
-<code>await passkeys.start_authentication(session_id=session.id, identity_id=user.id)</code>.
-Reauth supplies that user's credential IDs so a non-discoverable key can respond.</p>
+<p class="admonition-title">Using a hardware security key as a second factor</p>
+<p>This example requires a <a href="https://www.w3.org/TR/webauthn-2/#client-side-discoverable-credential">discoverable credential</a>
+(formerly called a <strong>resident key</strong>) so Alice can pick her account without
+typing a username.</p>
+<p>In a classic two-factor sign-in, Alice enters her username and password,
+then touches her hardware security key. The server already knows her account,
+so a <strong>non-discoverable credential</strong> works too. A hardware key can support
+both kinds of credentials.</p>
+<p>To prefer a non-discoverable credential at enrollment, set
+<code>resident_key="discouraged"</code>. The authenticator makes the final choice.
+After verifying the password, call
+<code>await passkeys.start_authentication(session_id=session.token_identifier, identity_id=user.id)</code>.
+Reauth sends Alice's credential IDs to the browser so the key can find a match.</p>
 </div>
-<h2 id="finish-the-challenge">Finish the challenge</h2>
+<h2 id="finish-sign-in">Finish sign-in</h2>
+<p>The browser posts the assertion to <code>/sign-in/finish</code>. Reauth checks the
+assertion and user handle against the stored credential. Use the enrollment's
+owner to complete authentication and issue an identity session.</p>
 <!-- fmt: off -->
 
-<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/finish"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">finish</span><span class="p">(</span>
+<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sign-in/finish"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">finish_sign_in</span><span class="p">(</span>
     <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
     <span class="n">credential</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">],</span>
-    <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
     <span class="n">passkeys</span><span class="p">:</span> <span class="n">Passkeys</span><span class="p">,</span>
-    <span class="n">sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
-    <span class="n">identities</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">,</span>
+    <span class="n">authentication_sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
+    <span class="n">identity_sessions</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">,</span>
 <span class="p">):</span>
     <span class="n">token</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authentication"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
-    <span class="n">state</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">session</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
-            <span class="k">if</span> <span class="s2">"owner"</span> <span class="ow">in</span> <span class="n">session</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
-                <span class="n">user</span> <span class="o">=</span> <span class="k">await</span> <span class="n">get_current_user</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">connection</span><span class="p">,</span> <span class="n">identities</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">session</span><span class="o">.</span><span class="n">context</span><span class="p">[</span><span class="s2">"owner"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">user</span><span class="o">.</span><span class="n">id</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="mi">403</span><span class="p">,</span> <span class="s2">"Account changed"</span><span class="p">)</span>
-            <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">finish_enrollment</span><span class="p">(</span>
-                <span class="n">state_token</span><span class="o">=</span><span class="n">state</span><span class="p">,</span> <span class="n">session_id</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">credential</span><span class="o">=</span><span class="n">credential</span>
-            <span class="p">)</span>
-            <span class="k">if</span> <span class="s2">"username"</span> <span class="ow">in</span> <span class="n">session</span><span class="o">.</span><span class="n">context</span><span class="p">:</span>
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="k">async</span> <span class="k">with</span> <span class="n">connection</span><span class="o">.</span><span class="n">begin_nested</span><span class="p">():</span>
-                        <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
-                            <span class="n">users</span><span class="o">.</span><span class="n">insert</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">(</span>
-                                <span class="nb">id</span><span class="o">=</span><span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span>
-                                <span class="n">username</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">context</span><span class="p">[</span><span class="s2">"username"</span><span class="p">],</span>
-                            <span class="p">)</span>
-                        <span class="p">)</span>
-                <span class="k">except</span> <span class="n">sqlalchemy</span><span class="o">.</span><span class="n">exc</span><span class="o">.</span><span class="n">IntegrityError</span><span class="p">:</span>
-                    <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">enrollment</span><span class="p">)</span>
-                    <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
-                    <span class="k">return</span> <span class="n">JSONResponse</span><span class="p">(</span>
-                        <span class="p">{</span><span class="s2">"detail"</span><span class="p">:</span> <span class="s2">"Choose another username"</span><span class="p">},</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">409</span>
-                    <span class="p">)</span>
-
-            <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
-            <span class="k">return</span> <span class="p">{</span><span class="s2">"next"</span><span class="p">:</span> <span class="s2">"/sign-in"</span> <span class="k">if</span> <span class="s2">"username"</span> <span class="ow">in</span> <span class="n">session</span><span class="o">.</span><span class="n">context</span> <span class="k">else</span> <span class="s2">"/"</span><span class="p">}</span>
+        <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
         <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">finish_authentication</span><span class="p">(</span>
-            <span class="n">state_token</span><span class="o">=</span><span class="n">state</span><span class="p">,</span> <span class="n">session_id</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">credential</span><span class="o">=</span><span class="n">credential</span>
+            <span class="n">state_token</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+            <span class="n">session_id</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">token_identifier</span><span class="p">,</span>
+            <span class="n">credential</span><span class="o">=</span><span class="n">credential</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">passkeys</span><span class="p">)</span>
-        <span class="n">identity_id</span><span class="p">,</span> <span class="n">factors</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">passkeys</span><span class="p">)</span>
+        <span class="n">identity_id</span><span class="p">,</span> <span class="n">factors</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">WebAuthnException</span><span class="p">,</span> <span class="n">AuthenticationSessionException</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">JSONResponse</span><span class="p">(</span>
-            <span class="p">{</span><span class="s2">"detail"</span><span class="p">:</span> <span class="s2">"Passkey verification failed. Start again."</span><span class="p">},</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">400</span>
-        <span class="p">)</span>
-    <span class="n">access</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">identity</span> <span class="o">=</span> <span class="k">await</span> <span class="n">identities</span><span class="o">.</span><span class="n">issue</span><span class="p">(</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">verified_factors</span><span class="o">=</span><span class="n">factors</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">verification_failed</span><span class="p">()</span>
+    <span class="n">access</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">identity</span> <span class="o">=</span> <span class="k">await</span> <span class="n">identity_sessions</span><span class="o">.</span><span class="n">issue</span><span class="p">(</span>
+        <span class="n">identity_id</span><span class="p">,</span> <span class="n">verified_factors</span><span class="o">=</span><span class="n">factors</span>
+    <span class="p">)</span>
     <span class="n">response</span> <span class="o">=</span> <span class="n">JSONResponse</span><span class="p">({</span><span class="s2">"next"</span><span class="p">:</span> <span class="s2">"/"</span><span class="p">})</span>
     <span class="n">set_session_cookie</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">access</span><span class="p">,</span> <span class="n">identity</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">response</span>
 </code></pre></div>
 <!-- fmt: on -->
 
-<p>The server reads the ceremony from its own session. For sign-in, Reauth
-checks the assertion and user handle against the stored credential. Advance
-with the enrollment's owner. Return a failure response inside the transaction
-so a failed verification still consumes the challenge.</p>
+<p>Return a failure response inside the transaction so a failed verification
+still consumes the challenge.</p>
 <h2 id="manage-multiple-passkeys">Manage multiple passkeys</h2>
-<p>When Alice adds a second key, start enrollment with her signed-in ID and
-username. Reauth excludes her existing credential IDs. Check the signed-in
-owner again on completion. The application stores a friendly label in an
-extra column and scopes edits to Alice's credentials.</p>
+<p>Alice is already signed in when she adds a second passkey. Both <code>/add/start</code>
+and <code>/add/finish</code> use her current identity session. Reauth excludes her existing
+credentials and the browser only needs one new cookie for the challenge state.</p>
+<!-- fmt: off -->
+
+<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/add/start"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">user</span><span class="p">:</span> <span class="n">CurrentUser</span><span class="p">,</span> <span class="n">passkeys</span><span class="p">:</span> <span class="n">Passkeys</span><span class="p">):</span>
+    <span class="n">state</span><span class="p">,</span> <span class="n">options</span> <span class="o">=</span> <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">start_enrollment</span><span class="p">(</span>
+        <span class="n">session_id</span><span class="o">=</span><span class="n">user</span><span class="o">.</span><span class="n">session_id</span><span class="p">,</span> <span class="n">identity_id</span><span class="o">=</span><span class="n">user</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">user_name</span><span class="o">=</span><span class="n">user</span><span class="o">.</span><span class="n">username</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">challenge</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">state</span><span class="p">)</span>
+
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/add/finish"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">finish_add</span><span class="p">(</span>
+    <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
+    <span class="n">credential</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">],</span>
+    <span class="n">user</span><span class="p">:</span> <span class="n">CurrentUser</span><span class="p">,</span>
+    <span class="n">passkeys</span><span class="p">:</span> <span class="n">Passkeys</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">passkeys</span><span class="o">.</span><span class="n">finish_enrollment</span><span class="p">(</span>
+            <span class="n">state_token</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+            <span class="n">session_id</span><span class="o">=</span><span class="n">user</span><span class="o">.</span><span class="n">session_id</span><span class="p">,</span>
+            <span class="n">credential</span><span class="o">=</span><span class="n">credential</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="n">WebAuthnException</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">verification_failed</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"next"</span><span class="p">:</span> <span class="s2">"/"</span><span class="p">}</span>
+</code></pre></div>
+<!-- fmt: on -->
+
+<p><code>CurrentUser</code> sets <code>user.session_id</code> to the validated identity session's public
+<code>token_identifier</code>. The two session tables can have the same numeric row ID,
+so the example uses the random token identifier to bind each challenge to the
+session that started it. If Alice signs out and signs back in, she must start
+adding the key again.</p>
+<p>The application stores a friendly label in an extra column and scopes edits
+to Alice's credentials. Before removing a key, check that she has another
+way to sign in.</p>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/keys/</span><span class="si">{key_id}</span><span class="s2">/remove"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
@@ -2586,10 +2626,6 @@ extra column and scopes edits to Alice's credentials.</p>
 This lets the application check the last-key rule and delete in the same
 transaction. Removal stops future sign-ins with that credential. It does not
 delete a passkey from the user's device.</p>
-<h2 id="what-to-change-for-production">What to change for production</h2>
-<p>Require recent authentication for key changes. Plan recovery if all devices
-are lost. Clean up expired challenges and incomplete sessions. Use a database
-with row locking for concurrent key management.</p>
 
 
 
