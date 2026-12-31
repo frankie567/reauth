@@ -1,0 +1,29 @@
+examples/09_factors_apple/README.md
+  s_e56ab6eb0d1ff1::t_9d96bba267c738 18
+examples/09_factors_apple/auth.py
+  s_e56ab6eb0d1ff1::t_9cd41410c85335 1,47-64,75-76,79-81
+examples/09_factors_apple/main.py
+  s_e56ab6eb0d1ff1::t_5de10d5fce797e 22,56-58,63-65,73
+examples/09_factors_apple/static/style.css
+  s_e56ab6eb0d1ff1::t_0fd7e5d95042ed 92,100
+examples/09_factors_apple/templates/sign_in.html
+  s_e56ab6eb0d1ff1::t_75f28a450744f1 8-14
+examples/09_factors_apple/tests/test_app.py
+  s_e56ab6eb0d1ff1::t_f90fcba2952588 7,97-115,127-132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b3185aea3283f25c2d4752fe1f8d8c141f6c0b95",
+  "prompts": {},
+  "sessions": {
+    "s_e56ab6eb0d1ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c63d-e119-7da1-ac86-90daa1eff298",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
