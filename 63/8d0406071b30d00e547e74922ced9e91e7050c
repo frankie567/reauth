@@ -1,0 +1,30 @@
+examples/06_factors_oidc/main.py
+  s_e70a0ac091d9d0::t_c831d2c87e5597 269,278,282,284,293,309-313
+examples/06_factors_oidc/README.md
+  s_e70a0ac091d9d0::t_4e71ad72bd6589 25-32,35-37,43,48
+  s_e70a0ac091d9d0::t_cac66e1ec5b228 3-7,44
+examples/06_factors_oidc/tests/test_app.py
+  s_e70a0ac091d9d0::t_c831d2c87e5597 98-99,139-142,169,171,194
+CHANGELOG.md
+  s_e70a0ac091d9d0::t_4e71ad72bd6589 16
+examples/06_factors_oidc/auth.py
+  s_e70a0ac091d9d0::t_c831d2c87e5597 141-142,146-147,149,173
+docs/guide/factors/oidc.md
+  s_e70a0ac091d9d0::t_4e71ad72bd6589 3-5,7-10,49-52,80-83,145-148,163-167,176-180
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "638d0406071b30d00e547e74922ced9e91e7050c",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
