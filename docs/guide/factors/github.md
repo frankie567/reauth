@@ -60,7 +60,8 @@ state stays consumed. Start a fresh attempt after cancellation.
 On the first visit, Reauth returns a provider account. Create a local user
 and enroll that account in the same transaction. On subsequent visits, the
 provider and account ID resolve the existing enrollment. Never merge accounts
-by matching email addresses.
+by matching email addresses. If your app also accepts passwords, see how to
+[link a provider account](oidc.md#link-a-provider-account) after signing in.
 
 This app discards provider credentials before commit because it only needs
 the association. The browser receives a local identity session. Signing out
