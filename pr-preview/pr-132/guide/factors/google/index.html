@@ -2371,11 +2371,13 @@
 <h1 id="sign-in-with-google">Sign in with Google</h1>
 <p>Alice wants to use her Google account. The <a href="../oidc/">generic OpenID Connect guide</a> sets the discovery URL explicitly. Here the Google adapter supplies it and names the factor <code>google</code>.</p>
 <p>The <a href="https://github.com/frankie567/reauth/tree/main/examples/07_factors_google">standalone FastAPI example</a> supplies the snippets below.</p>
+<p><a href="https://reauth-example-07.fastapicloud.dev/sign-in">Try the live example</a>.</p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Create a <strong>Web application</strong> client in <a href="https://developers.google.com/identity/openid-connect/openid-connect">Google Auth Platform</a>. Configure the consent screen and audience. Add your test account if access is restricted. Add each callback under <strong>Authorized redirect URIs</strong>. A JavaScript origin alone does not register a callback.</p>
 <p>For local development register <code>http://localhost:8000/callback</code>. For FastAPI Cloud register the HTTPS origin followed by <code>/callback</code>.</p>
 <h2 id="run-the-example">Run the example</h2>
-<p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/07_factors_google/</code>:</p>
+<p>Use Python 3.14+, uv and just. The app requires a Google web client ID and
+secret at startup. Run these commands from <code>examples/07_factors_google/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
 <span class="nb">export</span><span class="w"> </span><span class="nv">TOKEN_KEY</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import secrets; print(secrets.token_hex(32))'</span><span class="k">)</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">APP_ORIGIN</span><span class="o">=</span>http://localhost:8000
@@ -2391,15 +2393,9 @@ Sign out and select the same account again. The ID should stay the same.</p>
 <p>Use the web client's ID and secret. Google's discovery document is built into the factor. Use a separate database from the generic example so the two apps have independent identities.</p>
 <!-- fmt: off -->
 
-<div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">provider_configured</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"GOOGLE_CLIENT_ID"</span><span class="p">,</span> <span class="s2">"GOOGLE_CLIENT_SECRET"</span><span class="p">))</span>
-
-
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span>
+<div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SQLAlchemyGoogleOAuth2Factor</span><span class="p">]:</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">provider_configured</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="mi">503</span><span class="p">,</span> <span class="s2">"Sign-in is not configured."</span><span class="p">)</span>
     <span class="n">provider</span> <span class="o">=</span> <span class="n">SQLAlchemyGoogleOAuth2Factor</span><span class="p">(</span>
         <span class="n">connection</span><span class="p">,</span>
         <span class="n">enrollments</span><span class="p">,</span>
