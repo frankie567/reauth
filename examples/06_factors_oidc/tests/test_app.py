@@ -163,7 +163,7 @@ def test_link_after_email_conflict(
 
 @pytest.mark.usefixtures("provider_email")
 @pytest.mark.parametrize("sign_back_in", [False, True])
-def test_link_requires_original_session(
+def test_sign_out_cancels_pending_link(
     client: TestClient, database: pathlib.Path, sign_back_in: bool
 ) -> None:
     assert client.post("/link").status_code == 403
@@ -173,13 +173,14 @@ def test_link_requires_original_session(
     client.post("/sign-in/password", data=CREDENTIALS)
     state = start(client, link=True)
     client.post("/sign-out")
+    assert "oauth_state" not in client.cookies
+    assert "access_token" not in client.cookies
     if sign_back_in:
         client.post("/sign-in/password", data=CREDENTIALS)
     response = client.get("/callback", params={"state": state, "code": "link"})
-    assert response.url.path == "/sign-in"
+    assert "Sign-in failed" in response.text
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id FROM oauth2_enrollments").fetchone() is None
-        assert db.execute("SELECT id FROM oauth2_states").fetchone() is None
 
 
 @pytest.mark.usefixtures("provider_email")

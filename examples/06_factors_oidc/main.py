@@ -216,7 +216,6 @@ async def redirect_to_provider(
             nonce=secrets.token_urlsafe(),
             code_challenge_method="S256",
             identity_id=user.id if user else None,
-            session_id=user.session_id if user else None,
             extra={"prompt": "select_account"} if user else None,
         )
     except OAuth2Exception, httpx.HTTPError:
@@ -313,10 +312,15 @@ async def account(request: Request, user: CurrentUser, provider: OptionalProvide
     )
 
 
+# --8<-- [start:sign-out]
 @app.post("/sign-out", dependencies=[Depends(require_same_origin)])
 async def sign_out(request: Request, identity_sessions: IdentitySessions):
     if token := request.cookies.get(ACCESS_COOKIE):
         await identity_sessions.revoke(token)
     response = RedirectResponse("/sign-in", status_code=303)
     response.delete_cookie(ACCESS_COOKIE)
+    response.delete_cookie("oauth_state")
     return response
+
+
+# --8<-- [end:sign-out]

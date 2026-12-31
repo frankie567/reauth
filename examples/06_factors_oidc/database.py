@@ -40,7 +40,6 @@ states = create_oauth2_state_table(metadata)
 class User:
     id: int
     email: str
-    session_id: str
 
 
 def create_engine():

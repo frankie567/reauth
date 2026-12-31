@@ -35,8 +35,7 @@ stores the provider tokens and records which local user owns each provider accou
 
 Pass the same database connection to `SQLAlchemyOIDCFactor` and
 the state service. Reauth reads the provider's endpoints, issuer and signing
-key location from the discovery document. We'll add a session check to the
-state service when we [link an account](#link-a-provider-account).
+key location from the discovery document.
 
 <!-- fmt: off -->
 
@@ -157,24 +156,20 @@ her to the provider to choose an account.
 
 This time, `redirect_to_provider()` passes `identity_id=user.id` to
 `provider.start()`. It requests only `openid` and asks the provider to show
-an account picker. The user's session identifier travels in the server-side
-state so the callback can check that Alice is still signed in.
+an account picker. Reauth uses the saved identity ID to link the selected
+account to Alice. It rejects an account already linked to someone else.
+Alice can now use either method to sign in.
 
-The state cookie ties the callback to Alice's browser. She could still sign
-out and sign back in while the provider page is open. Reauth can create the
-enrollment before `provider.callback()` returns, so check the original session
-in `consume()`, before Reauth exchanges the code.
+If Alice signs out while the account picker is open, clear the `oauth_state`
+cookie along with the session cookie. Without `expected_state`, Reauth
+rejects the pending callback even if Alice signs back in.
 
 <!-- fmt: off -->
 
-```python title="auth.py"
---8<-- "examples/06_factors_oidc/auth.py:link-state"
+```python title="main.py"
+--8<-- "examples/06_factors_oidc/main.py:sign-out"
 ```
 
 <!-- fmt: on -->
-
-If Alice signed out or changed sessions, the link fails. Reauth also rejects
-an account already linked to someone else. On success, Alice keeps her
-current session and can use either method next time.
 
 --8<-- "examples/06_factors_oidc/README.md:conflict"

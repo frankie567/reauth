@@ -6,7 +6,6 @@ import typing
 import sqlalchemy
 from fastapi import Depends, HTTPException, Request, Response
 from reauth.authentication_session import AnyOf
-from reauth.factors.oauth2.state import InvalidStateException, OAuth2State
 from reauth.identity_session import (
     ExpiredSessionException,
     IdentitySession,
@@ -119,37 +118,10 @@ async def get_current_user(
     if row is None:
         await identity_sessions.revoke(token)
         raise SignInRequired()
-    return User(**row, session_id=session.token_identifier)
+    return User(**row)
 
 
 CurrentUser = typing.Annotated[User, Depends(get_current_user)]
-
-
-# --8<-- [start:link-state]
-class OIDCStateService(SQLAlchemyOAuth2StateService):
-    def __init__(
-        self,
-        connection: Connection,
-        request: Request,
-        identity_sessions: IdentitySessions,
-    ) -> None:
-        super().__init__(connection, states, token_provider=token_provider("state_"))
-        self.request = request
-        self.identity_sessions = identity_sessions
-
-    async def consume(self, state: str) -> OAuth2State:
-        oauth_state = await super().consume(state)
-        if oauth_state.identity_id is not None:
-            user = await get_current_user(
-                self.request, self.connection, self.identity_sessions
-            )
-            session_id = (oauth_state.context or {}).get("session_id")
-            if oauth_state.identity_id != user.id or session_id != user.session_id:
-                raise InvalidStateException()
-        return oauth_state
-
-
-# --8<-- [end:link-state]
 
 
 # --8<-- [start:provider]
@@ -162,7 +134,6 @@ def provider_configured() -> bool:
 
 async def get_optional_provider(
     connection: Connection,
-    state_service: typing.Annotated[OIDCStateService, Depends()],
 ) -> collections.abc.AsyncIterator[SQLAlchemyOIDCFactor | None]:
     if not provider_configured():
         yield None
@@ -174,7 +145,9 @@ async def get_optional_provider(
         discovery_endpoint=os.environ["OIDC_DISCOVERY_ENDPOINT"],
         client_id=os.environ["OIDC_CLIENT_ID"],
         client_secret=os.environ["OIDC_CLIENT_SECRET"],
-        state_service=state_service,
+        state_service=SQLAlchemyOAuth2StateService(
+            connection, states, token_provider=token_provider("state_")
+        ),
     )
     async with provider._get_client():
         yield provider
