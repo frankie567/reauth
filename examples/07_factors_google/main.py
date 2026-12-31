@@ -105,7 +105,7 @@ async def callback(
     error: str | None = None,
 ):
     try:
-        enrollment, account, _ = await provider.callback(
+        enrollment, oauth_account, _ = await provider.callback(
             state=state,
             expected_state=request.cookies.get("oauth_state"),
             code=code,
@@ -119,10 +119,12 @@ async def callback(
         )
 
     if enrollment is None:
-        assert account is not None
+        assert oauth_account is not None
         result = await connection.execute(users.insert().values())
         assert result.inserted_primary_key is not None
-        enrollment = await provider.enroll(result.inserted_primary_key[0], account)
+        enrollment = await provider.enroll(
+            result.inserted_primary_key[0], oauth_account
+        )
 
     # This app only needs the provider account ID after sign-in.
     enrollment.access_token = ""
