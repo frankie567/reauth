@@ -13,7 +13,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ### Added
 
-- Show how to link an OpenID Connect account to a password login and handle email conflicts.
+- Show how to sign in with OpenID Connect, handle email conflicts and link a provider to a password account.
 - Register and manage discoverable passkeys in a new passwordless FastAPI example and guide.
 - Add password recovery with Resend in a new guide and FastAPI example.
 - Refresh and revoke bearer tokens in a new FastAPI guide with a live API client.

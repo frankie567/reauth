@@ -7,11 +7,7 @@
   {% if linked %}
     <p role="status">OpenID Connect is linked.</p>
   {% elif configured %}
-    <p>Confirm your password, then choose the provider account you want to use to sign in.</p>
-    {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
     <form method="post" action="/link">
-      <label for="password">Current password</label>
-      <input id="password" type="password" name="password" autocomplete="current-password" maxlength="1024" required>
       <button>Link a provider account <span aria-hidden="true">→</span></button>
     </form>
   {% endif %}

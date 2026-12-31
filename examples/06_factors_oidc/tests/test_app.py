@@ -45,7 +45,6 @@ def client(database: pathlib.Path) -> collections.abc.Iterator[TestClient]:
 def start(client: TestClient, *, link: bool = False) -> str:
     response = client.post(
         "/link" if link else "/sign-in",
-        data={"password": CREDENTIALS["password"]} if link else None,
         headers={"origin": ORIGIN},
         follow_redirects=False,
     )
@@ -96,8 +95,8 @@ def test_sign_in(
     with sqlite3.connect(database) as db:
         assert db.execute("SELECT id FROM users").fetchall() == [(1,)]
         assert db.execute(
-            "SELECT account_id,access_token,refresh_token,id_token FROM oauth2_enrollments"
-        ).fetchall() == [("123", "provider-token", "refresh", "id")]
+            "SELECT provider,account_id,access_token,refresh_token,id_token FROM oauth2_enrollments"
+        ).fetchall() == [("oidc_client", "123", "provider-token", "refresh", "id")]
 
 
 def test_password_without_provider(
@@ -137,9 +136,11 @@ def test_link_after_email_conflict(
         assert db.execute("SELECT id FROM oauth2_enrollments").fetchone() is None
         assert db.execute("SELECT id FROM oauth2_states").fetchone() is None
         assert db.execute("SELECT id FROM identity_sessions").fetchone() is None
-    assert "Identity 1" in client.post("/sign-in/password", data=CREDENTIALS).text
+    response = client.post("/sign-in/password", data=CREDENTIALS)
+    assert "Identity 1" in response.text
+    assert 'action="/link"' in response.text
+    assert 'type="password"' not in response.text
     access = client.cookies["access_token"]
-    assert client.post("/link", data={"password": "wrong"}).status_code == 401
     state = start(client, link=True)
     response = client.get("/callback", params={"state": state, "code": "link"})
     assert "OpenID Connect is linked" in response.text
@@ -165,9 +166,9 @@ def test_link_after_email_conflict(
 def test_link_requires_original_session(
     client: TestClient, database: pathlib.Path, sign_back_in: bool
 ) -> None:
-    assert client.post("/link", data=CREDENTIALS).status_code == 403
+    assert client.post("/link").status_code == 403
     client.headers["origin"] = ORIGIN
-    assert client.post("/link", data=CREDENTIALS).url.path == "/sign-in"
+    assert client.post("/link").url.path == "/sign-in"
     client.post("/sign-up", data=CREDENTIALS)
     client.post("/sign-in/password", data=CREDENTIALS)
     state = start(client, link=True)
@@ -190,7 +191,7 @@ def test_cannot_link_another_users_provider_account(
     client.post("/sign-in/password", data=CREDENTIALS)
     with sqlite3.connect(database) as db:
         db.execute(
-            "INSERT INTO oauth2_enrollments (identity_id,provider,account_id,access_token,scope) VALUES (2, 'https://example.com/discovery', '123', 'original', '[]')"
+            "INSERT INTO oauth2_enrollments (identity_id,provider,account_id,access_token,scope) VALUES (2, 'oidc_client', '123', 'original', '[]')"
         )
     state = start(client, link=True)
     response = client.get("/callback", params={"state": state, "code": "link"})

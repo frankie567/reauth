@@ -93,22 +93,6 @@ def callback_redirect(location: str, *, clear_state: bool = True) -> RedirectRes
     return response
 
 
-def account_page(
-    request: Request, user: User, *, linked: bool, error: str | None = None
-):
-    return templates.TemplateResponse(
-        request,
-        "account.html",
-        {
-            "user": user,
-            "linked": linked,
-            "configured": provider_configured(),
-            "error": error,
-        },
-        status_code=401 if error else 200,
-    )
-
-
 @app.exception_handler(RequestValidationError)
 async def invalid_form(request: Request, error: RequestValidationError):
     if request.url.path == "/callback":
@@ -259,16 +243,10 @@ async def link_oidc(
     request: Request,
     connection: Connection,
     user: CurrentUser,
-    password_factor: PasswordFactor,
     provider: Provider,
-    password: typing.Annotated[str, Form(min_length=1, max_length=1024)],
 ):
     if await provider.get_enrollment(user.id):
         return RedirectResponse("/", status_code=303)
-    try:
-        await password_factor.verify(user.id, password)
-    except InvalidPasswordException, NotEnrolledPasswordException:
-        return account_page(request, user, linked=False, error="Invalid password.")
     return await redirect_to_provider(request, connection, provider, user)
 
 
@@ -288,7 +266,7 @@ async def callback(
     error: str | None = None,
 ):
     try:
-        enrollment, account, attempt = await provider.callback(
+        enrollment, oauth_account, oauth_state = await provider.callback(
             state=state,
             expected_state=request.cookies.get("oauth_state"),
             code=code,
@@ -297,13 +275,13 @@ async def callback(
     except OAuth2Exception, OAuth2StateException, httpx.HTTPError:
         return callback_redirect("/sign-in?failed=1", clear_state=False)
 
-    if attempt.identity_id is not None:
+    if oauth_state.identity_id is not None:
         return callback_redirect("/")
 
     if enrollment is None:
-        assert account is not None
+        assert oauth_account is not None
         try:
-            address = await provider.get_email(account)
+            address = await provider.get_email(oauth_account)
             if address is None or address.verified is not True:
                 return callback_redirect("/sign-in?failed=1")
             email = email_adapter.validate_python(address.email)
@@ -312,7 +290,7 @@ async def callback(
         user_id = await create_user(connection, email)
         if user_id is None:
             return callback_redirect("/sign-in?conflict=1")
-        enrollment = await provider.enroll(user_id, account)
+        enrollment = await provider.enroll(user_id, oauth_account)
 
     response = await finish_sign_in(
         enrollment.identity_id, provider, authentication_sessions, identity_sessions
@@ -328,7 +306,11 @@ async def callback(
 @app.get("/")
 async def account(request: Request, user: CurrentUser, provider: OptionalProvider):
     linked = provider is not None and await provider.get_enrollment(user.id) is not None
-    return account_page(request, user, linked=linked)
+    return templates.TemplateResponse(
+        request,
+        "account.html",
+        {"user": user, "linked": linked, "configured": provider is not None},
+    )
 
 
 @app.post("/sign-out", dependencies=[Depends(require_same_origin)])

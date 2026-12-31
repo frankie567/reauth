@@ -1,12 +1,13 @@
 # Sign in with OpenID Connect
 
-Alice already signs in with a [password](../first-sign-in.md). One day she
-chooses **Sign in with OpenID Connect**. Her provider returns the same email
-address. Should the app sign her in to her existing account?
+Alice chooses **Sign in with OpenID Connect**. She signs in at her provider,
+which redirects her back to your app with an authorization code. How does
+your app know who just signed in?
 
-Ask Alice to sign in with her password first. From her account page, she
-can explicitly link the provider. After that, either sign-in method takes
-her to the same account.
+Reauth exchanges the code for tokens and validates the ID token. Your app
+creates a local account for Alice on her first visit. When she returns,
+Reauth recognizes her by the subject (`sub`) the provider assigned to her.
+In both cases, your app opens a local session.
 
 The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/06_factors_oidc) supplies the snippets below.
 
@@ -45,9 +46,10 @@ state service when we [link an account](#link-a-provider-account).
 
 <!-- fmt: on -->
 
-The example also uses the discovery URL as the factor's `identifier`. Keep
-that value stable. Reauth looks up enrollments by this identifier and the
-subject (`sub`) from the provider's ID token.
+Reauth looks up enrollments by the factor's `identifier` (here, `"oidc_client"`)
+and the subject from the ID token. Keep the identifier stable for each issuer.
+If you switch issuers, choose a new identifier because two issuers can assign
+the same subject to different people.
 
 ## Start sign-in
 
@@ -75,9 +77,10 @@ exchanges the code and validates the ID token.
 
 For a sign-in attempt, there are two possible results.
 
-- **New provider account.** Reauth returns an `account`. Use `provider.get_email(account)`
-  to obtain a verified address. If it's available, create a local user and
-  call `provider.enroll(user_id, account)` in the same transaction.
+- **New provider account.** Reauth returns an `oauth_account`. Call
+  `provider.get_email(oauth_account)` and check that the address is verified.
+  If it's available, create a local user and call
+  `provider.enroll(user_id, oauth_account)` in the same transaction.
 - **Returning user.** Reauth returns an `enrollment`. Its `identity_id`
   already identifies Alice's local account.
 
@@ -139,9 +142,10 @@ it and issues an identity session for Alice.
 
 ## Link a provider account
 
-Alice signs in with her password and chooses **Link a provider account**.
-The app asks her to confirm her password before starting a fresh trip to
-the provider. The signed-in user supplies the identity ID.
+What if Alice already uses a [password](../first-sign-in.md) with the same
+email address? She signs in with her password and chooses **Link a provider
+account**. The app takes her identity ID from the current session and sends
+her to the provider to choose an account.
 
 <!-- fmt: off -->
 
@@ -156,6 +160,11 @@ This time, `redirect_to_provider()` passes `identity_id=user.id` to
 an account picker. The user's session identifier travels in the server-side
 state so the callback can check that Alice is still signed in.
 
+The state cookie ties the callback to Alice's browser. She could still sign
+out and sign back in while the provider page is open. Reauth can create the
+enrollment before `provider.callback()` returns, so check the original session
+in `consume()`, before Reauth exchanges the code.
+
 <!-- fmt: off -->
 
 ```python title="auth.py"
@@ -164,8 +173,8 @@ state so the callback can check that Alice is still signed in.
 
 <!-- fmt: on -->
 
-Reauth calls `consume()` before exchanging the code. If Alice signed out or
-changed sessions, the link fails. Otherwise, `provider.callback()` enrolls the
-provider account for Alice and rejects an account already linked to someone
-else. The app keeps her current session. Next time she signs in, Reauth
-finds the enrollment by provider and subject.
+If Alice signed out or changed sessions, the link fails. Reauth also rejects
+an account already linked to someone else. On success, Alice keeps her
+current session and can use either method next time.
+
+--8<-- "examples/06_factors_oidc/README.md:conflict"

@@ -138,15 +138,15 @@ class OIDCStateService(SQLAlchemyOAuth2StateService):
         self.identity_sessions = identity_sessions
 
     async def consume(self, state: str) -> OAuth2State:
-        attempt = await super().consume(state)
-        if attempt.identity_id is not None:
+        oauth_state = await super().consume(state)
+        if oauth_state.identity_id is not None:
             user = await get_current_user(
                 self.request, self.connection, self.identity_sessions
             )
-            session_id = (attempt.context or {}).get("session_id")
-            if attempt.identity_id != user.id or session_id != user.session_id:
+            session_id = (oauth_state.context or {}).get("session_id")
+            if oauth_state.identity_id != user.id or session_id != user.session_id:
                 raise InvalidStateException()
-        return attempt
+        return oauth_state
 
 
 # --8<-- [end:link-state]
@@ -170,7 +170,7 @@ async def get_optional_provider(
     provider = SQLAlchemyOIDCFactor(
         connection,
         enrollments,
-        identifier=os.environ["OIDC_DISCOVERY_ENDPOINT"],
+        identifier="oidc_client",
         discovery_endpoint=os.environ["OIDC_DISCOVERY_ENDPOINT"],
         client_id=os.environ["OIDC_CLIENT_ID"],
         client_secret=os.environ["OIDC_CLIENT_SECRET"],
