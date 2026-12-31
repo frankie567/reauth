@@ -1,0 +1,52 @@
+examples/02_mfa/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 148,152,167
+examples/07_factors_google/main.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 101-102,132-137
+examples/09_factors_apple/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 142,146,159
+examples/06_factors_oidc/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 137,141,154
+examples/07_factors_google/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 132,136,149
+examples/08_factors_github/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 132,136,149
+examples/11_factors_email_otp/main.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 77,82,113,115,120,129,131,144,155-159
+examples/10_factors_totp/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 136,140,155
+examples/01_base/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 109,113,128
+examples/05_factors_passkeys/main.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 79,86,97-99,101-102,111-112,127-128,133,136,153,158,163-164,169-171
+  s_e70a0ac091d9d0::t_9a508d6ea9c665 100
+examples/03_identity_session/main.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 74,88,106,108,121,123,145-146
+examples/08_factors_github/main.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 98-99,129-134
+examples/06_factors_oidc/main.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 101-102,132-137
+examples/11_factors_email_otp/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 131,135,150
+examples/05_factors_passkeys/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 130,134,149
+examples/04_factors_password/auth.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 109,113,128
+examples/09_factors_apple/main.py
+  s_e70a0ac091d9d0::t_ec76d4dc82210d 114-115,145-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a581488903b7e8be40181592e738b9f7b143f9c3",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
