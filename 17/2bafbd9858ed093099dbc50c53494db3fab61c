@@ -1,0 +1,21 @@
+docs/guide/plan-your-integration.md
+  s_e70a0ac091d9d0::t_0f41e103e7e76f 146
+.github/workflows/documentation.yml
+  s_e70a0ac091d9d0::t_0f41e103e7e76f 53-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "172bafbd9858ed093099dbc50c53494db3fab61c",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
