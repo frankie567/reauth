@@ -784,32 +784,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#give-each-email-address-one-account" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Give each email address one account
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#configure-the-factor" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configure the factor
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#accept-either-sign-in-method" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Accept either sign-in method
       </span>
     </span>
   </a>
@@ -828,21 +806,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#handle-the-callback-and-reject-email-conflicts" class="md-nav__link">
+  <a href="#handle-the-callback" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Handle the callback and reject email conflicts
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#issue-the-local-session" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Issue the local session
+        Handle the callback
       </span>
     </span>
   </a>
@@ -2128,32 +2095,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#give-each-email-address-one-account" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Give each email address one account
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#configure-the-factor" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Configure the factor
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#accept-either-sign-in-method" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Accept either sign-in method
       </span>
     </span>
   </a>
@@ -2172,21 +2117,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#handle-the-callback-and-reject-email-conflicts" class="md-nav__link">
+  <a href="#handle-the-callback" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Handle the callback and reject email conflicts
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#issue-the-local-session" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Issue the local session
+        Handle the callback
       </span>
     </span>
   </a>
@@ -2300,21 +2234,13 @@
 
 
 <h1 id="sign-in-with-openid-connect">Sign in with OpenID Connect</h1>
-<p>Alice created an account with her email address and a password. Today she
-chooses <strong>Sign in with OpenID Connect</strong>. The provider returns the same
-address. Should the app sign her in to her existing account?</p>
-<p>This example asks Alice to <strong>sign in with her original method</strong>. It accepts
-either a password or OpenID Connect (OIDC), but an email match alone never
-grants access to an existing account.</p>
+<p>Alice chooses <strong>Sign in with OpenID Connect</strong>. An identity provider verifies her and sends a short-lived authorization code back to the application. The server exchanges that code for tokens, verifies the ID token and opens a local session.</p>
 <p>The <a href="https://github.com/frankie567/reauth/tree/main/examples/06_factors_oidc">standalone FastAPI example</a> supplies the snippets below.</p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Register a confidential web client with an OpenID provider that supports authorization code flow, S256 PKCE and a client secret. For the Google configuration below, <a href="https://developers.google.com/identity/openid-connect/openid-connect">create a web client</a> and register the exact redirect URI. Use the discovery document from the provider's documentation.</p>
 <p>For local development register <code>http://localhost:8000/callback</code>. For FastAPI Cloud register the HTTPS origin followed by <code>/callback</code>.</p>
 <h2 id="run-the-example">Run the example</h2>
-<p>Python 3.14+, uv, and just are required. Start with a fresh database.
-If you ran the earlier OIDC-only example, set <code>DATABASE_URL</code> to a new database
-such as <code>sqlite+aiosqlite:///password-and-oidc.db</code>. Run these commands from
-<code>examples/06_factors_oidc/</code>:</p>
+<p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/06_factors_oidc/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
 <span class="nb">export</span><span class="w"> </span><span class="nv">TOKEN_KEY</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import secrets; print(secrets.token_hex(32))'</span><span class="k">)</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">APP_ORIGIN</span><span class="o">=</span>http://localhost:8000
@@ -2324,45 +2250,9 @@ such as <code>sqlite+aiosqlite:///password-and-oidc.db</code>. Run these command
 <span class="nb">export</span><span class="w"> </span><span class="nv">OIDC_CLIENT_SECRET</span><span class="o">=</span><span class="s2">"your-client-secret"</span>
 just<span class="w"> </span>run
 </code></pre></div>
-<p>Register <code>http://localhost:8000/callback</code> with your provider. You can also
-omit the three <code>OIDC_*</code> variables to try password sign-in on its own.</p>
-<ol>
-<li>Open <a href="http://localhost:8000/sign-up">http://localhost:8000/sign-up</a>. Create an account with the email
-   address of a test provider account and a new password just for this demo.</li>
-<li>Choose <strong>Sign in with OpenID Connect</strong> and select that provider account.
-   The app rejects the email conflict. Sign in with your password to confirm
-   that the original account still works, then sign out.</li>
-<li>Choose <strong>Sign in with OpenID Connect</strong> with a different email address.
-   Note the identity ID. Sign out and choose the same provider account again.
-   The ID stays the same.</li>
-<li>Sign out and try to create a password account with that second address.
-   The app rejects this conflict too.</li>
-</ol>
-<h2 id="give-each-email-address-one-account">Give each email address one account</h2>
-<p>Start with the <a href="../../first-sign-in/">password example</a>. Both sign-up paths
-validate the email address, convert it to lowercase and use the same
-<code>users.email</code> column. A unique constraint prevents two requests from claiming
-the same address, even when they arrive together. This rule belongs to the
-application. Reauth identifies each provider account by its provider and subject.</p>
-<!-- fmt: off -->
-
-<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">create_user</span><span class="p">(</span><span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">email</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="k">async</span> <span class="k">with</span> <span class="n">connection</span><span class="o">.</span><span class="n">begin_nested</span><span class="p">():</span>
-            <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">insert</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">(</span><span class="n">email</span><span class="o">=</span><span class="n">email</span><span class="p">))</span>
-    <span class="k">except</span> <span class="n">sqlalchemy</span><span class="o">.</span><span class="n">exc</span><span class="o">.</span><span class="n">IntegrityError</span><span class="p">:</span>
-        <span class="n">query</span> <span class="o">=</span> <span class="n">sqlalchemy</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">email</span> <span class="o">==</span> <span class="n">email</span><span class="p">)</span>
-        <span class="k">if</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">scalar</span><span class="p">(</span><span class="n">query</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span>
-        <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</code></pre></div>
-<!-- fmt: on -->
-
-<p>The savepoint lets the app reject a duplicate while keeping the rest of the
-transaction open. Password sign-up calls <code>password_factor.enroll()</code> only
-after it creates a new user. An account created through OIDC has no password.</p>
+<p>Register <code>http://localhost:8000/callback</code> with OpenID Connect.
+Open <a href="http://localhost:8000/sign-in">http://localhost:8000/sign-in</a>, sign in and note the identity ID.
+Sign out and select the same account again. The ID should stay the same.</p>
 <h2 id="configure-the-factor">Configure the factor</h2>
 <p>The discovery document supplies the authorization endpoint, token endpoint, issuer and signing key location. The application uses the configured discovery URL as the provider identifier. Keep it stable and under server control. A subject identifier is meaningful only within its issuer.</p>
 <!-- fmt: off -->
@@ -2374,12 +2264,11 @@ after it creates a new user. An account created through OIDC has no password.</p
     <span class="p">)</span>
 
 
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_optional_provider</span><span class="p">(</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SQLAlchemyOIDCFactor</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SQLAlchemyOIDCFactor</span><span class="p">]:</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">provider_configured</span><span class="p">():</span>
-        <span class="k">yield</span> <span class="kc">None</span>
-        <span class="k">return</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="mi">503</span><span class="p">,</span> <span class="s2">"Sign-in is not configured."</span><span class="p">)</span>
     <span class="n">provider</span> <span class="o">=</span> <span class="n">SQLAlchemyOIDCFactor</span><span class="p">(</span>
         <span class="n">connection</span><span class="p">,</span>
         <span class="n">enrollments</span><span class="p">,</span>
@@ -2395,18 +2284,9 @@ after it creates a new user. An account created through OIDC has no password.</p
         <span class="k">yield</span> <span class="n">provider</span>
 
 
-<span class="n">OptionalProvider</span> <span class="o">=</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span>
-    <span class="n">SQLAlchemyOIDCFactor</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_optional_provider</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="s2">"function"</span><span class="p">)</span>
+<span class="n">Provider</span> <span class="o">=</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span>
+    <span class="n">SQLAlchemyOIDCFactor</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_provider</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="s2">"function"</span><span class="p">)</span>
 <span class="p">]</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span><span class="n">provider</span><span class="p">:</span> <span class="n">OptionalProvider</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLAlchemyOIDCFactor</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">provider</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="mi">503</span><span class="p">,</span> <span class="s2">"OpenID Connect is not configured."</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">provider</span>
-
-
-<span class="n">Provider</span> <span class="o">=</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="n">SQLAlchemyOIDCFactor</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_provider</span><span class="p">)]</span>
 </code></pre></div>
 <!-- fmt: on -->
 
@@ -2414,60 +2294,8 @@ after it creates a new user. An account created through OIDC has no password.</p
 <a href="../../../reference/integrations/sqlalchemy/oauth2_state/">state</a> tables alongside
 the session tables. The enrollment links a provider account to a local user.
 The state lasts for one authorization attempt.</p>
-<h2 id="accept-either-sign-in-method">Accept either sign-in method</h2>
-<p><code>AnyOf</code> lets either factor satisfy the authentication policy. Without provider
-credentials, the app still accepts passwords.</p>
-<!-- fmt: off -->
-
-<div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_authentication_sessions</span><span class="p">(</span>
-    <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span> <span class="n">password_factor</span><span class="p">:</span> <span class="n">PasswordFactor</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">OptionalProvider</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLAlchemyAuthenticationSessionService</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">SQLAlchemyAuthenticationSessionService</span><span class="p">(</span>
-        <span class="n">connection</span><span class="p">,</span>
-        <span class="n">authentication_sessions</span><span class="p">,</span>
-        <span class="n">token_provider</span><span class="o">=</span><span class="n">token_provider</span><span class="p">(</span><span class="s2">"auth_"</span><span class="p">),</span>
-        <span class="n">policy</span><span class="o">=</span><span class="n">AnyOf</span><span class="p">(</span><span class="n">password_factor</span><span class="p">,</span> <span class="n">provider</span><span class="p">)</span> <span class="k">if</span> <span class="n">provider</span> <span class="k">else</span> <span class="n">password_factor</span><span class="p">,</span>
-    <span class="p">)</span>
-
-
-<span class="n">AuthenticationSessions</span> <span class="o">=</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span>
-    <span class="n">SQLAlchemyAuthenticationSessionService</span><span class="p">,</span> <span class="n">Depends</span><span class="p">(</span><span class="n">get_authentication_sessions</span><span class="p">)</span>
-<span class="p">]</span>
-</code></pre></div>
-<!-- fmt: on -->
-
-<p>For a password sign-in, look up the user by email and verify the password.
-An unknown address, an OIDC-only account and a wrong password all produce
-the same error.</p>
-<!-- fmt: off -->
-
-<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sign-in/password"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">sign_in_with_password</span><span class="p">(</span>
-    <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
-    <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
-    <span class="n">password_factor</span><span class="p">:</span> <span class="n">PasswordFactor</span><span class="p">,</span>
-    <span class="n">authentication_sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
-    <span class="n">identity_sessions</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">,</span>
-    <span class="n">form</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="n">CredentialsForm</span><span class="p">,</span> <span class="n">Form</span><span class="p">()],</span>
-<span class="p">):</span>
-    <span class="n">user_id</span> <span class="o">=</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">scalar</span><span class="p">(</span>
-        <span class="n">sqlalchemy</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">email</span> <span class="o">==</span> <span class="n">form</span><span class="o">.</span><span class="n">email</span><span class="p">)</span>
-    <span class="p">)</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">password_factor</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span> <span class="n">form</span><span class="o">.</span><span class="n">password</span><span class="p">)</span>
-    <span class="k">except</span> <span class="n">InvalidPasswordException</span><span class="p">,</span> <span class="n">NotEnrolledPasswordException</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">sign_in_page</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"Invalid email or password."</span><span class="p">,</span> <span class="mi">401</span><span class="p">)</span>
-    <span class="k">return</span> <span class="k">await</span> <span class="n">finish_sign_in</span><span class="p">(</span>
-        <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span>
-        <span class="n">password_factor</span><span class="p">,</span>
-        <span class="n">authentication_sessions</span><span class="p">,</span>
-        <span class="n">identity_sessions</span><span class="p">,</span>
-    <span class="p">)</span>
-</code></pre></div>
-<!-- fmt: on -->
-
 <h2 id="redirect-the-browser">Redirect the browser</h2>
-<p>Request <code>openid</code> for authentication and <code>email</code> for registration. The state cookie binds the return trip to this browser. The nonce binds the ID token to this attempt. With S256 PKCE, the browser carries a challenge while the server keeps the verifier for the code exchange.</p>
+<p>Request the <code>openid</code> scope. The state cookie binds the return trip to this browser. The nonce binds the ID token to this attempt. With S256 PKCE, the browser carries a challenge while the server keeps the verifier for the code exchange.</p>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sign-in"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
@@ -2477,13 +2305,18 @@ the same error.</p>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">url</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">start</span><span class="p">(</span>
             <span class="n">redirect_uri</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'APP_ORIGIN'</span><span class="p">]</span><span class="si">}</span><span class="s2">/callback"</span><span class="p">,</span>
-            <span class="n">scope</span><span class="o">=</span><span class="p">[</span><span class="s2">"openid"</span><span class="p">,</span> <span class="s2">"email"</span><span class="p">],</span>
+            <span class="n">scope</span><span class="o">=</span><span class="p">[</span><span class="s2">"openid"</span><span class="p">],</span>
             <span class="n">nonce</span><span class="o">=</span><span class="n">secrets</span><span class="o">.</span><span class="n">token_urlsafe</span><span class="p">(),</span>
             <span class="n">code_challenge_method</span><span class="o">=</span><span class="s2">"S256"</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="n">OAuth2Exception</span><span class="p">,</span> <span class="n">httpx</span><span class="o">.</span><span class="n">HTTPError</span><span class="p">:</span>
         <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
-        <span class="k">return</span> <span class="n">sign_in_page</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"Provider unavailable. Try again."</span><span class="p">,</span> <span class="mi">503</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span>
+            <span class="n">request</span><span class="p">,</span>
+            <span class="s2">"sign_in.html"</span><span class="p">,</span>
+            <span class="p">{</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Provider unavailable. Try again."</span><span class="p">},</span>
+            <span class="n">status_code</span><span class="o">=</span><span class="mi">503</span><span class="p">,</span>
+        <span class="p">)</span>
     <span class="n">response</span> <span class="o">=</span> <span class="n">RedirectResponse</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">)</span>
     <span class="n">response</span><span class="o">.</span><span class="n">set_cookie</span><span class="p">(</span>
         <span class="s2">"oauth_state"</span><span class="p">,</span>
@@ -2497,14 +2330,10 @@ the same error.</p>
 </code></pre></div>
 <!-- fmt: on -->
 
-<h2 id="handle-the-callback-and-reject-email-conflicts">Handle the callback and reject email conflicts</h2>
+<h2 id="handle-the-callback">Handle the callback</h2>
 <p>Read <code>expected_state</code> from the cookie independently of the returned <code>state</code>.
 A rejected callback returns a redirect inside the transaction so consumed
 state stays consumed. Start a fresh attempt after cancellation.</p>
-<p>Reauth first looks up the enrollment by provider and subject (<code>sub</code>).
-For a returning user, the enrollment already identifies the local account.
-For a new provider account, call <code>provider.get_email(account)</code>. If the
-provider supplies no usable address, registration stops.</p>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/callback"</span><span class="p">)</span>
@@ -2512,8 +2341,8 @@ provider supplies no usable address, registration stops.</p>
     <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
     <span class="n">provider</span><span class="p">:</span> <span class="n">Provider</span><span class="p">,</span>
-    <span class="n">authentication_sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
-    <span class="n">identity_sessions</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">,</span>
+    <span class="n">sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
+    <span class="n">identities</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">,</span>
     <span class="n">state</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="n">code</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">error</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -2526,76 +2355,39 @@ provider supplies no usable address, registration stops.</p>
             <span class="n">error</span><span class="o">=</span><span class="s2">"access_denied"</span> <span class="k">if</span> <span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="n">OAuth2Exception</span><span class="p">,</span> <span class="n">OAuth2StateException</span><span class="p">,</span> <span class="n">httpx</span><span class="o">.</span><span class="n">HTTPError</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">failed_callback</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">RedirectResponse</span><span class="p">(</span>
+            <span class="s2">"/sign-in?failed=1"</span><span class="p">,</span>
+            <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">,</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Referrer-Policy"</span><span class="p">:</span> <span class="s2">"no-referrer"</span><span class="p">},</span>
+        <span class="p">)</span>
 
     <span class="k">if</span> <span class="n">enrollment</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">assert</span> <span class="n">account</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">address</span> <span class="o">=</span> <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">get_email</span><span class="p">(</span><span class="n">account</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">address</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">return</span> <span class="n">failed_callback</span><span class="p">()</span>
-            <span class="n">email</span> <span class="o">=</span> <span class="n">email_adapter</span><span class="o">.</span><span class="n">validate_python</span><span class="p">(</span><span class="n">address</span><span class="o">.</span><span class="n">email</span><span class="p">)</span>
-        <span class="k">except</span> <span class="n">OAuth2Exception</span><span class="p">,</span> <span class="n">httpx</span><span class="o">.</span><span class="n">HTTPError</span><span class="p">,</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">ValidationError</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">failed_callback</span><span class="p">()</span>
-        <span class="n">user_id</span> <span class="o">=</span> <span class="k">await</span> <span class="n">create_user</span><span class="p">(</span><span class="n">connection</span><span class="p">,</span> <span class="n">email</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">user_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">response</span> <span class="o">=</span> <span class="n">RedirectResponse</span><span class="p">(</span>
-                <span class="s2">"/sign-in?conflict=1"</span><span class="p">,</span>
-                <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">,</span>
-                <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Referrer-Policy"</span><span class="p">:</span> <span class="s2">"no-referrer"</span><span class="p">},</span>
-            <span class="p">)</span>
-            <span class="n">response</span><span class="o">.</span><span class="n">delete_cookie</span><span class="p">(</span><span class="s2">"oauth_state"</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">response</span>
-        <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">enroll</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span> <span class="n">account</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">insert</span><span class="p">()</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="k">assert</span> <span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">enroll</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">account</span><span class="p">)</span>
 
     <span class="c1"># This app only needs the provider account ID after sign-in.</span>
     <span class="n">enrollment</span><span class="o">.</span><span class="n">access_token</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="n">enrollment</span><span class="o">.</span><span class="n">refresh_token</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">enrollment</span><span class="o">.</span><span class="n">id_token</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">enrollment</span><span class="p">)</span>
-    <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">finish_sign_in</span><span class="p">(</span>
-        <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">provider</span><span class="p">,</span> <span class="n">authentication_sessions</span><span class="p">,</span> <span class="n">identity_sessions</span>
-    <span class="p">)</span>
+    <span class="n">token</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+    <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">provider</span><span class="p">)</span>
+    <span class="n">identity_id</span><span class="p">,</span> <span class="n">factors</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+    <span class="n">access</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">identities</span><span class="o">.</span><span class="n">issue</span><span class="p">(</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">verified_factors</span><span class="o">=</span><span class="n">factors</span><span class="p">)</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="n">RedirectResponse</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">)</span>
     <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="p">[</span><span class="s2">"Referrer-Policy"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"no-referrer"</span>
     <span class="n">response</span><span class="o">.</span><span class="n">delete_cookie</span><span class="p">(</span><span class="s2">"oauth_state"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">response</span>
-</code></pre></div>
-<!-- fmt: on -->
-
-<p>If the address is available, create the user and enroll the provider account
-in the same transaction. If Alice's password account already owns the address,
-<code>create_user()</code> returns <code>None</code>. The app sends her back to the sign-in page
-with <strong>This email is already in use. Sign in with your original method.</strong>
-It creates neither an enrollment nor a session.</p>
-<div class="admonition warning">
-<p class="admonition-title">An email match cannot authorize a new sign-in method</p>
-<p>Email addresses can change hands. Automatically attaching a provider account
-could give a new mailbox owner access to Alice's data. See
-<a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#secure-federated-account-linking">OWASP's account linking guidance</a>.</p>
-</div>
-<h2 id="issue-the-local-session">Issue the local session</h2>
-<p>Both routes pass the verified factor and its owner's ID to the same helper.
-The identity session records which factor Alice used.</p>
-<!-- fmt: off -->
-
-<div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">finish_sign_in</span><span class="p">(</span>
-    <span class="n">user_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-    <span class="n">factor</span><span class="p">:</span> <span class="n">PasswordFactor</span> <span class="o">|</span> <span class="n">Provider</span><span class="p">,</span>
-    <span class="n">authentication_sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
-    <span class="n">identity_sessions</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RedirectResponse</span><span class="p">:</span>
-    <span class="n">token</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-    <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="n">factor</span><span class="p">)</span>
-    <span class="n">identity_id</span><span class="p">,</span> <span class="n">factors</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
-    <span class="n">access</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">identity_sessions</span><span class="o">.</span><span class="n">issue</span><span class="p">(</span>
-        <span class="n">identity_id</span><span class="p">,</span> <span class="n">verified_factors</span><span class="o">=</span><span class="n">factors</span>
-    <span class="p">)</span>
-    <span class="n">response</span> <span class="o">=</span> <span class="n">RedirectResponse</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">)</span>
     <span class="n">set_session_cookie</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">access</span><span class="p">,</span> <span class="n">session</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">response</span>
 </code></pre></div>
 <!-- fmt: on -->
 
+<p>On the first visit, Reauth returns a provider account. Create a local user
+and enroll that account in the same transaction. On subsequent visits, the
+provider and account ID resolve the existing enrollment. Never merge accounts
+by matching email addresses.</p>
 <p>This app discards provider credentials before commit because it only needs
 the association. The browser receives a local identity session. Signing out
 of this application leaves the OpenID Connect session alone.</p>
