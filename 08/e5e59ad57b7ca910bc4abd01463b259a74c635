@@ -19,15 +19,15 @@ examples/05_factors_passkeys/static/style.css
 examples/05_factors_passkeys/tests/test_app.py
   s_e56ab6eb0d1ff1::t_4fdd800eb78c08 60-63
 examples/06_factors_oidc/auth.py
-  s_e56ab6eb0d1ff1::t_c08db9543b3b29 1,47-59,70-71,74-76
+  s_e56ab6eb0d1ff1::t_c08db9543b3b29 1,47-59,47-53,55,57,59,70-71,74-76,76
 examples/06_factors_oidc/main.py
-  s_e56ab6eb0d1ff1::t_7b822850a4b1f2 21,55-57,62-64,73
+  s_e56ab6eb0d1ff1::t_7b822850a4b1f2 21,55-57,57,62-64,73
 examples/06_factors_oidc/static/style.css
   s_e56ab6eb0d1ff1::t_68a1667702b4de 92,100
 examples/06_factors_oidc/templates/sign_in.html
-  s_e56ab6eb0d1ff1::t_42c060eb6926f2 8-14
+  s_e56ab6eb0d1ff1::t_42c060eb6926f2 8-14,11,13,14
 examples/06_factors_oidc/tests/test_app.py
-  s_e56ab6eb0d1ff1::t_f18a4a6eebacc4 7,85-103,113-118
+  s_e56ab6eb0d1ff1::t_f18a4a6eebacc4 7,85-103,86,88,89-103,113-118
 examples/07_factors_google/auth.py
   s_e56ab6eb0d1ff1::t_9538641ac5a15b 1,47-56,65-66,69-71
 examples/07_factors_google/main.py
