@@ -33,13 +33,16 @@ The state lasts for one authorization attempt.
 
 ## Redirect the browser
 
-[Apple returns a cross-site POST](https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.)
-when requesting email. A browser normally withholds a `SameSite=Lax` cookie
-on that request. Render a small confirmation form with the returned fields.
-When Alice chooses **Continue to Reauth**, her browser posts from the app's own
-origin and includes the original state cookie. Only this second route exchanges
-the code. Apple has no UserInfo endpoint. Identify Alice by the verified subject
-even when she chooses a relay address.
+When you request the `email` scope, Reauth sets `response_mode=form_post`.
+[Apple sends the authorization response](https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.)
+through Alice's browser as a form POST to `/callback`.
+
+!!! note "Why does the state cookie use SameSite=None?"
+    The form comes from Apple's site. Browsers withhold [`SameSite=Lax` cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#samesitesamesite-value)
+    on cross-site POST requests. Set `SameSite=None` on the ten-minute
+    `oauth_state` cookie so Reauth can compare it with the returned `state`.
+    `Secure` requires HTTPS and `HttpOnly` keeps the cookie out of JavaScript.
+    The identity session cookie stays `SameSite=Lax`.
 
 <!-- fmt: off -->
 
@@ -52,6 +55,7 @@ even when she chooses a relay address.
 ## Handle the callback
 
 Read `expected_state` from the cookie independently of the returned `state`.
+Reauth rejects a missing or mismatched cookie before exchanging the code.
 A rejected callback returns a redirect inside the transaction so consumed
 state stays consumed. Start a fresh attempt after cancellation.
 
@@ -62,6 +66,9 @@ state stays consumed. Start a fresh attempt after cancellation.
 ```
 
 <!-- fmt: on -->
+
+Apple has no UserInfo endpoint. Reauth identifies Alice by the verified
+subject in the ID token, even when she chooses a relay address.
 
 On the first visit, Reauth returns a provider account. Create a local user
 and enroll that account in the same transaction. On subsequent visits, the

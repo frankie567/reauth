@@ -79,7 +79,7 @@ async def redirect_to_provider(
         )
     response = RedirectResponse(url, status_code=303)
     response.set_cookie(
-        "oauth_state", state, max_age=600, httponly=True, secure=True, samesite="lax"
+        "oauth_state", state, max_age=600, httponly=True, secure=True, samesite="none"
     )
     return response
 
@@ -89,24 +89,6 @@ async def redirect_to_provider(
 
 # --8<-- [start:callback]
 @app.post("/callback")
-async def apple_return(
-    request: Request,
-    state: typing.Annotated[str, Form()],
-    code: typing.Annotated[str | None, Form()] = None,
-    error: typing.Annotated[str | None, Form()] = None,
-):
-    return templates.TemplateResponse(
-        request,
-        "continue.html",
-        {"state": state, "code": code, "error": error},
-        headers={
-            "Content-Security-Policy": "default-src 'none'; form-action 'self'; frame-ancestors 'none'",
-            "Referrer-Policy": "same-origin",
-        },
-    )
-
-
-@app.post("/callback/finish", dependencies=[Depends(require_same_origin)])
 async def callback(
     request: Request,
     connection: Connection,

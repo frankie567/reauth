@@ -53,10 +53,10 @@ def start(client: TestClient) -> str:
     assert params["redirect_uri"] == [ORIGIN + "/callback"]
     assert params["state"] == [client.cookies["oauth_state"]]
     assert params["response_mode"] == ["form_post"]
-    assert (
-        "SameSite=lax" in response.headers["set-cookie"]
-        and "Secure" in response.headers["set-cookie"]
-    )
+    cookie = response.headers["set-cookie"]
+    assert "SameSite=none" in cookie
+    assert "Secure" in cookie and "HttpOnly" in cookie
+    assert "Max-Age=600" in cookie
     assert params["nonce"]
     return params["state"][0]
 
@@ -77,14 +77,19 @@ def test_sign_in(
     monkeypatch.setattr(SQLAlchemyAppleOAuth2Factor, "exchange_code", exchange)
     for _ in range(2):
         state = start(client)
-        data = {"state": state, "code": "code"}
-        page = client.post("/callback", data=data)
-        assert 'action="/callback/finish"' in page.text and state in page.text
-        assert client.post("/callback/finish", data=data).status_code == 403
         response = client.post(
-            "/callback/finish", headers={"origin": ORIGIN}, data=data
+            "/callback",
+            headers={"origin": "https://appleid.apple.com"},
+            data={"state": state, "code": "code"},
+            follow_redirects=False,
         )
-        assert "Identity 1" in response.text
+        assert response.status_code == 303
+        assert response.headers["location"] == "/"
+        assert any(
+            cookie.startswith("access_token=") and "SameSite=lax" in cookie
+            for cookie in response.headers.get_list("set-cookie")
+        )
+        assert "Identity 1" in client.get("/").text
         assert "oauth_state" not in client.cookies
         client.post("/sign-out", headers={"origin": ORIGIN})
     with sqlite3.connect(database) as db:
@@ -113,13 +118,25 @@ def test_start_failure(
         assert db.execute("SELECT id FROM oauth2_states").fetchone() is None
 
 
+def test_missing_state_cookie(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    exchange = AsyncMock()
+    monkeypatch.setattr(SQLAlchemyAppleOAuth2Factor, "exchange_code", exchange)
+    state = start(client)
+    del client.cookies["oauth_state"]
+    response = client.post("/callback", data={"state": state, "code": "code"})
+    assert "Sign-in failed" in response.text
+    exchange.assert_not_awaited()
+
+
 def test_rejected_callback(client: TestClient, database: pathlib.Path) -> None:
     assert client.post("/sign-in").status_code == 403
     state = start(client)
     for value in ["wrong", state]:
         response = client.post(
-            "/callback/finish",
-            headers={"origin": ORIGIN},
+            "/callback",
+            headers={"origin": "https://appleid.apple.com"},
             data={"state": value, "error": "access_denied"},
         )
         assert "Sign-in failed" in response.text
