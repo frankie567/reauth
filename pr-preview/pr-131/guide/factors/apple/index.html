@@ -2322,11 +2322,13 @@
 <h1 id="sign-in-with-apple">Sign in with Apple</h1>
 <p>Alice chooses Sign in with Apple. This example handles two details specific to Apple, a signed client secret and a cross-site form submission.</p>
 <p>The <a href="https://github.com/frankie567/reauth/tree/main/examples/09_factors_apple">standalone FastAPI example</a> supplies the snippets below.</p>
+<p><a href="https://reauth-example-09.fastapicloud.dev/sign-in">Try the live example</a>.</p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Follow <a href="https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/">Apple’s web configuration</a>. Associate a Services ID with a primary App ID that has Sign in with Apple enabled. Register your HTTPS domain and full return URL. Create a Sign in with Apple key and keep the downloaded <code>.p8</code> file outside the repository. Use a public HTTPS development origin for local testing.</p>
 <p>For example, register <code>https://your-public-host.example/callback</code> and replace the origin below with that host.</p>
 <h2 id="run-the-example">Run the example</h2>
-<p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/09_factors_apple/</code>:</p>
+<p>Use Python 3.14+, uv and just. The app requires your Services ID, team ID,
+key ID and private key at startup. Run these commands from <code>examples/09_factors_apple/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
 <span class="nb">export</span><span class="w"> </span><span class="nv">TOKEN_KEY</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import secrets; print(secrets.token_hex(32))'</span><span class="k">)</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">APP_ORIGIN</span><span class="o">=</span>https://your-public-host.example
@@ -2343,23 +2345,9 @@ Sign out and select the same account again. The ID should stay the same.</p>
 <p>Use the Services ID as the web client ID. The adapter signs a short-lived ES256 client secret from the team ID, key ID and private key when exchanging the code. Supply the entire PEM value including newlines as a deployment secret.</p>
 <!-- fmt: off -->
 
-<div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">provider_configured</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span>
-            <span class="s2">"APPLE_CLIENT_ID"</span><span class="p">,</span>
-            <span class="s2">"APPLE_TEAM_ID"</span><span class="p">,</span>
-            <span class="s2">"APPLE_KEY_ID"</span><span class="p">,</span>
-            <span class="s2">"APPLE_PRIVATE_KEY"</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="p">)</span>
-
-
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span>
+<div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SQLAlchemyAppleOAuth2Factor</span><span class="p">]:</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">provider_configured</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="mi">503</span><span class="p">,</span> <span class="s2">"Sign-in is not configured."</span><span class="p">)</span>
     <span class="n">provider</span> <span class="o">=</span> <span class="n">SQLAlchemyAppleOAuth2Factor</span><span class="p">(</span>
         <span class="n">connection</span><span class="p">,</span>
         <span class="n">enrollments</span><span class="p">,</span>
