@@ -69,12 +69,11 @@ provider and account ID resolve the existing enrollment. Never merge accounts
 by matching email addresses. If your app also accepts passwords, see how to
 [link a provider account](oidc.md#link-a-provider-account) after signing in.
 
-This app discards provider credentials before commit because it only needs
-the association. The browser receives a local identity session. Signing out
-of this application leaves the Apple session alone.
+Reauth stores the provider tokens on the enrollment. The browser receives
+a local identity session. Signing out of this app leaves the Apple session alone.
 
 ## What to change for production
 
 Keep callback parameters and tokens out of request logs and tracing. Redact
-form bodies at the proxy and application server. Protect provider credentials
-at rest if you need to call APIs later. Clean up expired state records.
+form bodies at the proxy and application server. Protect stored provider
+tokens and clean up expired state records.

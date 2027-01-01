@@ -139,11 +139,6 @@ async def callback(
             result.inserted_primary_key[0], oauth_account
         )
 
-    # This app only needs the provider account ID after sign-in.
-    enrollment.access_token = ""
-    enrollment.refresh_token = None
-    enrollment.id_token = None
-    await provider.update(enrollment)
     token, _ = await sessions.start()
     await sessions.advance(token, enrollment.identity_id, provider)
     identity_id, factors = await sessions.complete(token)
