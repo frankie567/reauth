@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Forgot your password?{% endblock %}
+{% block label %}Reauth{% endblock %}
+{% block content %}
+  <h1 id="page-title">Forgot your password?</h1>
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  {% if sent %}
+    <p role="status">If this account exists, check your inbox for a reset link.</p>
+  {% else %}
+    <form method="post" action="/forgot-password">
+      <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="320" required>
+      <button>Send reset link →</button>
+    </form>
+  {% endif %}
+{% endblock %}
+{% block footer %}<a href="/sign-in">Back to sign in</a>{% endblock %}

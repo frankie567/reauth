@@ -197,7 +197,10 @@ class PasswordFactor(SingleEnrollmentFactorBase[PasswordEnrollment], abc.ABC):
 
         Returns:
             The raw reset token, for delivery after commit.
-        """
+
+        Raises:
+            NotEnrolledPasswordException: The identity is missing or has no password.
+        """  # ruff: ignore[extraneous-docstring-exception]
         logger.debug("Password reset requested", extra={"identity_id": identity_id})
         enrollment = await self._require_enrollment(identity_id)
         token = await self.token_provider.generate()
