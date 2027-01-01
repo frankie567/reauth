@@ -78,6 +78,8 @@ async def redirect_to_provider(
             status_code=503,
         )
     response = RedirectResponse(url, status_code=303)
+    # Apple's cross-site POST needs this cookie. Reauth checks and consumes the state once.
+    # codeql[py/samesite-none-cookie]
     response.set_cookie(
         "oauth_state", state, max_age=600, httponly=True, secure=True, samesite="none"
     )
