@@ -1,0 +1,21 @@
+.github/workflows/codeql.yml
+  s_e70a0ac091d9d0::t_059dafc2666dc5 34
+examples/09_factors_apple/main.py
+  s_e70a0ac091d9d0::t_059dafc2666dc5 81-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6dfd08273fb2d1ca0a352ce4819c15e1aebe377b",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
