@@ -1,6 +1,6 @@
 ---
 title: Composable authentication for Python
-description: Keep your user models, database, and framework. Use one API to build sign-in flows with passwords, passkeys, social login, and MFA.
+description: Add passkeys to your existing sign-in page or build the whole flow with Reauth. Keep your user model, database, and framework.
 hide:
     - navigation
     - toc
@@ -10,7 +10,7 @@ hide:
 <section class="landing-hero" aria-labelledby="hero-title">
 <div class="hero-copy">
 <h1 id="hero-title">Composable <br>authentication <br>for <span>Python.</span></h1>
-<p class="hero-description">Keep your user models, database, and framework. Use one API to build sign-in flows with passwords, passkeys, social login, and MFA.</p>
+<p class="hero-description">Add passkeys to your existing sign-in page or build the whole flow with Reauth. Keep your user model, database, and framework.</p>
 </div>
 <figure class="policy" aria-labelledby="policy-title">
 <div class="art-heading"><strong id="policy-title">Sign-in policy</strong><span>Python</span></div>
@@ -52,12 +52,12 @@ policy = AnyOf(
 </div>
 </section>
 <section class="landing-features" aria-labelledby="features-title">
-<h2 id="features-title">How Reauth fits into your app</h2>
+<h2 id="features-title">Use only what you need</h2>
 <div class="integration-steps">
-<section><h3>Keep your user model</h3><p>Connect factors to your existing users by ID. One account can have a password, a passkey, and a linked Google account.</p></section>
-<section><h3>Define your sign-in policy</h3><p>Your routes verify each factor. The <a href="reference/authentication_session/#reauth.authentication_session.AuthenticationSessionService">authentication session</a> tracks progress across requests and tells you which factors can come next.</p></section>
-<section><h3>Manage signed-in sessions</h3><p>Once the policy is satisfied, issue an <a href="reference/identity_session/">identity session</a>. Validate its token on later requests and revoke the session at sign-out.</p></section>
+<section><h3>Add a sign-in method</h3><p>Offer <a href="guide/factors/passkeys/">passkeys</a> alongside passwords or social login. Reauth verifies the browser’s response and makes sure each challenge can only be used once.</p></section>
+<section><h3>Decide when to require MFA</h3><p>Ask for a second factor after a password, or accept a passkey on its own. An <a href="reference/authentication_session/#reauth.authentication_session.AuthenticationSessionService">authentication session</a> tracks progress across requests.</p></section>
+<section><h3>Manage signed-in sessions</h3><p>Keep your existing sessions or use Reauth’s <a href="reference/identity_session/">identity sessions</a> to issue, refresh, and revoke tokens. You decide how long users stay signed in.</p></section>
 </div>
 </section>
-<section class="landing-closing"><div><h2>Choose your storage</h2><p>Use the SQLAlchemy adapters with your tables or write an adapter for your database.</p><p>Reauth is in early development. Expect breaking API changes.</p></div><a class="md-button" href="guide/plan-your-integration/">Plan your integration <span aria-hidden="true">→</span></a></section>
+<section class="landing-closing"><div><h2>Own your authentication stack</h2><p>You write the routes and design the UI. Use the <a href="reference/integrations/sqlalchemy/">SQLAlchemy adapters</a> with your tables or write an adapter for your database.</p><p>Reauth is in early development. Expect breaking API changes. <a href="vision/">Read the vision</a>.</p></div><a class="md-button" href="guide/plan-your-integration/">Plan your integration <span aria-hidden="true">→</span></a></section>
 </div>

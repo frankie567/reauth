@@ -5,7 +5,7 @@
   </picture>
 </a></h1>
 
-Keep your user models, database, and framework. Use one API to build sign-in flows with passwords, passkeys, social login, and MFA.
+Add passkeys to your existing sign-in page or build the whole flow with Reauth. Keep your user model, database, and framework.
 
 For example, let users sign in with a passkey or with a password followed by a code from their authenticator app.
 
@@ -38,32 +38,67 @@ Pass this policy to your [authentication session service](https://frankie567.git
 > [!WARNING]
 > Reauth is in early development. Expect breaking API changes.
 
-## Roadmap
+## Vision
 
-Our vision is to build a comprehensive, flexible authentication toolkit for Python that handles everything from low-level factor primitives to high-level OIDC server capabilities.
+<!-- --8<-- [start:vision] -->
 
-### Short-term: Core Foundation
+I want Reauth to be the first library you reach for when you need authentication in Python, **even if all you need is one piece**.
 
-- [x] Factor primitives — building blocks for authentication factors
-    - [x] Email OTP
-    - [x] HOTP
-    - [x] TOTP
-    - [x] Passwords
-    - [x] Security keys
-    - [x] Passkeys
-    - [x] Social Login
-- [x] MFA authentication management — multi-factor authentication workflows
+Say you want to add passkeys to an app you’ve spent years building. You should get to keep your user model, your sessions and the sign-in page you’ve tweaked a hundred times.
 
-### Mid-term: Integration Layer
+### Why I’m building another authentication library
 
-- [x] Sessions management — robust session handling
-- [ ] ORM and web frameworks wrappers — seamless integration with popular frameworks
+I’m [François Voron](https://github.com/frankie567), a Python developer and open-source maintainer. Over the years, I’ve built two projects that gave me very different answers to the same question.
 
-### Long-term: Full Platform
+**How much of your authentication stack should you have to build yourself?**
 
-- [ ] OIDC server — complete OpenID Connect provider implementation
-- [ ] Team management — multi-user and organizational features
-- [ ] And more — expanding the ecosystem
+With [FastAPI Users](https://github.com/fastapi-users/fastapi-users), I built a library that gives you ready-made routes for registration, sign-in and password recovery inside your FastAPI app.
+
+With [Fief](https://github.com/fief-dev/fief), I went a step further and built a separate service that handles the whole sign-in experience for you.
+
+I came away from both convinced that **you should own your authentication stack**. Decisions like who can sign up or how someone recovers a lost account go right to the heart of your product.
+
+Here’s where I kept getting stuck with FastAPI Users. What happens after a user enters the right password? One app sets a session cookie. Another returns a token. A third asks for a second factor before it can do either.
+
+Shipping a sign-in route meant picking a flow for you. And for every app that needed something a little different, I’d find myself adding yet another hook or override.
+
+Meanwhile, perfectly reusable Python code was buried inside FastAPI routes and dependencies. I wanted to be able to take that logic out and use it anywhere.
+
+### What belongs in Reauth?
+
+- **Independent components.** Each piece should work on its own. If you come back for MFA a year after adding passkeys, you should find an API you already know.
+- **Safe defaults.** Reauth should follow the standards and RFCs, taking the safest approach wherever they leave room for interpretation. I build on established libraries, especially when it comes to cryptography.
+- **Optional integrations.** Our SQLAlchemy adapters save you the work of writing queries while letting you keep your own tables and migrations. We may add adapters for other popular ORMs and web frameworks over time.
+
+I have no plans to ship ready-made routes, a login UI, a standalone server or a hosted service.
+
+### What about all that glue code?
+
+You’ll write more of it. I’m happy to make that trade-off, especially now that AI coding agents can do much of the work.
+
+I’d gladly ask an agent to add a “Sign in with a passkey” button to my app and connect it to my routes. Making sure the challenge belongs to this sign-in attempt and can only be used once? **That’s the kind of detail I want Reauth to get right for everyone.**
+
+### Where I want to take Reauth
+
+#### First, stabilize what’s here
+
+I want to see where people get stuck, fill gaps in the API and sweat the small stuff, right down to the name of a method or an argument. Good documentation and runnable examples should make it easy for you and your coding agent to get started.
+
+What would give me the confidence to call it **1.0**? Widespread use and a few major projects or companies happy to recommend Reauth.
+
+#### Next, OAuth and OpenID Connect servers
+
+Today you can use Reauth to let people sign in with Google. I want to make it just as easy to put a “Sign in with *your app*” button on someone else’s site.
+
+You’d write the endpoints for your OAuth authorization server or OpenID Connect provider. Reauth would handle the protocol details.
+
+I’m particularly interested in letting agents connect to your app through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/specification/latest/basic/authorization). That includes support for Client ID Metadata Documents (CIMD) and Dynamic Client Registration (DCR).
+
+#### Later, optional user management
+
+If you’re starting from scratch, you might welcome some help with registration or email verification. I’d like to offer those pieces, too. Teams and organizations could follow, and I’m open to exploring roles and permissions someday.
+
+<!-- --8<-- [end:vision] -->
 
 ## Development
 
