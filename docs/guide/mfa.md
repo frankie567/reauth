@@ -20,14 +20,14 @@ flowchart TD
     Backup --> Complete
 ```
 
-The runnable FastAPI application lives in
-[`examples/02_mfa/`](https://github.com/frankie567/reauth/tree/main/examples/02_mfa).
-The snippets below come directly from the example. It keeps the first example's
+The FastAPI application in `examples/02_mfa/` keeps the first example's
 sign-up form, request-scoped SQLAlchemy transaction, cookie settings and
 same-origin checks.
 
-[Try the live example](https://reauth-example-02.fastapicloud.dev/sign-up)
-with a test email address and a password you don't use elsewhere.
+[Try the live example](https://reauth-example-02.fastapicloud.dev/sign-up){ .md-button .md-button--primary }
+[View source](https://github.com/frankie567/reauth/tree/main/examples/02_mfa){ .md-button }
+
+Use a test email address and a password you don't use elsewhere.
 
 ## Define the policy
 

@@ -2,9 +2,8 @@
 
 Alice wants to use her Google account. The [generic OpenID Connect guide](oidc.md) sets the discovery URL explicitly. Here the Google adapter supplies it and names the factor `google`.
 
-The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/07_factors_google) supplies the snippets below.
-
-[Try the live example](https://reauth-example-07.fastapicloud.dev/sign-in).
+[Try the live example](https://reauth-example-07.fastapicloud.dev/sign-in){ .md-button .md-button--primary }
+[View source](https://github.com/frankie567/reauth/tree/main/examples/07_factors_google){ .md-button }
 
 ## Register the application
 

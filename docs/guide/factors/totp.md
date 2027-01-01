@@ -4,10 +4,11 @@ Alice wants a second check when she signs in with her password. Her phone
 and the application can independently calculate the same short-lived code
 from a shared secret and the time. This is a [time-based one-time password](https://www.rfc-editor.org/rfc/rfc6238).
 
-The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/10_factors_totp) supplies the snippets below. Start with the [first sign-in flow](../first-sign-in.md) and add
+Start with the [first sign-in flow](../first-sign-in.md) and add
 `segno` with `uv add segno` to generate QR codes locally.
 
-[Try the live example](https://reauth-example-10.fastapicloud.dev/sign-up).
+[Try the live example](https://reauth-example-10.fastapicloud.dev/sign-up){ .md-button .md-button--primary }
+[View source](https://github.com/frankie567/reauth/tree/main/examples/10_factors_totp){ .md-button }
 
 ## Run the example
 

@@ -43,11 +43,16 @@ jobs:
               run: sed -i "/^site_url = /s|\"$|pr-preview/pr-$PR/\"|" zensical.toml
             - name: Build
               run: just docs-build
-            - name: Check preview metadata
+            - name: Pin example links and check the preview
               if: github.event_name == 'pull_request'
               env:
                   PR: ${{ github.event.number }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
               run: |
+                  find site/guide -name index.html -exec sed -i -E \
+                      "s#(href=\"https://github\.com/frankie567/reauth/(tree|blob))/main/examples#\1/$HEAD_SHA/examples#g" {} +
+                  grep -Fq "/tree/$HEAD_SHA/examples\"" site/guide/plan-your-integration/index.html
+                  grep -Fq "/tree/$HEAD_SHA/examples/01_base" site/guide/first-sign-in/index.html
                   grep -Fq "/pr-preview/pr-$PR/" site/index.html
                   grep -Fq 'name="robots" content="noindex"' site/index.html
             - name: Lint, typecheck, and test examples
