@@ -1,0 +1,27 @@
+examples/05_factors_passkeys/tests/test_app.py
+  s_e70a0ac091d9d0::t_78225969509486 184-186
+  s_e70a0ac091d9d0::t_90b0438a5ac88c 11,182-183,187-194
+  s_e70a0ac091d9d0::t_ad0dbc62680106 109,112,121-122,128,138,149-166
+  s_e70a0ac091d9d0::t_01ed4c76e7725c 167-168
+examples/05_factors_passkeys/main.py
+  s_e70a0ac091d9d0::t_90b0438a5ac88c 81-82
+  s_e70a0ac091d9d0::t_ad0dbc62680106 80,83-84,92,128,132,135-136
+docs/guide/factors/passkeys.md
+  s_e70a0ac091d9d0::t_ad0dbc62680106 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e550437d6e7ad35b2b91163be9c5acd25a6b3b83",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
