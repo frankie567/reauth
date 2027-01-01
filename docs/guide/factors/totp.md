@@ -122,10 +122,3 @@ the factors verified when it started.
 ```
 
 <!-- fmt: on -->
-
-## What to change for production
-
-Protect the shared secret at rest. The example stores it in plaintext.
-Limit attempts, keep clocks synchronized and offer recovery before users
-lose their device. The [MFA guide](../mfa.md) adds backup codes as another
-way to satisfy the second step.
