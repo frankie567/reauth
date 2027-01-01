@@ -2375,7 +2375,7 @@ without creating an account.</p>
 <p>The application treats control of the mailbox as its single sign-in
 factor. Use the <a href="../../mfa/">MFA guide</a> to require a second factor.</p>
 <p><a class="md-button md-button--primary" href="https://reauth-example-11.fastapicloud.dev/sign-in">Try the live example</a>
-<a class="md-button" href="https://github.com/frankie567/reauth/tree/60aeccda28cfda3478c41ce8e4246e6e18fc382e/examples/11_factors_email_otp">View source</a></p>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/e2cce6ec3aef81bedaaadf25732945044b3e1ed4/examples/11_factors_email_otp">View source</a></p>
 <h2 id="run-the-example">Run the example</h2>
 <p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/11_factors_email_otp/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
@@ -2561,10 +2561,14 @@ before replacing the temporary cookie with an identity session.</p>
 only the failed insert. The code stays consumed and Alice must request
 a fresh code for the existing account.</p>
 <h2 id="what-to-change-for-production">What to change for production</h2>
-<p><strong>Rate-limit <code>POST /verify</code> before deploying to production.</strong> The ten-minute
-expiry limits how long a code works, but an attacker can still try many
-guesses in that time. Limit failed attempts per email address across sign-in
-sessions so requesting a new code doesn't reset the limit.</p>
+<p><strong>Rate-limit both endpoints before deploying to production.</strong></p>
+<ul>
+<li><strong><code>POST /sign-in</code></strong> — Limit code requests per email address to prevent
+  inbox flooding and per client to protect your sending quota across addresses.</li>
+<li><strong><code>POST /verify</code></strong> — A code expires after ten minutes, which still leaves
+  time for repeated guesses. Limit failed attempts per email address across
+  sign-in sessions so requesting a new code doesn't reset the limit.</li>
+</ul>
 
 
 
