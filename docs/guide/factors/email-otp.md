@@ -94,10 +94,3 @@ a fresh code for the existing account.
 Try a wrong code first. The server counts failed guesses in the authentication
 session. Five failures discard the attempt. A fresh request sends another
 message.
-
-## What to change for production
-
-Add sending limits per address and client. A shared email quota cannot stop
-one visitor from exhausting it. Remove expired attempts and pending codes.
-If your application allows address changes, invalidate pending codes for
-the old address as part of the change.
