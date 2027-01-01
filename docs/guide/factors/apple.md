@@ -39,10 +39,17 @@ through Alice's browser as a form POST to `/callback`.
 
 !!! note "Why does the state cookie use SameSite=None?"
     The form comes from Apple's site. Browsers withhold [`SameSite=Lax` cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#samesitesamesite-value)
-    on cross-site POST requests. Set `SameSite=None` on the ten-minute
-    `oauth_state` cookie so Reauth can compare it with the returned `state`.
-    `Secure` requires HTTPS and `HttpOnly` keeps the cookie out of JavaScript.
-    The identity session cookie stays `SameSite=Lax`.
+    on cross-site POST requests. Set `SameSite=None` so Alice's browser sends
+    the `oauth_state` cookie back to your app.
+
+    Another site could also submit a form to your callback, but it can't read
+    the cookie to copy its random value into the form. Reauth [checks that
+    the two values match](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.7.1)
+    and accepts each `state` only once. The cookie alone can't sign Alice in.
+
+    Only the ten-minute `oauth_state` cookie needs `SameSite=None`. `Secure`
+    requires HTTPS and `HttpOnly` keeps the cookie out of JavaScript. The
+    identity session cookie stays `SameSite=Lax`.
 
 <!-- fmt: off -->
 
