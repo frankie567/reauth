@@ -1,0 +1,21 @@
+docs/guide/factors/password.md
+  s_e56ab6eb0d1ff1::t_868068cba6b52a 11-12,71-72
+examples/04_factors_password/static/style.css
+  s_e56ab6eb0d1ff1::t_474b8f6f6afce1 92,100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1c51d2c8c29f6b97bd1be06ac09b084da54e4ffd",
+  "prompts": {},
+  "sessions": {
+    "s_e56ab6eb0d1ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c63d-e119-7da1-ac86-90daa1eff298",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
