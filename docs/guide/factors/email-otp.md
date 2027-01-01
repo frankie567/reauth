@@ -93,7 +93,10 @@ a fresh code for the existing account.
 
 ## What to change for production
 
-**Rate-limit `POST /verify` before deploying to production.** The ten-minute
-expiry limits how long a code works, but an attacker can still try many
-guesses in that time. Limit failed attempts per email address across sign-in
-sessions so requesting a new code doesn't reset the limit.
+**Rate-limit both endpoints before deploying to production.**
+
+- **`POST /sign-in`** — Limit code requests per email address to prevent
+  inbox flooding and per client to protect your sending quota across addresses.
+- **`POST /verify`** — A code expires after ten minutes, which still leaves
+  time for repeated guesses. Limit failed attempts per email address across
+  sign-in sessions so requesting a new code doesn't reset the limit.
