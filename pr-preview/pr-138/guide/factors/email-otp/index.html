@@ -951,6 +951,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#what-to-change-for-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What to change for production
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2251,6 +2262,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#what-to-change-for-production" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What to change for production
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2353,7 +2375,7 @@ without creating an account.</p>
 <p>The application treats control of the mailbox as its single sign-in
 factor. Use the <a href="../../mfa/">MFA guide</a> to require a second factor.</p>
 <p><a class="md-button md-button--primary" href="https://reauth-example-11.fastapicloud.dev/sign-in">Try the live example</a>
-<a class="md-button" href="https://github.com/frankie567/reauth/tree/240d15741ea9d2dc8fdb87a8d8fa1f7083e5a73a/examples/11_factors_email_otp">View source</a></p>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/142a6a0adfa3ac504eb7387722679da3d718dc67/examples/11_factors_email_otp">View source</a></p>
 <h2 id="run-the-example">Run the example</h2>
 <p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/11_factors_email_otp/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
@@ -2415,7 +2437,7 @@ and gives the application the raw code once.</p>
     <span class="n">form</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="n">EmailForm</span><span class="p">,</span> <span class="n">Form</span><span class="p">()],</span>
     <span class="n">background</span><span class="p">:</span> <span class="n">BackgroundTasks</span><span class="p">,</span>
 <span class="p">):</span>
-    <span class="n">token</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">attempts</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">token</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
     <span class="n">user_id</span> <span class="o">=</span> <span class="k">await</span> <span class="n">connection</span><span class="o">.</span><span class="n">scalar</span><span class="p">(</span>
         <span class="n">sqlalchemy</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">id</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">users</span><span class="o">.</span><span class="n">c</span><span class="o">.</span><span class="n">email</span> <span class="o">==</span> <span class="n">form</span><span class="o">.</span><span class="n">email</span><span class="p">)</span>
     <span class="p">)</span>
@@ -2497,12 +2519,6 @@ The verified email comes from its return value. The form only supplies a code.</
     <span class="k">try</span><span class="p">:</span>
         <span class="n">user_id</span><span class="p">,</span> <span class="n">email</span> <span class="o">=</span> <span class="k">await</span> <span class="n">email_factor</span><span class="o">.</span><span class="n">consume</span><span class="p">(</span><span class="n">form</span><span class="o">.</span><span class="n">code</span><span class="o">.</span><span class="n">upper</span><span class="p">(),</span> <span class="n">session</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">EmailOTPException</span><span class="p">:</span>
-        <span class="n">session</span><span class="o">.</span><span class="n">context</span><span class="p">[</span><span class="s2">"attempts"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="k">if</span> <span class="n">session</span><span class="o">.</span><span class="n">context</span><span class="p">[</span><span class="s2">"attempts"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">5</span><span class="p">:</span>
-            <span class="k">await</span> <span class="n">email_factor</span><span class="o">.</span><span class="n">delete_by_authentication_session_id</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
-            <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">RedirectResponse</span><span class="p">(</span><span class="s2">"/sign-in"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">)</span>
-        <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span>
             <span class="n">request</span><span class="p">,</span>
             <span class="s2">"verify.html"</span><span class="p">,</span>
@@ -2542,9 +2558,11 @@ before replacing the temporary cookie with an identity session.</p>
 <p>If another browser created the account first, the savepoint rolls back
 only the failed insert. The code stays consumed and Alice must request
 a fresh code for the existing account.</p>
-<p>Try a wrong code first. The server counts failed guesses in the authentication
-session. Five failures discard the attempt. A fresh request sends another
-message.</p>
+<h2 id="what-to-change-for-production">What to change for production</h2>
+<p><strong>Rate-limit <code>POST /verify</code> before deploying to production.</strong> The ten-minute
+expiry limits how long a code works, but an attacker can still try many
+guesses in that time. Limit failed attempts per email address across sign-in
+sessions so requesting a new code doesn't reset the limit.</p>
 
 
 
