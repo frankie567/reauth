@@ -1,0 +1,29 @@
+docs/guide/factors/github.md
+  s_e70a0ac091d9d0::t_5d3e80b691558a 7-8
+examples/08_factors_github/README.md
+  s_e70a0ac091d9d0::t_5d3e80b691558a 5-6
+examples/08_factors_github/database.py
+  s_e70a0ac091d9d0::t_5d3e80b691558a 55-57
+examples/08_factors_github/templates/sign_in.html
+  s_e70a0ac091d9d0::t_5d3e80b691558a 8-10
+examples/08_factors_github/main.py
+  s_e70a0ac091d9d0::t_5d3e80b691558a 53
+examples/08_factors_github/tests/test_app.py
+  s_e70a0ac091d9d0::t_5d3e80b691558a 78-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5978078be5cd9c07de6d5796dba26fbe6f1c3e5e",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
