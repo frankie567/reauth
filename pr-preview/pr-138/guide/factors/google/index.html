@@ -2349,7 +2349,7 @@
 <h1 id="sign-in-with-google">Sign in with Google</h1>
 <p>Alice wants to use her Google account. The <a href="../oidc/">generic OpenID Connect guide</a> sets the discovery URL explicitly. Here the Google adapter supplies it and names the factor <code>google</code>.</p>
 <p><a class="md-button md-button--primary" href="https://reauth-example-07.fastapicloud.dev/sign-in">Try the live example</a>
-<a class="md-button" href="https://github.com/frankie567/reauth/tree/cf8a390d9edf372d8d13f6bb77e742658e415ec4/examples/07_factors_google">View source</a></p>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/13c452f078c51e5fbf2593ac2de1bdc8465209c2/examples/07_factors_google">View source</a></p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Create a <strong>Web application</strong> client in <a href="https://developers.google.com/identity/openid-connect/openid-connect">Google Auth Platform</a>. Configure the consent screen and audience. Add your test account if access is restricted. Add each callback under <strong>Authorized redirect URIs</strong>. A JavaScript origin alone does not register a callback.</p>
 <p>For local development register <code>http://localhost:8000/callback</code>. For FastAPI Cloud register the HTTPS origin followed by <code>/callback</code>.</p>
