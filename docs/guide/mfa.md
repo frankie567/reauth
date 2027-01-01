@@ -66,21 +66,8 @@ ensures Alice has to enter her authenticator code.
 
 ## Connect the factors
 
-If you're extending the first application, keep its
-[dependencies](first-sign-in.md#installation) and add `segno` to generate QR
-codes locally. Both factors are included in Reauth.
-
-=== "uv"
-
-    ```bash
-    uv add segno
-    ```
-
-=== "pip"
-
-    ```bash
-    pip install segno
-    ```
+The [TOTP guide](factors/totp.md) covers QR code dependencies, setup and verification.
+Here we focus on how the two factors work together.
 
 Register two enrollment tables alongside the session tables. The example creates
 them at startup using the same metadata.
@@ -134,22 +121,9 @@ current session still shows `password`.
 
 ### Set up an authenticator app
 
-After checking the current password, `enroll()` creates a **disabled**
-[TOTP enrollment](../reference/factors/totp.md). The provisioning URI contains
-the shared secret and settings the authenticator needs. The page shows a QR
-code and a manual setup key.
-
-Only `enable()` with a valid first code activates the enrollment. If Alice
-closes the page halfway through, she can still sign in with her password and
-restart setup. The policy ignores the unfinished enrollment.
-
-<!-- fmt: off -->
-
-```python title="main.py — set up and confirm TOTP"
---8<-- "examples/02_mfa/main.py:enroll"
-```
-
-<!-- fmt: on -->
+Alice confirms her password, scans the QR code and enters her first code.
+Only an enabled enrollment changes the policy. See [Set up TOTP](factors/totp.md#enroll-and-enable)
+for the routes and provisioning details.
 
 ### Generate backup codes
 
@@ -212,13 +186,7 @@ that their factor is in `pending_factors` before using the code.
 `POST /sign-in/totp` checks the code with `totp.verify()`. If it succeeds,
 `advance()` records `"totp"` after `"password"`.
 
-<!-- fmt: off -->
-
-```python title="main.py — authenticator code"
---8<-- "examples/02_mfa/main.py:sign-in-totp"
-```
-
-<!-- fmt: on -->
+See [Verify a sign-in code](factors/totp.md#verify-a-sign-in-code) for the complete route.
 
 #### Backup code
 

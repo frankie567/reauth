@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Your account{% endblock %}
+{% block label %}Signed in as {{ user.email }}{% endblock %}
+{% block content %}
+  <h1 id="page-title">Your account</h1>
+  <p class="intro">Verified at sign-in · <code>{{ user.verified_factors | join(" → ") }}</code></p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if enabled %}
+    <h2>Authenticator app enabled</h2>
+    <form method="post" action="/totp/remove">
+      <label for="password">Current password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" maxlength="1024" required>
+      <label for="code">New code from your authenticator app</label>
+      <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-describedby="hint">
+      <small id="hint">If you just used a code, wait for the next one.</small>
+      <button type="submit">Remove authenticator <span aria-hidden="true">→</span></button>
+    </form>
+  {% else %}
+    <h2>Set up an authenticator app</h2>
+    <p>Confirm your password to add a second step to sign-in.</p>
+    <form method="post" action="/totp/enroll">
+      <label for="password">Current password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" maxlength="1024" required>
+      <button type="submit">Set up TOTP <span aria-hidden="true">→</span></button>
+    </form>
+  {% endif %}
+  <form method="post" action="/sign-out">
+    <button class="secondary" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+  </form>
+{% endblock %}

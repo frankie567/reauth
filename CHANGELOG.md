@@ -13,6 +13,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ### Added
 
+- Learn to enroll, verify and remove TOTP in a dedicated guide and FastAPI app.
 - Implement Sign in with Apple with a new guide and FastAPI example.
 - Sign in with GitHub using the new guide and FastAPI example.
 - Sign in with Google using the new guide and FastAPI example.
