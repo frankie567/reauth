@@ -897,17 +897,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2208,17 +2197,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2387,10 +2365,15 @@ through Alice's browser as a form POST to <code>/callback</code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Why does the state cookie use SameSite=None?</p>
 <p>The form comes from Apple's site. Browsers withhold <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#samesitesamesite-value"><code>SameSite=Lax</code> cookies</a>
-on cross-site POST requests. Set <code>SameSite=None</code> on the ten-minute
-<code>oauth_state</code> cookie so Reauth can compare it with the returned <code>state</code>.
-<code>Secure</code> requires HTTPS and <code>HttpOnly</code> keeps the cookie out of JavaScript.
-The identity session cookie stays <code>SameSite=Lax</code>.</p>
+on cross-site POST requests. Set <code>SameSite=None</code> so Alice's browser sends
+the <code>oauth_state</code> cookie back to your app.</p>
+<p>Another site could also submit a form to your callback, but it can't read
+the cookie to copy its random value into the form. Reauth <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-4.7.1">checks that
+the two values match</a>
+and accepts each <code>state</code> only once. The cookie alone can't sign Alice in.</p>
+<p>Only the ten-minute <code>oauth_state</code> cookie needs <code>SameSite=None</code>. <code>Secure</code>
+requires HTTPS and <code>HttpOnly</code> keeps the cookie out of JavaScript. The
+identity session cookie stays <code>SameSite=Lax</code>.</p>
 </div>
 <!-- fmt: off -->
 
@@ -2481,10 +2464,6 @@ by matching email addresses. If your app also accepts passwords, see how to
 <a href="../oidc/#link-a-provider-account">link a provider account</a> after signing in.</p>
 <p>Reauth stores the provider tokens on the enrollment. The browser receives
 a local identity session. Signing out of this app leaves the Apple session alone.</p>
-<h2 id="what-to-change-for-production">What to change for production</h2>
-<p>Keep callback parameters and tokens out of request logs and tracing. Redact
-form bodies at the proxy and application server. Protect stored provider
-tokens and clean up expired state records.</p>
 
 
 
