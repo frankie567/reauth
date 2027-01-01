@@ -2396,6 +2396,8 @@ identity session cookie stays <code>SameSite=Lax</code>.</p>
             <span class="n">status_code</span><span class="o">=</span><span class="mi">503</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="n">response</span> <span class="o">=</span> <span class="n">RedirectResponse</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">)</span>
+    <span class="c1"># Apple's cross-site POST needs this cookie. Reauth checks and consumes the state once.</span>
+    <span class="c1"># codeql[py/samesite-none-cookie]</span>
     <span class="n">response</span><span class="o">.</span><span class="n">set_cookie</span><span class="p">(</span>
         <span class="s2">"oauth_state"</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">max_age</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">httponly</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">secure</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">samesite</span><span class="o">=</span><span class="s2">"none"</span>
     <span class="p">)</span>
