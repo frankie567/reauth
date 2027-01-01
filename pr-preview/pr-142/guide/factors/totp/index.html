@@ -924,17 +924,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2262,17 +2251,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2375,7 +2353,7 @@ from a shared secret and the time. This is a <a href="https://www.rfc-editor.org
 <p>Start with the <a href="../../first-sign-in/">first sign-in flow</a> and add
 <code>segno</code> with <code>uv add segno</code> to generate QR codes locally.</p>
 <p><a class="md-button md-button--primary" href="https://reauth-example-10.fastapicloud.dev/sign-up">Try the live example</a>
-<a class="md-button" href="https://github.com/frankie567/reauth/tree/d29d162955edd3052bff8be027222c03270e850c/examples/10_factors_totp">View source</a></p>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/86ae91e833a2e54021b353a1f5d904cf5a6a23ee/examples/10_factors_totp">View source</a></p>
 <h2 id="run-the-example">Run the example</h2>
 <p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/10_factors_totp/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
@@ -2578,12 +2556,6 @@ the factors verified when it started.</p>
     <span class="k">return</span> <span class="n">RedirectResponse</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">)</span>
 </code></pre></div>
 <!-- fmt: on -->
-
-<h2 id="what-to-change-for-production">What to change for production</h2>
-<p>Protect the shared secret at rest. The example stores it in plaintext.
-Limit attempts, keep clocks synchronized and offer recovery before users
-lose their device. The <a href="../../mfa/">MFA guide</a> adds backup codes as another
-way to satisfy the second step.</p>
 
 
 
