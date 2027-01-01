@@ -2722,11 +2722,10 @@ rejects the pending callback even if Alice signs back in.</p>
 <!-- fmt: on -->
 
 <h3 id="try-an-email-conflict">Try an email conflict</h3>
-<p>Use a second provider account or restart the app with a fresh database so
-the email address is available for password registration.</p>
 <ol>
-<li>Open <a href="http://localhost:8000/sign-up">http://localhost:8000/sign-up</a>. Use the email address of a test
-   provider account and a password you use only for this demo.</li>
+<li>Choose a provider account whose email address is new to this app.
+   Open <a href="http://localhost:8000/sign-up">http://localhost:8000/sign-up</a> and register that address with a
+   password you use only for this demo.</li>
 <li>Choose <strong>Sign in with OpenID Connect</strong> and select that provider account.
    The app tells you the email is already in use.</li>
 <li>Sign in with the password you just created. Note the identity ID.</li>
