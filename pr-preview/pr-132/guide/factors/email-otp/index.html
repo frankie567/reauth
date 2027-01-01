@@ -2558,10 +2558,14 @@ before replacing the temporary cookie with an identity session.</p>
 only the failed insert. The code stays consumed and Alice must request
 a fresh code for the existing account.</p>
 <h2 id="what-to-change-for-production">What to change for production</h2>
-<p><strong>Rate-limit <code>POST /verify</code> before deploying to production.</strong> The ten-minute
-expiry limits how long a code works, but an attacker can still try many
-guesses in that time. Limit failed attempts per email address across sign-in
-sessions so requesting a new code doesn't reset the limit.</p>
+<p><strong>Rate-limit both endpoints before deploying to production.</strong></p>
+<ul>
+<li><strong><code>POST /sign-in</code></strong> — Limit code requests per email address to prevent
+  inbox flooding and per client to protect your sending quota across addresses.</li>
+<li><strong><code>POST /verify</code></strong> — A code expires after ten minutes, which still leaves
+  time for repeated guesses. Limit failed attempts per email address across
+  sign-in sessions so requesting a new code doesn't reset the limit.</li>
+</ul>
 
 
 
