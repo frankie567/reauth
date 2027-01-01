@@ -71,7 +71,7 @@ async def sign_in(
     connection: Connection,
     password_factor: PasswordFactor,
     authentication_sessions: AuthenticationSessions,
-    sessions: IdentitySessions,
+    identity_sessions: IdentitySessions,
 ):
     token, _ = await authentication_sessions.start()
     user_id = await connection.scalar(
@@ -85,7 +85,7 @@ async def sign_in(
         token, enrollment.identity_id, password_factor
     )
     identity_id, factors = await authentication_sessions.complete(token)
-    access_token, refresh_token, session = await sessions.issue(
+    access_token, refresh_token, session = await identity_sessions.issue(
         identity_id, verified_factors=factors, refresh_token=True
     )
     return {
@@ -103,9 +103,9 @@ Bearer = typing.Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())]
 
 
 @app.get("/me")
-async def me(bearer: Bearer, sessions: IdentitySessions):
+async def me(bearer: Bearer, identity_sessions: IdentitySessions):
     try:
-        session = await sessions.validate(bearer.credentials)
+        session = await identity_sessions.validate(bearer.credentials)
     except InvalidSessionTokenException, ExpiredSessionException:
         raise HTTPException(
             401, "Sign in again", headers={"WWW-Authenticate": "Bearer"}
@@ -118,9 +118,9 @@ async def me(bearer: Bearer, sessions: IdentitySessions):
 
 # --8<-- [start:refresh]
 @app.post("/refresh")
-async def refresh(form: RefreshForm, sessions: IdentitySessions):
+async def refresh(form: RefreshForm, identity_sessions: IdentitySessions):
     try:
-        access_token, refresh_token, session = await sessions.refresh(
+        access_token, refresh_token, session = await identity_sessions.refresh(
             form.refresh_token
         )
     except (
@@ -142,8 +142,8 @@ async def refresh(form: RefreshForm, sessions: IdentitySessions):
 
 # --8<-- [start:revoke]
 @app.post("/sign-out", status_code=204)
-async def sign_out(bearer: Bearer, sessions: IdentitySessions):
-    await sessions.revoke(bearer.credentials)
+async def sign_out(bearer: Bearer, identity_sessions: IdentitySessions):
+    await identity_sessions.revoke(bearer.credentials)
     return Response(status_code=204)
 
 

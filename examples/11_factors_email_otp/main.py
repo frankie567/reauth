@@ -74,12 +74,12 @@ async def invalid_form(request: Request, error: RequestValidationError):
 async def send_code(
     request: Request,
     connection: Connection,
-    sessions: AuthenticationSessions,
+    authentication_sessions: AuthenticationSessions,
     email_factor: EmailOTP,
     form: typing.Annotated[EmailForm, Form()],
     background: BackgroundTasks,
 ):
-    token, session = await sessions.start()
+    token, session = await authentication_sessions.start()
     user_id = await connection.scalar(
         sqlalchemy.select(users.c.id).where(users.c.email == form.email)
     )
@@ -110,14 +110,14 @@ async def send_code(
 async def verify(
     request: Request,
     connection: Connection,
-    sessions: AuthenticationSessions,
+    authentication_sessions: AuthenticationSessions,
     email_factor: EmailOTP,
-    identities: IdentitySessions,
+    identity_sessions: IdentitySessions,
     form: typing.Annotated[CodeForm, Form()],
 ):
     token = request.cookies.get(AUTH_COOKIE, "")
     try:
-        session = await sessions.validate(token)
+        session = await authentication_sessions.validate(token)
     except AuthenticationSessionException:
         return RedirectResponse("/sign-in", status_code=303)
     try:
@@ -135,7 +135,7 @@ async def verify(
             async with connection.begin_nested():
                 result = await connection.execute(users.insert().values(email=email))
         except sqlalchemy.exc.IntegrityError:
-            await sessions.delete(session)
+            await authentication_sessions.delete(session)
             response = templates.TemplateResponse(
                 request,
                 "sign_in.html",
@@ -146,9 +146,11 @@ async def verify(
             return response
         assert result.inserted_primary_key is not None
         user_id = result.inserted_primary_key[0]
-    await sessions.advance(token, user_id, email_factor)
-    identity_id, factors = await sessions.complete(token)
-    access, _, identity = await identities.issue(identity_id, verified_factors=factors)
+    await authentication_sessions.advance(token, user_id, email_factor)
+    identity_id, factors = await authentication_sessions.complete(token)
+    access, _, identity = await identity_sessions.issue(
+        identity_id, verified_factors=factors
+    )
     response = RedirectResponse("/", status_code=303)
     response.delete_cookie(AUTH_COOKIE)
     set_session_cookie(response, access, identity)

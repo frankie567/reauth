@@ -92,8 +92,8 @@ async def callback(
     request: Request,
     connection: Connection,
     provider: Provider,
-    sessions: AuthenticationSessions,
-    identities: IdentitySessions,
+    authentication_sessions: AuthenticationSessions,
+    identity_sessions: IdentitySessions,
     state: str,
     code: str | None = None,
     error: str | None = None,
@@ -120,10 +120,12 @@ async def callback(
             result.inserted_primary_key[0], oauth_account
         )
 
-    token, _ = await sessions.start()
-    await sessions.advance(token, enrollment.identity_id, provider)
-    identity_id, factors = await sessions.complete(token)
-    access, _, session = await identities.issue(identity_id, verified_factors=factors)
+    token, _ = await authentication_sessions.start()
+    await authentication_sessions.advance(token, enrollment.identity_id, provider)
+    identity_id, factors = await authentication_sessions.complete(token)
+    access, _, session = await identity_sessions.issue(
+        identity_id, verified_factors=factors
+    )
     response = RedirectResponse("/", status_code=303)
     response.headers["Referrer-Policy"] = "no-referrer"
     response.delete_cookie("oauth_state")
