@@ -52,6 +52,14 @@ def create_engine():
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
+    for name in (
+        "APPLE_CLIENT_ID",
+        "APPLE_TEAM_ID",
+        "APPLE_KEY_ID",
+        "APPLE_PRIVATE_KEY",
+    ):
+        if not os.environ.get(name):
+            raise RuntimeError(f"Set {name} to enable Apple sign-in")
     engine = create_engine()
     app.state.engine = engine
     try:

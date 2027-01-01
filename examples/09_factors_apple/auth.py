@@ -44,23 +44,9 @@ def token_provider(prefix: str) -> ChecksummedTokenProvider:
 
 
 # --8<-- [start:provider]
-def provider_configured() -> bool:
-    return all(
-        os.getenv(key)
-        for key in (
-            "APPLE_CLIENT_ID",
-            "APPLE_TEAM_ID",
-            "APPLE_KEY_ID",
-            "APPLE_PRIVATE_KEY",
-        )
-    )
-
-
 async def get_provider(
     connection: Connection,
 ) -> collections.abc.AsyncIterator[SQLAlchemyAppleOAuth2Factor]:
-    if not provider_configured():
-        raise HTTPException(503, "Sign-in is not configured.")
     provider = SQLAlchemyAppleOAuth2Factor(
         connection,
         enrollments,

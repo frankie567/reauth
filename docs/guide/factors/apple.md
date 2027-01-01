@@ -4,6 +4,8 @@ Alice chooses Sign in with Apple. This example handles two details specific to A
 
 The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/09_factors_apple) supplies the snippets below.
 
+[Try the live example](https://reauth-example-09.fastapicloud.dev/sign-in).
+
 ## Register the application
 
 Follow [Apple’s web configuration](https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/). Associate a Services ID with a primary App ID that has Sign in with Apple enabled. Register your HTTPS domain and full return URL. Create a Sign in with Apple key and keep the downloaded `.p8` file outside the repository. Use a public HTTPS development origin for local testing.

@@ -19,7 +19,6 @@ from auth import (
     CurrentUser,
     IdentitySessions,
     Provider,
-    provider_configured,
     require_same_origin,
     set_session_cookie,
 )
@@ -53,9 +52,7 @@ async def sign_in_required(request: Request, error: SignInRequired):
 
 @app.get("/sign-in")
 async def sign_in(request: Request):
-    return templates.TemplateResponse(
-        request, "sign_in.html", {"unavailable": not provider_configured()}
-    )
+    return templates.TemplateResponse(request, "sign_in.html")
 
 
 # --8<-- [start:redirect]

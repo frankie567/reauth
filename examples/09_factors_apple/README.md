@@ -2,7 +2,8 @@
 
 <!-- --8<-- [start:run] -->
 
-Python 3.14+, uv, and just are required. Run these commands from `examples/09_factors_apple/`:
+Use Python 3.14+, uv and just. The app requires your Services ID, team ID,
+key ID and private key at startup. Run these commands from `examples/09_factors_apple/`:
 
 ```bash
 just install
