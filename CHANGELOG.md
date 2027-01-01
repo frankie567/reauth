@@ -13,6 +13,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ### Added
 
+- Refresh and revoke bearer tokens in a new FastAPI guide with a live API client.
 - Learn how to combine a password, TOTP and backup codes with the policy API in the new MFA guide and runnable FastAPI example.
 
 ### Changed

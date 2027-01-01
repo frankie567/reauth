@@ -18,6 +18,7 @@ pwdlib = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
 members = [
     "reauth",
     "reauth-example-base",
+    "reauth-example-identity-session",
     "reauth-example-mfa",
 ]
 
@@ -1909,6 +1910,45 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2.0" },
     { name = "pydantic", extras = ["email"], specifier = ">=2.0" },
     { name = "python-multipart", specifier = ">=0.0.20" },
+    { name = "reauth", extras = ["sqlalchemy", "password"], editable = "." },
+    { name = "uvicorn", specifier = ">=0.38.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[[package]]
+name = "reauth-example-identity-session"
+version = "0.1.0"
+source = { virtual = "examples/03_identity_session" }
+dependencies = [
+    { name = "aiosqlite" },
+    { name = "fastapi", extra = ["standard"] },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pydantic", extra = ["email"] },
+    { name = "reauth", extra = ["password", "sqlalchemy"] },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "ty" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aiosqlite", specifier = ">=0.22.1" },
+    { name = "fastapi", extras = ["standard"], specifier = ">=0.168.3" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2.0" },
+    { name = "pydantic", extras = ["email"], specifier = ">=2.0" },
     { name = "reauth", extras = ["sqlalchemy", "password"], editable = "." },
     { name = "uvicorn", specifier = ">=0.38.0" },
 ]
