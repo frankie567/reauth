@@ -2442,11 +2442,6 @@ state stays consumed. Start a fresh attempt after cancellation.</p>
             <span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">oauth_account</span>
         <span class="p">)</span>
 
-    <span class="c1"># This app only needs the provider account ID after sign-in.</span>
-    <span class="n">enrollment</span><span class="o">.</span><span class="n">access_token</span> <span class="o">=</span> <span class="s2">""</span>
-    <span class="n">enrollment</span><span class="o">.</span><span class="n">refresh_token</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">enrollment</span><span class="o">.</span><span class="n">id_token</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">enrollment</span><span class="p">)</span>
     <span class="n">token</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
     <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">provider</span><span class="p">)</span>
     <span class="n">identity_id</span><span class="p">,</span> <span class="n">factors</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
@@ -2464,13 +2459,12 @@ and enroll that account in the same transaction. On subsequent visits, the
 provider and account ID resolve the existing enrollment. Never merge accounts
 by matching email addresses. If your app also accepts passwords, see how to
 <a href="../oidc/#link-a-provider-account">link a provider account</a> after signing in.</p>
-<p>This app discards provider credentials before commit because it only needs
-the association. The browser receives a local identity session. Signing out
-of this application leaves the GitHub session alone.</p>
+<p>Reauth stores the provider tokens on the enrollment. The browser receives
+a local identity session. Signing out of this app leaves the GitHub session alone.</p>
 <h2 id="what-to-change-for-production">What to change for production</h2>
 <p>Keep callback parameters and tokens out of request logs and tracing. Redact
-query strings at the proxy and application server. Protect provider credentials
-at rest if you need to call APIs later. Clean up expired state records.</p>
+query strings at the proxy and application server. Protect stored provider
+tokens and clean up expired state records.</p>
 
 
 
