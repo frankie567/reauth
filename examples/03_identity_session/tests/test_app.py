@@ -57,8 +57,14 @@ def test_session_lifecycle(client: TestClient) -> None:
     )
 
 
+def test_demo(client: TestClient) -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.url.path == "/demo"
+    assert 'property="og:image"' in response.text
+
+
 def test_revoke(client: TestClient) -> None:
-    assert client.get("/demo").status_code == 200
     pair = client.post(
         "/sign-in", json={"email": "reauth@example.com", "password": "example-password"}
     ).json()

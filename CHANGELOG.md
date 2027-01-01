@@ -11,6 +11,10 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ## [Unreleased]
 
+### Changed
+
+- Shared links to the docs and all 11 live examples now include page-specific previews. Example 03 opens the interactive client by default, with Swagger UI still at `/docs`.
+
 ## [0.9.0] - 2027-01-01
 
 ### Added

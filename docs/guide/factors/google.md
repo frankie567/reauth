@@ -1,3 +1,8 @@
+---
+example: "07"
+description: Use your Google account to sign in to a FastAPI app with Reauth’s Google adapter.
+---
+
 # Sign in with Google
 
 Alice wants to use her Google account. The [generic OpenID Connect guide](oidc.md) sets the discovery URL explicitly. Here the Google adapter supplies it and names the factor `google`.

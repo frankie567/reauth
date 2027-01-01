@@ -31,7 +31,7 @@ app = FastAPI(title="Reauth · API sessions", lifespan=lifespan)
 
 @app.get("/", include_in_schema=False)
 async def index():
-    return RedirectResponse("/docs")
+    return RedirectResponse("/demo")
 
 
 @app.get("/demo", include_in_schema=False)

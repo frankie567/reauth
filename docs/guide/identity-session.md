@@ -1,3 +1,8 @@
+---
+example: "03"
+description: Rotate access and refresh tokens, then reuse an old token to see the session revoked.
+---
+
 # Refresh an API session
 
 Alice signs in to a command-line client on Monday. When she runs another

@@ -1,3 +1,8 @@
+---
+example: "05"
+description: Register a passkey and sign in with your device’s screen lock. No password required.
+---
+
 # Sign in with passkeys
 
 Alice picks a username for this demo. When she returns, she selects her account in

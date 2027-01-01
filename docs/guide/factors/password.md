@@ -1,3 +1,8 @@
+---
+example: "04"
+description: Request a single-use link by email and choose a new password for your account.
+---
+
 # Recover a forgotten password
 
 Alice forgot the password she chose in the [first sign-in flow](../first-sign-in.md).

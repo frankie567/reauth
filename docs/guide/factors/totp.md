@@ -1,3 +1,8 @@
+---
+example: "10"
+description: Scan a QR code and verify a six-digit code to add a second step to password sign-in.
+---
+
 # Set up an authenticator app with TOTP
 
 Alice wants a second check when she signs in with her password. Her phone
