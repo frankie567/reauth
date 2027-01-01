@@ -1,0 +1,24 @@
+examples/11_factors_email_otp/tests/test_app.py
+  s_e70a0ac091d9d0::t_27d889f21af42e 103,105,107
+  s_e70a0ac091d9d0::t_236824172dae16 109-110
+docs/guide/factors/email-otp.md
+  s_e70a0ac091d9d0::t_27d889f21af42e 94-99
+examples/11_factors_email_otp/main.py
+  s_e70a0ac091d9d0::t_27d889f21af42e 82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "917178acf49f46a478ae3f725516a67578c20510",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
