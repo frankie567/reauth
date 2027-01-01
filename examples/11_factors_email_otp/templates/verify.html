@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Check your inbox{% endblock %}
+{% block label %}Reauth{% endblock %}
+{% block content %}
+  <h1 id="page-title">Check your inbox</h1>
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  <p>Enter your six-character code within ten minutes.</p>
+  <form method="post" action="/verify">
+    <label for="code">Sign-in code</label>
+    <input id="code" name="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="6" required>
+    <button>Verify code →</button>
+  </form>
+{% endblock %}
+{% block footer %}<a href="/sign-in">Request a new code</a>{% endblock %}

@@ -13,6 +13,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ### Added
 
+- Sign up and sign in with email codes in a new guide and FastAPI example.
 - Learn to enroll, verify and remove TOTP in a dedicated guide and FastAPI app.
 - Implement Sign in with Apple with a new guide and FastAPI example.
 - Sign in with GitHub using the new guide and FastAPI example.

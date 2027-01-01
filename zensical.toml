@@ -24,6 +24,7 @@ nav = [
             { "GitHub" = "guide/factors/github.md" },
             { "Apple" = "guide/factors/apple.md" },
             { "TOTP" = "guide/factors/totp.md" },
+            { "Email OTP" = "guide/factors/email-otp.md" },
         ] },
     ] },
     { "API Reference" = [
