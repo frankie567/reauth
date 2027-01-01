@@ -67,9 +67,3 @@ by matching email addresses. If your app also accepts passwords, see how to
 
 Reauth stores the provider tokens on the enrollment. The browser receives
 a local identity session. Signing out of this app leaves the GitHub session alone.
-
-## What to change for production
-
-Keep callback parameters and tokens out of request logs and tracing. Redact
-query strings at the proxy and application server. Protect stored provider
-tokens and clean up expired state records.
