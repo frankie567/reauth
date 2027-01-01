@@ -3,6 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try an API session</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Refresh an API session · Reauth example 03">
+<meta property="og:description" content="Rotate access and refresh tokens, then reuse an old token to see the session revoked.">
+<meta property="og:url" content="https://reauth-example-03.fastapicloud.dev/demo">
+<meta property="og:image" content="https://frankie567.github.io/reauth/assets/images/social/guide/identity-session.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {color-scheme:light dark}
   body {margin:0; font: 1rem/1.5 system-ui; padding:1rem; border:1px solid #8888; border-radius:6px}
@@ -17,6 +23,7 @@
   <button disabled>Refresh</button>
   <button disabled>Reuse old token</button>
   <button disabled>Sign out</button>
+  <a href="/docs" target="_blank" rel="noopener">Swagger UI</a>
 </div>
 <output>Sign in to create a disposable test account.</output>
 <script>

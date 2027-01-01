@@ -1,3 +1,8 @@
+---
+example: "02"
+description: Try a password followed by an authenticator code, or use a backup code if you lose your phone.
+---
+
 # Add multi-factor authentication
 
 In the [first sign-in flow](first-sign-in.md), a valid password was enough to

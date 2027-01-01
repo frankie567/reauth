@@ -1,3 +1,8 @@
+---
+example: "08"
+description: Sign in to a FastAPI app with your GitHub account without granting access to your repositories.
+---
+
 # Sign in with GitHub
 
 Alice wants to sign in with GitHub without granting repository access. This example uses a GitHub OAuth App. Reauth exchanges the authorization code and looks up the authenticated GitHub user.

@@ -1,3 +1,8 @@
+---
+example: "09"
+description: Use your Apple Account to sign in to a FastAPI app with Reauth’s Apple adapter.
+---
+
 # Sign in with Apple
 
 Alice chooses Sign in with Apple. This example handles two details specific to Apple, a signed client secret and a cross-site form submission.

@@ -1,3 +1,8 @@
+---
+example: "01"
+description: Create an account with an email and password, stay signed in with a cookie, then sign out.
+---
+
 # Build your first sign-in flow
 
 This example connects FastAPI, SQLAlchemy, and Reauth into a small application:

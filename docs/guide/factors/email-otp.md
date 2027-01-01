@@ -1,3 +1,8 @@
+---
+example: "11"
+description: Use a one-time code from your inbox to create an account or sign in without a password.
+---
+
 # Sign in with an email code
 
 Alice enters her email address and receives a short code. The same form

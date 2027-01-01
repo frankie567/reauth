@@ -1,3 +1,8 @@
+---
+example: "06"
+description: Sign in through an OpenID provider and link it to an existing password account.
+---
+
 # Sign in with OpenID Connect
 
 Alice chooses **Sign in with OpenID Connect**. She signs in at her provider,

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="470" viewBox="0 0 390 470">
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.25" fill="#cfc7b4"/>
+    </pattern>
+    <g id="stud">
+      <path fill="#964421" d="M-16 0v5a16 6 0 0 0 32 0V0Z"/>
+      <ellipse fill="#e89560" rx="16" ry="6"/>
+    </g>
+    <g id="brick" stroke="#633722" stroke-linejoin="round">
+      <path fill="#964421" d="M130 0l39-48v44l-39 48Z"/>
+      <path fill="#e89560" d="M0 0l39-48h130L130 0Z"/>
+      <path fill="#d66b36" d="M0 0h130v44H0Z"/>
+      <use href="#stud" x="62" y="-41"/>
+      <use href="#stud" x="127" y="-41"/>
+      <use href="#stud" x="42" y="-17"/>
+      <use href="#stud" x="107" y="-17"/>
+    </g>
+  </defs>
+  <rect x=".5" y=".5" width="389" height="469" fill="#eae3d2" stroke="#c7c0ae"/>
+  <path d="M0 60.5H390" stroke="#c7c0ae"/>
+  <rect x="1" y="61" width="388" height="408" fill="url(#grid)"/>
+  <g transform="translate(60 382) scale(1.12)">
+    <use href="#brick"/>
+    <use href="#brick" x="36" y="-102"/>
+    <use href="#brick" x="72" y="-204"/>
+  </g>
+</svg>
