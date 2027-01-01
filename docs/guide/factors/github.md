@@ -4,6 +4,8 @@ Alice wants to sign in with GitHub without granting repository access. This exam
 
 The [standalone FastAPI example](https://github.com/frankie567/reauth/tree/main/examples/08_factors_github) supplies the snippets below.
 
+[Try the live example](https://reauth-example-08.fastapicloud.dev/sign-in).
+
 ## Register the application
 
 Register an [OAuth App](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) in GitHub developer settings. Set the homepage to your application origin and the authorization callback URL to the address below. Use separate registrations for local and deployed callbacks.

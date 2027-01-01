@@ -2,7 +2,8 @@
 
 <!-- --8<-- [start:run] -->
 
-Python 3.14+, uv, and just are required. Run these commands from `examples/08_factors_github/`:
+Use Python 3.14+, uv and just. The app requires a GitHub OAuth App client ID
+and secret at startup. Run these commands from `examples/08_factors_github/`:
 
 ```bash
 just install

@@ -75,10 +75,12 @@ def test_sign_in(
         ).fetchall() == [("123", "provider-token", "refresh", "id")]
 
 
-def test_unconfigured(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("GITHUB_CLIENT_ID")
-    assert "Sign-in is unavailable" in client.get("/sign-in").text
-    assert client.post("/sign-in", headers={"origin": ORIGIN}).status_code == 503
+@pytest.mark.usefixtures("database")
+@pytest.mark.parametrize("name", ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"])
+def test_missing_configuration(name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(name)
+    with pytest.raises(RuntimeError, match=name), TestClient(app):
+        pass
 
 
 def test_start_failure(

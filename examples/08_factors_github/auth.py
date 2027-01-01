@@ -44,15 +44,9 @@ def token_provider(prefix: str) -> ChecksummedTokenProvider:
 
 
 # --8<-- [start:provider]
-def provider_configured() -> bool:
-    return all(os.getenv(key) for key in ("GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"))
-
-
 async def get_provider(
     connection: Connection,
 ) -> collections.abc.AsyncIterator[SQLAlchemyGitHubOAuth2Factor]:
-    if not provider_configured():
-        raise HTTPException(503, "Sign-in is not configured.")
     provider = SQLAlchemyGitHubOAuth2Factor(
         connection,
         enrollments,
