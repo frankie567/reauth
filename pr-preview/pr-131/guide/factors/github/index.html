@@ -2344,11 +2344,13 @@
 <h1 id="sign-in-with-github">Sign in with GitHub</h1>
 <p>Alice wants to sign in with GitHub without granting repository access. This example uses a GitHub OAuth App. Reauth exchanges the authorization code and looks up the authenticated GitHub user.</p>
 <p>The <a href="https://github.com/frankie567/reauth/tree/main/examples/08_factors_github">standalone FastAPI example</a> supplies the snippets below.</p>
+<p><a href="https://reauth-example-08.fastapicloud.dev/sign-in">Try the live example</a>.</p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Register an <a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps">OAuth App</a> in GitHub developer settings. Set the homepage to your application origin and the authorization callback URL to the address below. Use separate registrations for local and deployed callbacks.</p>
 <p>For local development register <code>http://localhost:8000/callback</code>. For FastAPI Cloud register the HTTPS origin followed by <code>/callback</code>.</p>
 <h2 id="run-the-example">Run the example</h2>
-<p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/08_factors_github/</code>:</p>
+<p>Use Python 3.14+, uv and just. The app requires a GitHub OAuth App client ID
+and secret at startup. Run these commands from <code>examples/08_factors_github/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
 <span class="nb">export</span><span class="w"> </span><span class="nv">TOKEN_KEY</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import secrets; print(secrets.token_hex(32))'</span><span class="k">)</span><span class="s2">"</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">APP_ORIGIN</span><span class="o">=</span>http://localhost:8000
@@ -2364,15 +2366,9 @@ Sign out and select the same account again. The ID should stay the same.</p>
 <p>The GitHub factor knows the authorization, token and profile endpoints. GitHub OAuth does not return an OpenID Connect ID token. The factor calls the authenticated user endpoint and uses its numeric ID as the account ID, so a change of login does not create another identity.</p>
 <!-- fmt: off -->
 
-<div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">provider_configured</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"GITHUB_CLIENT_ID"</span><span class="p">,</span> <span class="s2">"GITHUB_CLIENT_SECRET"</span><span class="p">))</span>
-
-
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span>
+<div class="highlight"><span class="filename">auth.py</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_provider</span><span class="p">(</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">collections</span><span class="o">.</span><span class="n">abc</span><span class="o">.</span><span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SQLAlchemyGitHubOAuth2Factor</span><span class="p">]:</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">provider_configured</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="mi">503</span><span class="p">,</span> <span class="s2">"Sign-in is not configured."</span><span class="p">)</span>
     <span class="n">provider</span> <span class="o">=</span> <span class="n">SQLAlchemyGitHubOAuth2Factor</span><span class="p">(</span>
         <span class="n">connection</span><span class="p">,</span>
         <span class="n">enrollments</span><span class="p">,</span>
@@ -2469,11 +2465,6 @@ state stays consumed. Start a fresh attempt after cancellation.</p>
             <span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">oauth_account</span>
         <span class="p">)</span>
 
-    <span class="c1"># This app only needs the provider account ID after sign-in.</span>
-    <span class="n">enrollment</span><span class="o">.</span><span class="n">access_token</span> <span class="o">=</span> <span class="s2">""</span>
-    <span class="n">enrollment</span><span class="o">.</span><span class="n">refresh_token</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">enrollment</span><span class="o">.</span><span class="n">id_token</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">enrollment</span><span class="p">)</span>
     <span class="n">token</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
     <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">provider</span><span class="p">)</span>
     <span class="n">identity_id</span><span class="p">,</span> <span class="n">factors</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
@@ -2491,13 +2482,12 @@ and enroll that account in the same transaction. On subsequent visits, the
 provider and account ID resolve the existing enrollment. Never merge accounts
 by matching email addresses. If your app also accepts passwords, see how to
 <a href="../oidc/#link-a-provider-account">link a provider account</a> after signing in.</p>
-<p>This app discards provider credentials before commit because it only needs
-the association. The browser receives a local identity session. Signing out
-of this application leaves the GitHub session alone.</p>
+<p>Reauth stores the provider tokens on the enrollment. The browser receives
+a local identity session. Signing out of this app leaves the GitHub session alone.</p>
 <h2 id="what-to-change-for-production">What to change for production</h2>
 <p>Keep callback parameters and tokens out of request logs and tracing. Redact
-query strings at the proxy and application server. Protect provider credentials
-at rest if you need to call APIs later. Clean up expired state records.</p>
+query strings at the proxy and application server. Protect stored provider
+tokens and clean up expired state records.</p>
 
 
 
