@@ -1,0 +1,76 @@
+docs/guide/first-sign-in.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+docs/guide/factors/passkeys.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+docs/guide/factors/email-otp.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+brand/social.yml
+  s_6d7a919492038c::t_c394d817f6f3e8 1-3,5-24,26-48,52-53
+  s_6d7a919492038c::t_63c9404fdc7b9f 4,25,49-51
+CHANGELOG.md
+  s_6d7a919492038c::t_63c9404fdc7b9f 14-17
+examples/04_factors_password/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+examples/02_mfa/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+zensical.toml
+  s_6d7a919492038c::t_c394d817f6f3e8 86-88
+  s_6d7a919492038c::t_ae40b161c4ba68 89
+examples/07_factors_google/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+examples/06_factors_oidc/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+examples/03_identity_session/main.py
+  s_6d7a919492038c::t_63c9404fdc7b9f 34
+docs/guide/factors/apple.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+examples/03_identity_session/demo.html
+  s_6d7a919492038c::t_f90d337ef26d7b 26
+  s_6d7a919492038c::t_63c9404fdc7b9f 6-11
+docs/guide/factors/github.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+examples/01_base/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+docs/guide/factors/password.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+brand/bricks.svg
+  s_6d7a919492038c::t_c394d817f6f3e8 1-28
+examples/08_factors_github/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+examples/10_factors_totp/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+examples/09_factors_apple/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+docs/guide/factors/oidc.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+docs/guide/mfa.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+docs/guide/factors/totp.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+examples/03_identity_session/tests/test_app.py
+  s_6d7a919492038c::t_63c9404fdc7b9f 60-66
+examples/05_factors_passkeys/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+docs/guide/factors/google.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+examples/11_factors_email_otp/templates/base.html
+  s_6d7a919492038c::t_63c9404fdc7b9f 7-12
+docs/guide/identity-session.md
+  s_6d7a919492038c::t_1361cebcc7fbff 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d7be021dd2e00360bbe29cd48b74e801ae64d1c4",
+  "prompts": {},
+  "sessions": {
+    "s_6d7a919492038c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2d29e-70c4-79d0-9da3-e1203ddb389c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
