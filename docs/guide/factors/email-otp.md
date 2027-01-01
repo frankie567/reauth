@@ -91,6 +91,9 @@ If another browser created the account first, the savepoint rolls back
 only the failed insert. The code stays consumed and Alice must request
 a fresh code for the existing account.
 
-Try a wrong code first. The server counts failed guesses in the authentication
-session. Five failures discard the attempt. A fresh request sends another
-message.
+## What to change for production
+
+**Rate-limit `POST /verify` before deploying to production.** The ten-minute
+expiry limits how long a code works, but an attacker can still try many
+guesses in that time. Limit failed attempts per email address across sign-in
+sessions so requesting a new code doesn't reset the limit.

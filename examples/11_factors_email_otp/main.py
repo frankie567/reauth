@@ -79,7 +79,7 @@ async def send_code(
     form: typing.Annotated[EmailForm, Form()],
     background: BackgroundTasks,
 ):
-    token, session = await sessions.start(attempts=0)
+    token, session = await sessions.start()
     user_id = await connection.scalar(
         sqlalchemy.select(users.c.id).where(users.c.email == form.email)
     )
@@ -123,12 +123,6 @@ async def verify(
     try:
         user_id, email = await email_factor.consume(form.code.upper(), session.id)
     except EmailOTPException:
-        session.context["attempts"] += 1
-        if session.context["attempts"] >= 5:
-            await email_factor.delete_by_authentication_session_id(session.id)
-            await sessions.delete(session)
-            return RedirectResponse("/sign-in", status_code=303)
-        await sessions.update(session)
         return templates.TemplateResponse(
             request,
             "verify.html",

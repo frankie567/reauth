@@ -100,21 +100,15 @@ def test_invalid_email(
         assert db.execute("SELECT id FROM email_otps").fetchone() is None
 
 
-def test_attempt_limit(
-    client: TestClient, codes: list[str], database: pathlib.Path
-) -> None:
+def test_retry_after_invalid_codes(client: TestClient, codes: list[str]) -> None:
     client.post("/sign-in", data={"email": "reauth@example.com"})
-    for _ in range(4):
+    for _ in range(5):
         assert client.post("/verify", data={"code": "wrong"}).status_code == 401
+    assert ACCESS_COOKIE not in client.cookies
     assert (
-        client.post(
-            "/verify", data={"code": "wrong"}, follow_redirects=False
-        ).status_code
-        == 303
+        "Hello, reauth@example.com!"
+        in client.post("/verify", data={"code": codes[0]}).text
     )
-    with sqlite3.connect(database) as db:
-        assert db.execute("SELECT id FROM email_otps").fetchone() is None
-        assert db.execute("SELECT id FROM users").fetchone() is None
 
 
 @pytest.mark.parametrize("route", ["/sign-in", "/verify", "/sign-out"])
