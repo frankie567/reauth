@@ -2375,7 +2375,7 @@ her browser and unlocks her passkey. She never types a password or an email.</p>
 The <a href="../../../reference/factors/webauthn/">WebAuthn factor</a> verifies the browser's
 responses and associates each credential with its owner.</p>
 <p><a class="md-button md-button--primary" href="https://reauth-example-05.fastapicloud.dev/sign-in">Try the live example</a>
-<a class="md-button" href="https://github.com/frankie567/reauth/tree/4047848d12e8cffc582249fe16643834f46cded9/examples/05_factors_passkeys">View source</a></p>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/9f6f9832c7592221bc55d71a384695fa0625ea0c/examples/05_factors_passkeys">View source</a></p>
 <h2 id="run-the-example">Run the example</h2>
 <p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/05_factors_passkeys/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
@@ -2455,7 +2455,7 @@ Reauth stores the random identity ID and challenge in a separate, single-use
 state record bound to that session. The <code>challenge()</code> helper sends the options with
 <code>JSONResponse(options)</code> and keeps the session and state tokens in separate
 short-lived HTTP-only cookies. Cancelling leaves the username available.</p>
-<p>The <a href="https://github.com/frankie567/reauth/blob/4047848d12e8cffc582249fe16643834f46cded9/examples/05_factors_passkeys/static/passkeys.js">browser code</a>
+<p>The <a href="https://github.com/frankie567/reauth/blob/9f6f9832c7592221bc55d71a384695fa0625ea0c/examples/05_factors_passkeys/static/passkeys.js">browser code</a>
 converts the JSON options with <code>PublicKeyCredential.parseCreationOptionsFromJSON()</code>,
 calls <code>navigator.credentials.create()</code> and posts the credential to <code>/register/finish</code>.</p>
 <!-- fmt: off -->
