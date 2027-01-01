@@ -843,17 +843,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2262,17 +2251,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2371,7 +2349,7 @@
 <h1 id="sign-in-with-google">Sign in with Google</h1>
 <p>Alice wants to use her Google account. The <a href="../oidc/">generic OpenID Connect guide</a> sets the discovery URL explicitly. Here the Google adapter supplies it and names the factor <code>google</code>.</p>
 <p><a class="md-button md-button--primary" href="https://reauth-example-07.fastapicloud.dev/sign-in">Try the live example</a>
-<a class="md-button" href="https://github.com/frankie567/reauth/tree/9f6f9832c7592221bc55d71a384695fa0625ea0c/examples/07_factors_google">View source</a></p>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/240d15741ea9d2dc8fdb87a8d8fa1f7083e5a73a/examples/07_factors_google">View source</a></p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Create a <strong>Web application</strong> client in <a href="https://developers.google.com/identity/openid-connect/openid-connect">Google Auth Platform</a>. Configure the consent screen and audience. Add your test account if access is restricted. Add each callback under <strong>Authorized redirect URIs</strong>. A JavaScript origin alone does not register a callback.</p>
 <p>For local development register <code>http://localhost:8000/callback</code>. For FastAPI Cloud register the HTTPS origin followed by <code>/callback</code>.</p>
@@ -2513,10 +2491,6 @@ by matching email addresses. If your app also accepts passwords, see how to
 <a href="../oidc/#link-a-provider-account">link a provider account</a> after signing in.</p>
 <p>Reauth stores the provider tokens on the enrollment. The browser receives
 a local identity session. Signing out of this app leaves the Google session alone.</p>
-<h2 id="what-to-change-for-production">What to change for production</h2>
-<p>Keep callback parameters and tokens out of request logs and tracing. Redact
-query strings at the proxy and application server. Protect stored provider
-tokens and clean up expired state records.</p>
 
 
 

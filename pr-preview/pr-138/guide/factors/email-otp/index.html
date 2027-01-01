@@ -951,17 +951,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2262,17 +2251,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#what-to-change-for-production" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What to change for production
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -2375,7 +2353,7 @@ without creating an account.</p>
 <p>The application treats control of the mailbox as its single sign-in
 factor. Use the <a href="../../mfa/">MFA guide</a> to require a second factor.</p>
 <p><a class="md-button md-button--primary" href="https://reauth-example-11.fastapicloud.dev/sign-in">Try the live example</a>
-<a class="md-button" href="https://github.com/frankie567/reauth/tree/9f6f9832c7592221bc55d71a384695fa0625ea0c/examples/11_factors_email_otp">View source</a></p>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/240d15741ea9d2dc8fdb87a8d8fa1f7083e5a73a/examples/11_factors_email_otp">View source</a></p>
 <h2 id="run-the-example">Run the example</h2>
 <p>Python 3.14+, uv, and just are required. Run these commands from <code>examples/11_factors_email_otp/</code>:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>install
@@ -2567,11 +2545,6 @@ a fresh code for the existing account.</p>
 <p>Try a wrong code first. The server counts failed guesses in the authentication
 session. Five failures discard the attempt. A fresh request sends another
 message.</p>
-<h2 id="what-to-change-for-production">What to change for production</h2>
-<p>Add sending limits per address and client. A shared email quota cannot stop
-one visitor from exhausting it. Remove expired attempts and pending codes.
-If your application allows address changes, invalidate pending codes for
-the old address as part of the change.</p>
 
 
 
