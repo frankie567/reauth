@@ -1,10 +1,5 @@
 # Example 06: Sign in with OpenID Connect
 
-If you ran an earlier version of this example, start with a fresh database.
-The users table now includes email and password columns, and the factor
-identifier changed from the discovery URL to `oidc_client`. Set
-`export DATABASE_URL=sqlite+aiosqlite:///oidc-client.db` before starting the server.
-
 <!-- --8<-- [start:run] -->
 
 Register `http://localhost:8000/callback` as a redirect URI with your provider.
@@ -32,11 +27,9 @@ sign in again with the same provider account. You should see the same ID.
 
 ### Try an email conflict
 
-Use a second provider account or restart the app with a fresh database so
-the email address is available for password registration.
-
-1. Open <http://localhost:8000/sign-up>. Use the email address of a test
-   provider account and a password you use only for this demo.
+1. Choose a provider account whose email address is new to this app.
+   Open <http://localhost:8000/sign-up> and register that address with a
+   password you use only for this demo.
 2. Choose **Sign in with OpenID Connect** and select that provider account.
    The app tells you the email is already in use.
 3. Sign in with the password you just created. Note the identity ID.
