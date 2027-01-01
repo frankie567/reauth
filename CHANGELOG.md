@@ -11,6 +11,8 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ## [Unreleased]
 
+## [0.9.0] - 2027-01-01
+
 ### Added
 
 - Sign up and sign in with email codes in a new guide and FastAPI example.
@@ -109,7 +111,8 @@ Source: [v0.5.0 release notes](https://github.com/frankie567/reauth/releases/tag
 
 Source: [v0.4.2 release notes](https://github.com/frankie567/reauth/releases/tag/v0.4.2).
 
-[Unreleased]: https://github.com/frankie567/reauth/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/frankie567/reauth/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/frankie567/reauth/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/frankie567/reauth/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/frankie567/reauth/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/frankie567/reauth/compare/v0.6.0...v0.6.1
