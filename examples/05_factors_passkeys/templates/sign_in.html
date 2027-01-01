@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Use a passkey{% endblock %}
+{% block label %}Reauth{% endblock %}
+{% block content %}
+  <h1 id="page-title">Use a passkey</h1>
+  {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  <form data-passkey method="post" action="/sign-in/start">
+    <button>Sign in with a passkey →</button>
+  </form>
+  <p>New here? Choose a username to register a passkey.</p>
+  <form data-passkey method="post" action="/register/start">
+    <label for="username">Username</label>
+    <input id="username" name="username" pattern="[a-zA-Z0-9_\-]{1,64}" maxlength="64" required autocomplete="username">
+    <button class="secondary">Create account →</button>
+  </form>
+  <p role="alert"></p>
+  <script src="/static/passkeys.js"></script>
+{% endblock %}
+{% block footer %}Use a recent browser with passkey support.{% endblock %}
