@@ -2370,7 +2370,7 @@
 
 <h1 id="sign-in-with-apple">Sign in with Apple</h1>
 <p>Alice chooses Sign in with Apple. This example handles two details specific to Apple, a signed client secret and a cross-site form submission.</p>
-<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/12324b2a9b8903d2e38ac9938159e1d5104c2f9b/examples/09_factors_apple">View source</a></p>
+<p><a class="md-button" href="https://github.com/frankie567/reauth/tree/3e01476ce7e7af93ed7d4c27f2557e56c9e3be11/examples/09_factors_apple">View source</a></p>
 <h2 id="register-the-application">Register the application</h2>
 <p>Follow <a href="https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/">Apple’s web configuration</a>. Associate a Services ID with a primary App ID that has Sign in with Apple enabled. Register your HTTPS domain and full return URL. Create a Sign in with Apple key and keep the downloaded <code>.p8</code> file outside the repository. Use a public HTTPS development origin for local testing.</p>
 <p>For example, register <code>https://your-public-host.example/callback</code> and replace the origin below with that host.</p>
@@ -2435,13 +2435,17 @@ Sign out and select the same account again. The ID should stay the same.</p>
 the session tables. The enrollment links a provider account to a local user.
 The state lasts for one authorization attempt.</p>
 <h2 id="redirect-the-browser">Redirect the browser</h2>
-<p><a href="https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.">Apple returns a cross-site POST</a>
-when requesting email. A browser normally withholds a <code>SameSite=Lax</code> cookie
-on that request. Render a small confirmation form with the returned fields.
-When Alice chooses <strong>Continue to Reauth</strong>, her browser posts from the app's own
-origin and includes the original state cookie. Only this second route exchanges
-the code. Apple has no UserInfo endpoint. Identify Alice by the verified subject
-even when she chooses a relay address.</p>
+<p>When you request the <code>email</code> scope, Reauth sets <code>response_mode=form_post</code>.
+<a href="https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.">Apple sends the authorization response</a>
+through Alice's browser as a form POST to <code>/callback</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Why does the state cookie use SameSite=None?</p>
+<p>The form comes from Apple's site. Browsers withhold <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#samesitesamesite-value"><code>SameSite=Lax</code> cookies</a>
+on cross-site POST requests. Set <code>SameSite=None</code> on the ten-minute
+<code>oauth_state</code> cookie so Reauth can compare it with the returned <code>state</code>.
+<code>Secure</code> requires HTTPS and <code>HttpOnly</code> keeps the cookie out of JavaScript.
+The identity session cookie stays <code>SameSite=Lax</code>.</p>
+</div>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sign-in"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
@@ -2464,7 +2468,7 @@ even when she chooses a relay address.</p>
         <span class="p">)</span>
     <span class="n">response</span> <span class="o">=</span> <span class="n">RedirectResponse</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">)</span>
     <span class="n">response</span><span class="o">.</span><span class="n">set_cookie</span><span class="p">(</span>
-        <span class="s2">"oauth_state"</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">max_age</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">httponly</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">secure</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">samesite</span><span class="o">=</span><span class="s2">"lax"</span>
+        <span class="s2">"oauth_state"</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">max_age</span><span class="o">=</span><span class="mi">600</span><span class="p">,</span> <span class="n">httponly</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">secure</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">samesite</span><span class="o">=</span><span class="s2">"none"</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">response</span>
 </code></pre></div>
@@ -2472,29 +2476,12 @@ even when she chooses a relay address.</p>
 
 <h2 id="handle-the-callback">Handle the callback</h2>
 <p>Read <code>expected_state</code> from the cookie independently of the returned <code>state</code>.
+Reauth rejects a missing or mismatched cookie before exchanging the code.
 A rejected callback returns a redirect inside the transaction so consumed
 state stays consumed. Start a fresh attempt after cancellation.</p>
 <!-- fmt: off -->
 
 <div class="highlight"><span class="filename">main.py</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/callback"</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">apple_return</span><span class="p">(</span>
-    <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
-    <span class="n">state</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Form</span><span class="p">()],</span>
-    <span class="n">code</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Form</span><span class="p">()]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">error</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Form</span><span class="p">()]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">):</span>
-    <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span>
-        <span class="n">request</span><span class="p">,</span>
-        <span class="s2">"continue.html"</span><span class="p">,</span>
-        <span class="p">{</span><span class="s2">"state"</span><span class="p">:</span> <span class="n">state</span><span class="p">,</span> <span class="s2">"code"</span><span class="p">:</span> <span class="n">code</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="n">error</span><span class="p">},</span>
-        <span class="n">headers</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"Content-Security-Policy"</span><span class="p">:</span> <span class="s2">"default-src 'none'; form-action 'self'; frame-ancestors 'none'"</span><span class="p">,</span>
-            <span class="s2">"Referrer-Policy"</span><span class="p">:</span> <span class="s2">"same-origin"</span><span class="p">,</span>
-        <span class="p">},</span>
-    <span class="p">)</span>
-
-
-<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/callback/finish"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">callback</span><span class="p">(</span>
     <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
@@ -2527,11 +2514,6 @@ state stays consumed. Start a fresh attempt after cancellation.</p>
             <span class="n">result</span><span class="o">.</span><span class="n">inserted_primary_key</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">oauth_account</span>
         <span class="p">)</span>
 
-    <span class="c1"># This app only needs the provider account ID after sign-in.</span>
-    <span class="n">enrollment</span><span class="o">.</span><span class="n">access_token</span> <span class="o">=</span> <span class="s2">""</span>
-    <span class="n">enrollment</span><span class="o">.</span><span class="n">refresh_token</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">enrollment</span><span class="o">.</span><span class="n">id_token</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">await</span> <span class="n">provider</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">enrollment</span><span class="p">)</span>
     <span class="n">token</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
     <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">provider</span><span class="p">)</span>
     <span class="n">identity_id</span><span class="p">,</span> <span class="n">factors</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">complete</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
@@ -2546,18 +2528,19 @@ state stays consumed. Start a fresh attempt after cancellation.</p>
 </code></pre></div>
 <!-- fmt: on -->
 
+<p>Apple has no UserInfo endpoint. Reauth identifies Alice by the verified
+subject in the ID token, even when she chooses a relay address.</p>
 <p>On the first visit, Reauth returns a provider account. Create a local user
 and enroll that account in the same transaction. On subsequent visits, the
 provider and account ID resolve the existing enrollment. Never merge accounts
 by matching email addresses. If your app also accepts passwords, see how to
 <a href="../oidc/#link-a-provider-account">link a provider account</a> after signing in.</p>
-<p>This app discards provider credentials before commit because it only needs
-the association. The browser receives a local identity session. Signing out
-of this application leaves the Apple session alone.</p>
+<p>Reauth stores the provider tokens on the enrollment. The browser receives
+a local identity session. Signing out of this app leaves the Apple session alone.</p>
 <h2 id="what-to-change-for-production">What to change for production</h2>
 <p>Keep callback parameters and tokens out of request logs and tracing. Redact
-form bodies at the proxy and application server. Protect provider credentials
-at rest if you need to call APIs later. Clean up expired state records.</p>
+form bodies at the proxy and application server. Protect stored provider
+tokens and clean up expired state records.</p>
 
 
 
