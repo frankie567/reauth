@@ -1,0 +1,84 @@
+docs/guide/factors/totp.md
+  s_e70a0ac091d9d0::t_33d7e6a6b05c02 91-92
+examples/09_factors_apple/main.py
+  s_e56ab6eb0d1ff1::t_5de10d5fce797e 22,56-58,63-65,73
+examples/09_factors_apple/tests/test_app.py
+  s_95626e64e76087::t_fe0ecc9f6ad80c 80,91,140
+  s_e56ab6eb0d1ff1::t_f90fcba2952588 7,102-120,144-149
+docs/guide/factors/password.md
+  s_e56ab6eb0d1ff1::t_868068cba6b52a 11-12,76-77
+examples/04_factors_password/static/style.css
+  s_e56ab6eb0d1ff1::t_474b8f6f6afce1 92,100
+docs/guide/factors/passkeys.md
+  s_e56ab6eb0d1ff1::t_405f9a9acba099 10-11
+examples/05_factors_passkeys/static/passkeys.js
+  s_e56ab6eb0d1ff1::t_a6aaf1e1d00dec 1-2,6-7,12,24,30-31
+examples/05_factors_passkeys/static/style.css
+  s_e56ab6eb0d1ff1::t_b1270c0b8204f5 92,100
+examples/05_factors_passkeys/tests/test_app.py
+  s_e56ab6eb0d1ff1::t_4fdd800eb78c08 60-63
+examples/06_factors_oidc/auth.py
+  s_e56ab6eb0d1ff1::t_c08db9543b3b29 1
+examples/06_factors_oidc/main.py
+  s_e56ab6eb0d1ff1::t_7b822850a4b1f2 199,209,220
+examples/06_factors_oidc/static/style.css
+  s_e56ab6eb0d1ff1::t_68a1667702b4de 92,100
+examples/06_factors_oidc/tests/test_app.py
+  s_e56ab6eb0d1ff1::t_f18a4a6eebacc4 7,256-270,256-270,280-285
+examples/07_factors_google/auth.py
+  s_e56ab6eb0d1ff1::t_9538641ac5a15b 1,47-49,50,59-60,63-65
+examples/07_factors_google/main.py
+  s_e56ab6eb0d1ff1::t_272544624529e0 59-61,70
+examples/07_factors_google/static/style.css
+  s_e56ab6eb0d1ff1::t_cacd4a411a73aa 92,100
+examples/07_factors_google/tests/test_app.py
+  s_e56ab6eb0d1ff1::t_58af6a64bd0749 7,91-105,115-120
+examples/08_factors_github/auth.py
+  s_e56ab6eb0d1ff1::t_ea0937c66df0e9 1,47-49,50,59-60,63-65
+examples/08_factors_github/main.py
+  s_e56ab6eb0d1ff1::t_ace5cf90788c0f 58-60,67
+examples/08_factors_github/static/style.css
+  s_e56ab6eb0d1ff1::t_2396141ccef5e0 92,100
+examples/08_factors_github/tests/test_app.py
+  s_e56ab6eb0d1ff1::t_f8cdb81a128800 7,84-98,108-113
+examples/09_factors_apple/README.md
+  s_e56ab6eb0d1ff1::t_9d96bba267c738 18
+examples/09_factors_apple/auth.py
+  s_e56ab6eb0d1ff1::t_9cd41410c85335 1,47-64,75-76,79-81
+examples/09_factors_apple/static/style.css
+  s_e56ab6eb0d1ff1::t_0fd7e5d95042ed 92,100
+examples/09_factors_apple/templates/sign_in.html
+  s_e56ab6eb0d1ff1::t_75f28a450744f1 8-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3e1780b61e1589082e2de4478e7a409aff7087ae",
+  "prompts": {},
+  "sessions": {
+    "s_95626e64e76087": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c638-b140-7b73-ab2f-0df185c886bd",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_e56ab6eb0d1ff1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c63d-e119-7da1-ac86-90daa1eff298",
+        "model": "unknown"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    },
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
