@@ -29,6 +29,7 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 - **Breaking change** — WebAuthn no longer re-exports dependency enums or option structures. Use strings such as `resident_key="required"` and `attestation_roots={"packed": [pem]}`. Both start methods return `(state_token, options)` with a JSON-ready dictionary. Replace attribute access with keys such as `options["allowCredentials"]` and pass `options` directly to your JSON response without `options_to_json()`.
 - **Breaking change** — Import the frozen `VerifiedRegistration` for `accept_attestation()` from `reauth.factors.webauthn`. Compare `fmt`, `credential_type` and `credential_device_type` directly with strings.
 - Explore sign-in policies by moving factors in the landing page diagram. The README shows the same starting policy.
+- The new [Vision](https://frankie567.github.io/reauth/vision/) page replaces the Roadmap and explains Reauth’s design choices and priorities.
 
 ## [0.8.0] - 2026-12-21
 
