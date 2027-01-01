@@ -1,0 +1,21 @@
+docs/guide/factors/google.md
+  s_e70a0ac091d9d0::t_ec8ff58a4b0474 5
+docs/guide/factors/oidc.md
+  s_e70a0ac091d9d0::t_ec8ff58a4b0474 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "559caa924a09cd0fef622d3827076b2ed2f9a144",
+  "prompts": {},
+  "sessions": {
+    "s_e70a0ac091d9d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c60f-4bda-7171-b80a-a90ec2575d30",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "François Voron <me@fvoron.com>"
+    }
+  }
+}
