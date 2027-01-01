@@ -79,7 +79,7 @@ def test_sign_in(
         assert db.execute("SELECT id FROM users").fetchall() == [(1,)]
         assert db.execute(
             "SELECT account_id,access_token,refresh_token,id_token FROM oauth2_enrollments"
-        ).fetchall() == [("123", "", None, None)]
+        ).fetchall() == [("123", "provider-token", "refresh", "id")]
 
 
 @pytest.mark.usefixtures("database")
