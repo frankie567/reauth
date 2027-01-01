@@ -7,7 +7,34 @@
         <loc>https://frankie567.github.io/reauth/guide/</loc>
       </url>
       <url>
+        <loc>https://frankie567.github.io/reauth/guide/factors/apple/</loc>
+      </url>
+      <url>
+        <loc>https://frankie567.github.io/reauth/guide/factors/email-otp/</loc>
+      </url>
+      <url>
+        <loc>https://frankie567.github.io/reauth/guide/factors/github/</loc>
+      </url>
+      <url>
+        <loc>https://frankie567.github.io/reauth/guide/factors/google/</loc>
+      </url>
+      <url>
+        <loc>https://frankie567.github.io/reauth/guide/factors/oidc/</loc>
+      </url>
+      <url>
+        <loc>https://frankie567.github.io/reauth/guide/factors/passkeys/</loc>
+      </url>
+      <url>
+        <loc>https://frankie567.github.io/reauth/guide/factors/password/</loc>
+      </url>
+      <url>
+        <loc>https://frankie567.github.io/reauth/guide/factors/totp/</loc>
+      </url>
+      <url>
         <loc>https://frankie567.github.io/reauth/guide/first-sign-in/</loc>
+      </url>
+      <url>
+        <loc>https://frankie567.github.io/reauth/guide/identity-session/</loc>
       </url>
       <url>
         <loc>https://frankie567.github.io/reauth/guide/mfa/</loc>

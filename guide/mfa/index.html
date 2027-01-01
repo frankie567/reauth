@@ -20,7 +20,7 @@
         <link rel="prev" href="../first-sign-in/">
       
       
-        <link rel="next" href="../../reference/">
+        <link rel="next" href="../identity-session/">
       
       
         
@@ -775,6 +775,307 @@
     </ul>
   
 </nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../identity-session/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Refresh an API session
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Factors
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Factors
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/password/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Password recovery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/passkeys/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Passkeys
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/oidc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OpenID Connect
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/google/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Google
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GitHub
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/apple/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Apple
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/totp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  TOTP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/email-otp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Email OTP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
       
     </li>
   
@@ -2269,13 +2570,12 @@ up an authenticator. One <strong>authentication policy</strong> handles all thre
     Choice --&gt; Backup["Verify one backup code"]
     TOTP --&gt; Complete
     Backup --&gt; Complete</code></pre>
-<p>The runnable FastAPI application lives in
-<a href="https://github.com/frankie567/reauth/tree/main/examples/02_mfa"><code>examples/02_mfa/</code></a>.
-The snippets below come directly from the example. It keeps the first example's
+<p>The FastAPI application in <code>examples/02_mfa/</code> keeps the first example's
 sign-up form, request-scoped SQLAlchemy transaction, cookie settings and
 same-origin checks.</p>
-<p><a href="https://reauth-example-02.fastapicloud.dev/sign-up">Try the live example</a>
-with a test email address and a password you don't use elsewhere.</p>
+<p><a class="md-button md-button--primary" href="https://reauth-example-02.fastapicloud.dev/sign-up">Try the live example</a>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/main/examples/02_mfa">View source</a></p>
+<p>Use a test email address and a password you don't use elsewhere.</p>
 <h2 id="define-the-policy">Define the policy</h2>
 <p>Replace <code>policy=password_factor</code> with a policy built from
 <a href="../../reference/authentication_session/"><code>Sequence</code>, <code>IfEnrolled</code> and <code>AnyOf</code></a>.</p>
@@ -2346,21 +2646,8 @@ again invalidates existing tokens and backup codes.
 unset (defaults to <code>true</code>) and set <code>APP_ORIGIN</code> to the exact public origin, without
 a trailing slash.</p>
 <h2 id="connect-the-factors">Connect the factors</h2>
-<p>If you're extending the first application, keep its
-<a href="../first-sign-in/#installation">dependencies</a> and add <code>segno</code> to generate QR
-codes locally. Both factors are included in Reauth.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">uv</label><label for="__tabbed_1_2">pip</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>add<span class="w"> </span>segno
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>segno
-</code></pre></div>
-</div>
-</div>
-</div>
+<p>The <a href="../factors/totp/">TOTP guide</a> covers QR code dependencies, setup and verification.
+Here we focus on how the two factors work together.</p>
 <p>Register two enrollment tables alongside the session tables. The example creates
 them at startup using the same metadata.</p>
 <!-- fmt: off -->
@@ -2449,64 +2736,9 @@ current session still shows <code>password</code>.</p>
 <!-- fmt: on -->
 
 <h3 id="set-up-an-authenticator-app">Set up an authenticator app</h3>
-<p>After checking the current password, <code>enroll()</code> creates a <strong>disabled</strong>
-<a href="../../reference/factors/totp/">TOTP enrollment</a>. The provisioning URI contains
-the shared secret and settings the authenticator needs. The page shows a QR
-code and a manual setup key.</p>
-<p>Only <code>enable()</code> with a valid first code activates the enrollment. If Alice
-closes the page halfway through, she can still sign in with her password and
-restart setup. The policy ignores the unfinished enrollment.</p>
-<!-- fmt: off -->
-
-<div class="highlight"><span class="filename">main.py — set up and confirm TOTP</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/totp/enroll"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">enroll_totp</span><span class="p">(</span>
-    <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
-    <span class="n">user</span><span class="p">:</span> <span class="n">CurrentUser</span><span class="p">,</span>
-    <span class="n">password_factor</span><span class="p">:</span> <span class="n">PasswordFactor</span><span class="p">,</span>
-    <span class="n">totp</span><span class="p">:</span> <span class="n">TOTPFactor</span><span class="p">,</span>
-    <span class="n">backup_codes</span><span class="p">:</span> <span class="n">BackupCodesFactor</span><span class="p">,</span>
-    <span class="n">password</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Form</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">1024</span><span class="p">)],</span>
-<span class="p">):</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="k">await</span> <span class="n">password_factor</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">user</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">password</span><span class="p">)</span>
-        <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">totp</span><span class="o">.</span><span class="n">enroll</span><span class="p">(</span><span class="n">user</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
-    <span class="k">except</span> <span class="n">InvalidPasswordException</span><span class="p">,</span> <span class="n">NotEnrolledPasswordException</span><span class="p">:</span>
-        <span class="k">return</span> <span class="k">await</span> <span class="n">render_account</span><span class="p">(</span>
-            <span class="n">request</span><span class="p">,</span> <span class="n">user</span><span class="p">,</span> <span class="n">totp</span><span class="p">,</span> <span class="n">backup_codes</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="s2">"Invalid password."</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="n">AlreadyEnrolledTOTPException</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">RedirectResponse</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">)</span>
-
-    <span class="n">uri</span> <span class="o">=</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">get_provisioning_uri</span><span class="p">(</span><span class="n">user</span><span class="o">.</span><span class="n">email</span><span class="p">,</span> <span class="n">issuer_name</span><span class="o">=</span><span class="s2">"Reauth"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span>
-        <span class="n">request</span><span class="p">,</span>
-        <span class="s2">"enroll.html"</span><span class="p">,</span>
-        <span class="p">{</span><span class="s2">"qr"</span><span class="p">:</span> <span class="n">segno</span><span class="o">.</span><span class="n">make_qr</span><span class="p">(</span><span class="n">uri</span><span class="p">)</span><span class="o">.</span><span class="n">png_data_uri</span><span class="p">(</span><span class="n">scale</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span> <span class="s2">"secret"</span><span class="p">:</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">secret</span><span class="p">},</span>
-    <span class="p">)</span>
-
-
-<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/totp/enable"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">enable_totp</span><span class="p">(</span>
-    <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
-    <span class="n">user</span><span class="p">:</span> <span class="n">CurrentUser</span><span class="p">,</span>
-    <span class="n">totp</span><span class="p">:</span> <span class="n">TOTPFactor</span><span class="p">,</span>
-    <span class="n">form</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="n">CodeForm</span><span class="p">,</span> <span class="n">Form</span><span class="p">()],</span>
-<span class="p">):</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="k">await</span> <span class="n">totp</span><span class="o">.</span><span class="n">enable</span><span class="p">(</span><span class="n">user</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">form</span><span class="o">.</span><span class="n">code</span><span class="p">)</span>
-    <span class="k">except</span> <span class="n">InvalidTOTPCodeException</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span>
-            <span class="n">request</span><span class="p">,</span>
-            <span class="s2">"enroll.html"</span><span class="p">,</span>
-            <span class="p">{</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Invalid code. Try again."</span><span class="p">},</span>
-            <span class="n">status_code</span><span class="o">=</span><span class="mi">401</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="n">AlreadyEnabledTOTPException</span><span class="p">,</span> <span class="n">NotEnrolledTOTPException</span><span class="p">:</span>
-        <span class="k">pass</span>
-    <span class="k">return</span> <span class="n">RedirectResponse</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">303</span><span class="p">)</span>
-</code></pre></div>
-<!-- fmt: on -->
-
+<p>Alice confirms her password, scans the QR code and enters her first code.
+Only an enabled enrollment changes the policy. See <a href="../factors/totp/#enroll-and-enable">Set up TOTP</a>
+for the routes and provisioning details.</p>
 <h3 id="generate-backup-codes">Generate backup codes</h3>
 <p>The account page now offers <strong>Generate backup codes</strong>. The route requires a fresh
 authenticator code. Reauth records the time step used to enable TOTP, so Alice
@@ -2625,41 +2857,7 @@ that their factor is in <code>pending_factors</code> before using the code.</p>
 <h4 id="authenticator-app">Authenticator app</h4>
 <p><code>POST /sign-in/totp</code> checks the code with <code>totp.verify()</code>. If it succeeds,
 <code>advance()</code> records <code>"totp"</code> after <code>"password"</code>.</p>
-<!-- fmt: off -->
-
-<div class="highlight"><span class="filename">main.py — authenticator code</span><pre><span></span><code><span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/sign-in/totp"</span><span class="p">,</span> <span class="n">dependencies</span><span class="o">=</span><span class="p">[</span><span class="n">Depends</span><span class="p">(</span><span class="n">require_same_origin</span><span class="p">)])</span>
-<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">sign_in_totp</span><span class="p">(</span>
-    <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
-    <span class="n">authentication_sessions</span><span class="p">:</span> <span class="n">AuthenticationSessions</span><span class="p">,</span>
-    <span class="n">identity_sessions</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">,</span>
-    <span class="n">totp</span><span class="p">:</span> <span class="n">TOTPFactor</span><span class="p">,</span>
-    <span class="n">form</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Annotated</span><span class="p">[</span><span class="n">CodeForm</span><span class="p">,</span> <span class="n">Form</span><span class="p">()],</span>
-<span class="p">):</span>
-    <span class="n">token</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">AUTH_COOKIE</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
-    <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
-    <span class="n">pending</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">pending_factors</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">pending</span> <span class="ow">or</span> <span class="n">totp</span><span class="o">.</span><span class="n">identifier</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">pending</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">UnavailableFactorException</span><span class="p">()</span>
-
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">enrollment</span> <span class="o">=</span> <span class="k">await</span> <span class="n">totp</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">form</span><span class="o">.</span><span class="n">code</span><span class="p">)</span>
-    <span class="k">except</span> <span class="n">TOTPException</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">templates</span><span class="o">.</span><span class="n">TemplateResponse</span><span class="p">(</span>
-            <span class="n">request</span><span class="p">,</span>
-            <span class="s2">"verify.html"</span><span class="p">,</span>
-            <span class="p">{</span>
-                <span class="s2">"pending"</span><span class="p">:</span> <span class="n">pending</span><span class="p">,</span>
-                <span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Invalid or already used authenticator code."</span><span class="p">,</span>
-            <span class="p">},</span>
-            <span class="n">status_code</span><span class="o">=</span><span class="mi">401</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">authentication_sessions</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">enrollment</span><span class="o">.</span><span class="n">identity_id</span><span class="p">,</span> <span class="n">totp</span><span class="p">)</span>
-    <span class="k">return</span> <span class="k">await</span> <span class="n">finish_sign_in</span><span class="p">(</span>
-        <span class="n">token</span><span class="p">,</span> <span class="n">session</span><span class="p">,</span> <span class="n">authentication_sessions</span><span class="p">,</span> <span class="n">identity_sessions</span>
-    <span class="p">)</span>
-</code></pre></div>
-<!-- fmt: on -->
-
+<p>See <a href="../factors/totp/#verify-a-sign-in-code">Verify a sign-in code</a> for the complete route.</p>
 <h4 id="backup-code">Backup code</h4>
 <p><code>POST /sign-in/backup-code</code> calls <code>backup_codes.verify()</code> instead. It marks
 the code as used in the same transaction as the rest of sign-in. This time

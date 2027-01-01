@@ -708,6 +708,307 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../identity-session/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Refresh an API session
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Factors
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Factors
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/password/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Password recovery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/passkeys/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Passkeys
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/oidc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  OpenID Connect
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/google/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Google
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/github/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GitHub
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/apple/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Apple
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/totp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  TOTP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../factors/email-otp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Email OTP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -2117,10 +2418,9 @@
 <li><strong>Remember me</strong> sets the session lifetime to 30 days.</li>
 <li>Signing out revokes the session and clears the cookie.</li>
 </ul>
-<p>The runnable application lives in
-<a href="https://github.com/frankie567/reauth/tree/main/examples/01_base"><code>examples/01_base/</code></a>.
-The Python snippets below come directly from the example.</p>
-<p><a href="https://reauth-example-01.fastapicloud.dev">Try the live example</a>.</p>
+<p>The Python snippets below come directly from the runnable example in <code>examples/01_base/</code>.</p>
+<p><a class="md-button md-button--primary" href="https://reauth-example-01.fastapicloud.dev">Try the live example</a>
+<a class="md-button" href="https://github.com/frankie567/reauth/tree/main/examples/01_base">View source</a></p>
 <p>The authentication policy requires only a password, so the application can
 start and complete the <strong>authentication session</strong> in one request. The
 <strong>identity session</strong> keeps the user signed in across subsequent requests.</p>
@@ -2499,11 +2799,11 @@ the identity ID stored in the session.</p>
 <div class="highlight"><span class="filename">auth.py — current user</span><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_current_user</span><span class="p">(</span>
     <span class="n">request</span><span class="p">:</span> <span class="n">Request</span><span class="p">,</span>
     <span class="n">connection</span><span class="p">:</span> <span class="n">Connection</span><span class="p">,</span>
-    <span class="n">sessions</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">,</span>
+    <span class="n">identity_sessions</span><span class="p">:</span> <span class="n">IdentitySessions</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">User</span><span class="p">:</span>
     <span class="n">token</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ACCESS_COOKIE</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+        <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="n">identity_sessions</span><span class="o">.</span><span class="n">validate</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">InvalidSessionTokenException</span><span class="p">,</span> <span class="n">ExpiredSessionException</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">SignInRequired</span><span class="p">()</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
     <span class="n">row</span> <span class="o">=</span> <span class="p">(</span>
@@ -2518,7 +2818,7 @@ the identity ID stored in the session.</p>
         <span class="o">.</span><span class="n">one_or_none</span><span class="p">()</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">await</span> <span class="n">sessions</span><span class="o">.</span><span class="n">revoke</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">identity_sessions</span><span class="o">.</span><span class="n">revoke</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
         <span class="k">raise</span> <span class="n">SignInRequired</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">User</span><span class="p">(</span><span class="o">**</span><span class="n">row</span><span class="p">)</span>
 
