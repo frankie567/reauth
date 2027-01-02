@@ -11,6 +11,8 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 ## [Unreleased]
 
+## [0.9.1] - 2027-01-02
+
 ### Changed
 
 - Shared links to the docs and all 11 live examples now include page-specific previews. Example 03 opens the interactive client by default, with Swagger UI still at `/docs`.
@@ -119,7 +121,8 @@ Source: [v0.5.0 release notes](https://github.com/frankie567/reauth/releases/tag
 
 Source: [v0.4.2 release notes](https://github.com/frankie567/reauth/releases/tag/v0.4.2).
 
-[Unreleased]: https://github.com/frankie567/reauth/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/frankie567/reauth/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/frankie567/reauth/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/frankie567/reauth/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/frankie567/reauth/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/frankie567/reauth/compare/v0.6.1...v0.7.0
