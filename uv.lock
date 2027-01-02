@@ -1834,6 +1834,7 @@ sqlalchemy = [
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
 webauthn = [
+    { name = "cbor2" },
     { name = "webauthn" },
 ]
 
@@ -1859,6 +1860,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "anyio" },
+    { name = "cbor2", marker = "extra == 'webauthn'", specifier = ">=6.3.0" },
     { name = "cryptography", specifier = ">=50.0.0" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "pwdlib", extras = ["argon2"], marker = "extra == 'password'", specifier = ">=0.4.2" },

@@ -15,6 +15,10 @@ Earlier release notes are in [GitHub Releases](https://github.com/frankie567/rea
 
 - Shared links to the docs and all 11 live examples now include page-specific previews. Example 03 opens the interactive client by default, with Swagger UI still at `/docs`.
 
+### Security
+
+- The `webauthn` extra now requires `cbor2>=6.3.0` to prevent a crash when processing malformed CBOR ([GHSA-ffh5-vwcq-7ccw](https://github.com/agronholm/cbor2/security/advisories/GHSA-ffh5-vwcq-7ccw)).
+
 ## [0.9.0] - 2027-01-01
 
 ### Added

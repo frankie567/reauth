@@ -18,6 +18,7 @@ password = [
     "pwdlib[argon2]>=0.4.2",
 ]
 webauthn = [
+    "cbor2>=6.3.0",
     "webauthn>=3.1.0",
 ]
 
